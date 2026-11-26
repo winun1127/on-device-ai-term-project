@@ -9,6 +9,9 @@ dependencies = [
     "torch==2.14.1",
 ]
 
+[project.scripts]
+toolcall-sft = "toolcall_slm.sft:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8",
