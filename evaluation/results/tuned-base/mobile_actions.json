@@ -1,0 +1,79 @@
+{
+  "variant": "tuned-base",
+  "eval_set": "mobile_actions",
+  "n": 961,
+  "correct": 911,
+  "accuracy": 0.9479708636836629,
+  "per_function": {
+    "create_calendar_event": {
+      "n": 365,
+      "correct": 339,
+      "accuracy": 0.9287671232876712
+    },
+    "create_contact": {
+      "n": 202,
+      "correct": 200,
+      "accuracy": 0.9900990099009901
+    },
+    "open_wifi_settings": {
+      "n": 112,
+      "correct": 110,
+      "accuracy": 0.9821428571428571
+    },
+    "send_email": {
+      "n": 222,
+      "correct": 216,
+      "accuracy": 0.972972972972973
+    },
+    "show_map": {
+      "n": 201,
+      "correct": 166,
+      "accuracy": 0.8258706467661692
+    },
+    "turn_off_flashlight": {
+      "n": 92,
+      "correct": 92,
+      "accuracy": 1.0
+    },
+    "turn_on_flashlight": {
+      "n": 89,
+      "correct": 87,
+      "accuracy": 0.9775280898876404
+    }
+  },
+  "per_num_calls": {
+    "1": {
+      "n": 640,
+      "correct": 613,
+      "accuracy": 0.9578125
+    },
+    "2": {
+      "n": 320,
+      "correct": 297,
+      "accuracy": 0.928125
+    },
+    "3": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    }
+  },
+  "data_sha256": "e6a3b4aa0a631c4b29d3426a653e9a586386e9248fb80aa39b48c43c2895ee47",
+  "model": "/home/cha/models/term-project/tuned-base",
+  "revision": null,
+  "fake_quant": null,
+  "limit": null,
+  "generation": {
+    "greedy": true,
+    "max_new_tokens": 512,
+    "batch_size": 32,
+    "backend": "hf-transformers",
+    "device": "cuda"
+  },
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1"
+  },
+  "runtime_sec": 250.8,
+  "timestamp": "2026-11-26T17:49:28+00:00"
+}
