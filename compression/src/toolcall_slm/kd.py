@@ -47,7 +47,7 @@ class KDLoss:
         return loss, {"kl": kl.detach(), "ce": ce.detach()}
 
 
-def main(argv: list[str] | None = None) -> dict:
+def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__)
     add_train_args(p)
     p.add_argument("--teacher", required=True, help="teacher HF checkpoint dir (the tuned base)")
@@ -57,7 +57,8 @@ def main(argv: list[str] | None = None) -> dict:
     p.set_defaults(epochs=1.0)
     args = p.parse_args(argv)
     loss_fn = KDLoss(args.teacher, args.kl_weight, args.ce_weight, args.temperature)
-    return train(
+    # The run record goes to OUT/train_record.json; returning it would make the console script exit 1.
+    train(
         stage="kd",
         model_path=args.model,
         revision=args.revision,
