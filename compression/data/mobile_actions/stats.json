@@ -1,0 +1,64 @@
+{
+  "source": {
+    "dataset": "google/mobile-actions",
+    "revision": "e920309bc2acbc2e99a5e3201cf37df2b9fd9151",
+    "file": "dataset.jsonl",
+    "sha256": "91d251ee958cfd295af6c4504c236a3a1ad19517de240c3bc680bacfcbf7e7d9",
+    "license": "CC-BY-4.0",
+    "url": "https://huggingface.co/datasets/google/mobile-actions"
+  },
+  "contract_tool_names": [
+    "create_calendar_event",
+    "send_email",
+    "create_contact",
+    "show_map",
+    "turn_on_flashlight",
+    "turn_off_flashlight",
+    "open_wifi_settings",
+    "searchContacts",
+    "sendMessage",
+    "makeCall"
+  ],
+  "splits": {
+    "train": {
+      "rows": 8693,
+      "round_trip_ok": 8693,
+      "calls_per_row": {
+        "1": 5794,
+        "2": 2888,
+        "3": 11
+      },
+      "calls_per_function": {
+        "create_calendar_event": 3179,
+        "send_email": 2054,
+        "create_contact": 1909,
+        "show_map": 1810,
+        "open_wifi_settings": 1117,
+        "turn_on_flashlight": 818,
+        "turn_off_flashlight": 716
+      },
+      "max_prompt_chars": 5334,
+      "max_completion_chars": 546
+    },
+    "eval": {
+      "rows": 961,
+      "round_trip_ok": 961,
+      "calls_per_row": {
+        "1": 640,
+        "2": 320,
+        "3": 1
+      },
+      "calls_per_function": {
+        "create_calendar_event": 365,
+        "send_email": 222,
+        "create_contact": 202,
+        "show_map": 201,
+        "open_wifi_settings": 112,
+        "turn_off_flashlight": 92,
+        "turn_on_flashlight": 89
+      },
+      "max_prompt_chars": 5256,
+      "max_completion_chars": 477
+    }
+  }
+}
