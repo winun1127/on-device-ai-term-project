@@ -1,0 +1,23 @@
+[project]
+name = "compression"
+version = "0.1.0"
+requires-python = "==3.11.*"
+dependencies = [
+    "litert-torch==0.10.0",
+    "litert-lm-builder==0.18.1",
+    "transformers==5.24.1",
+    "torch==2.14.1",
+    # litert-torch's CLI imports tensorflow but does not declare it.
+    "tensorflow==2.21.0",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["slow: runs litert-torch export_hf (minutes)"]
