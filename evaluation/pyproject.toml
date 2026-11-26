@@ -1,0 +1,34 @@
+[project]
+name = "toolcall-eval"
+version = "0.1.0"
+description = "Evaluation harness for the on-device tool calling SLM variants"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "toolcall-slm",
+    "bfcl-eval==2026.3.23",
+    # bfcl-eval's ast_checker imports qwen_agent, which needs soundfile but doesn't declare it.
+    "soundfile",
+    "torch>=2.6",
+    "transformers==5.24.1",
+]
+
+[project.scripts]
+toolcall-eval = "toolcall_eval.cli:main"
+
+[tool.uv.sources]
+toolcall-slm = { path = "../compression", editable = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/toolcall_eval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
