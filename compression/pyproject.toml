@@ -5,14 +5,8 @@ description = "Compression pipeline for the on-device tool calling SLM"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "huggingface-hub>=0.26",
-    # LiteRT-LM conversion stack (ticket 01). See notes/01-litertlm-conversion.md.
-    "litert-torch==0.10.0",
-    # litert-torch 0.10.0 breaks with litert-lm-builder 0.19+/0.20 (no TfLiteModelType).
-    "litert-lm-builder==0.18.1",
     "transformers==5.24.1",
     "torch==2.14.1",
-    # litert-torch's CLI imports tensorflow but does not declare it.
-    "tensorflow==2.21.0",
 ]
 
 [dependency-groups]
@@ -21,6 +15,19 @@ dev = [
     "transformers>=4.51",
     "jinja2>=3.1",
 ]
+# LiteRT-LM conversion stack (ticket 01). A group, not a dependency, so that
+# evaluation/ (which depends on this package) doesn't pull tensorflow, whose
+# typing-extensions pin breaks bfcl-eval. See notes/01-litertlm-conversion.md.
+export = [
+    "litert-torch==0.10.0",
+    # litert-torch 0.10.0 breaks with litert-lm-builder 0.19+/0.20 (no TfLiteModelType).
+    "litert-lm-builder==0.18.1",
+    # litert-torch's CLI imports tensorflow but does not declare it.
+    "tensorflow==2.21.0",
+]
+
+[tool.uv]
+default-groups = ["dev", "export"]
 
 [build-system]
 requires = ["hatchling"]
