@@ -1,0 +1,141 @@
+{
+  "variant": "base",
+  "eval_set": "demo_test",
+  "n": 102,
+  "correct": 68,
+  "accuracy": 0.6666666666666666,
+  "per_function": {
+    "(no call)": {
+      "n": 16,
+      "correct": 16,
+      "accuracy": 1.0
+    },
+    "create_calendar_event": {
+      "n": 4,
+      "correct": 2,
+      "accuracy": 0.5
+    },
+    "create_contact": {
+      "n": 4,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "makeCall": {
+      "n": 13,
+      "correct": 13,
+      "accuracy": 1.0
+    },
+    "searchContacts": {
+      "n": 45,
+      "correct": 26,
+      "accuracy": 0.5777777777777777
+    },
+    "sendMessage": {
+      "n": 19,
+      "correct": 9,
+      "accuracy": 0.47368421052631576
+    },
+    "send_email": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "show_map": {
+      "n": 3,
+      "correct": 1,
+      "accuracy": 0.3333333333333333
+    },
+    "turn_off_flashlight": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "turn_on_flashlight": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    }
+  },
+  "per_num_calls": {
+    "0": {
+      "n": 16,
+      "correct": 16,
+      "accuracy": 1.0
+    },
+    "1": {
+      "n": 77,
+      "correct": 47,
+      "accuracy": 0.6103896103896104
+    },
+    "2": {
+      "n": 9,
+      "correct": 5,
+      "accuracy": 0.5555555555555556
+    }
+  },
+  "per_kind": {
+    "cross_call_flashlight": {
+      "n": 4,
+      "correct": 2,
+      "accuracy": 0.5
+    },
+    "cross_email": {
+      "n": 10,
+      "correct": 9,
+      "accuracy": 0.9
+    },
+    "cross_message_calendar": {
+      "n": 8,
+      "correct": 2,
+      "accuracy": 0.25
+    },
+    "cross_message_map": {
+      "n": 6,
+      "correct": 1,
+      "accuracy": 0.16666666666666666
+    },
+    "cross_save_contact": {
+      "n": 8,
+      "correct": 3,
+      "accuracy": 0.375
+    },
+    "make_call": {
+      "n": 22,
+      "correct": 18,
+      "accuracy": 0.8181818181818182
+    },
+    "search_contact": {
+      "n": 8,
+      "correct": 7,
+      "accuracy": 0.875
+    },
+    "send_group_message": {
+      "n": 9,
+      "correct": 8,
+      "accuracy": 0.8888888888888888
+    },
+    "send_message": {
+      "n": 27,
+      "correct": 18,
+      "accuracy": 0.6666666666666666
+    }
+  },
+  "data_sha256": "7045b9e3419e3170259f7e3b0616ee2aa2af8c278543b84d6df20a4de4cac8a0",
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "fake_quant": null,
+  "limit": null,
+  "generation": {
+    "greedy": true,
+    "max_new_tokens": 512,
+    "batch_size": 32,
+    "backend": "hf-transformers",
+    "device": "cuda"
+  },
+  "versions": {
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.1"
+  },
+  "runtime_sec": 31.5,
+  "timestamp": "2026-11-26T15:58:59+00:00"
+}

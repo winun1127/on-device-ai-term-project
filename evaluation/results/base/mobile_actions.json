@@ -1,0 +1,79 @@
+{
+  "variant": "base",
+  "eval_set": "mobile_actions",
+  "n": 961,
+  "correct": 823,
+  "accuracy": 0.8563995837669095,
+  "per_function": {
+    "create_calendar_event": {
+      "n": 365,
+      "correct": 302,
+      "accuracy": 0.8273972602739726
+    },
+    "create_contact": {
+      "n": 202,
+      "correct": 183,
+      "accuracy": 0.905940594059406
+    },
+    "open_wifi_settings": {
+      "n": 112,
+      "correct": 106,
+      "accuracy": 0.9464285714285714
+    },
+    "send_email": {
+      "n": 222,
+      "correct": 206,
+      "accuracy": 0.9279279279279279
+    },
+    "show_map": {
+      "n": 201,
+      "correct": 116,
+      "accuracy": 0.5771144278606966
+    },
+    "turn_off_flashlight": {
+      "n": 92,
+      "correct": 89,
+      "accuracy": 0.967391304347826
+    },
+    "turn_on_flashlight": {
+      "n": 89,
+      "correct": 84,
+      "accuracy": 0.9438202247191011
+    }
+  },
+  "per_num_calls": {
+    "1": {
+      "n": 640,
+      "correct": 561,
+      "accuracy": 0.8765625
+    },
+    "2": {
+      "n": 320,
+      "correct": 261,
+      "accuracy": 0.815625
+    },
+    "3": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    }
+  },
+  "data_sha256": "e6a3b4aa0a631c4b29d3426a653e9a586386e9248fb80aa39b48c43c2895ee47",
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "fake_quant": null,
+  "limit": null,
+  "generation": {
+    "greedy": true,
+    "max_new_tokens": 512,
+    "batch_size": 32,
+    "backend": "hf-transformers",
+    "device": "cuda"
+  },
+  "versions": {
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.1"
+  },
+  "runtime_sec": 255.1,
+  "timestamp": "2026-11-26T15:58:27+00:00"
+}
