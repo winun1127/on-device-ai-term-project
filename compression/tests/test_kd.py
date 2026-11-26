@@ -1,0 +1,81 @@
+"""KD pipeline-stage CLI: pruned student dir + tuned-base teacher dir in -> HF checkpoint dir out."""
+
+import json
+from datetime import datetime
+
+import pytest
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer, Qwen3Config, Qwen3ForCausalLM
+
+from toolcall_slm import prompt_contract as pc
+from toolcall_slm.kd import main
+
+BASE = "Qwen/Qwen3-4B"
+BASE_REVISION = "1cfa9a7208912126459214e8b04321603b3df60c"
+
+
+def _tiny(path, tokenizer, seed, sharpen=1.0, **overrides):
+    config = Qwen3Config(**{
+        "vocab_size": len(tokenizer), "hidden_size": 64, "intermediate_size": 128,
+        "num_hidden_layers": 4, "num_attention_heads": 4, "num_key_value_heads": 2,
+        "head_dim": 16, "tie_word_embeddings": True, **overrides,
+    })
+    torch.manual_seed(seed)
+    model = Qwen3ForCausalLM(config)
+    with torch.no_grad():  # a random model is near-uniform; a sharper teacher gives a KL worth learning
+        model.model.norm.weight.mul_(sharpen)
+    model.save_pretrained(path)
+    tokenizer.save_pretrained(path)
+    return path
+
+
+@pytest.fixture(scope="module")
+def kd_run(tmp_path_factory):
+    root = tmp_path_factory.mktemp("kd")
+    tokenizer = AutoTokenizer.from_pretrained(BASE, revision=BASE_REVISION)
+    teacher = _tiny(root / "teacher", tokenizer, seed=1, sharpen=30.0)
+    student = _tiny(root / "student", tokenizer, seed=0, num_hidden_layers=3, intermediate_size=96)
+    now = datetime(2025, 6, 4, 15, 29, 23)
+    rows = [
+        {"id": f"t-{i}",
+         "prompt": pc.render_prompt([{"role": "user", "content": user}], now=now),
+         "completion": pc.render_tool_calls([{"name": name, "arguments": {}}]) + pc.END_OF_TURN}
+        for i, (user, name) in enumerate([
+            ("Turn on the flashlight.", "turn_on_flashlight"),
+            ("Open the wifi settings.", "open_wifi_settings"),
+            ("Turn off the flashlight.", "turn_off_flashlight"),
+            ("Wifi settings please.", "open_wifi_settings"),
+        ])
+    ]
+    data = root / "train.jsonl"
+    data.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    out = root / "out"
+    main([
+        "--model", str(student), "--teacher", str(teacher), "--data", str(data), "--out", str(out),
+        "--epochs", "8", "--batch-size", "2", "--lr", "3e-3", "--warmup-ratio", "0",
+        "--seed", "0", "--device", "cpu",
+    ])
+    return out, student
+
+
+def test_kd_reduces_the_combined_kl_and_ce_loss(kd_run):
+    out, _ = kd_run
+    record = json.loads((out / "train_record.json").read_text())
+    losses = [step["loss"] for step in record["log"]]
+    kls = [step["kl"] for step in record["log"]]
+    assert len(losses) == 16  # 4 rows / batch 2 * 8 epochs
+    assert sum(losses[-4:]) / 4 < 0.85 * sum(losses[:4]) / 4
+    assert sum(kls[-4:]) / 4 < sum(kls[:4]) / 4
+    assert record["stage"] == "kd"
+    assert record["kd"]["teacher"].endswith("teacher")
+    assert (record["kd"]["kl_weight"], record["kd"]["ce_weight"], record["kd"]["temperature"]) == (0.5, 0.5, 1.0)
+
+
+def test_kd_output_keeps_the_student_shape_and_reloads(kd_run):
+    out, student = kd_run
+    model = AutoModelForCausalLM.from_pretrained(out)
+    assert (model.config.num_hidden_layers, model.config.intermediate_size) == (3, 96)
+    base = AutoModelForCausalLM.from_pretrained(student)
+    assert model.num_parameters() == base.num_parameters()
+    logits = model(torch.tensor([[1, 2, 3]])).logits
+    assert torch.isfinite(logits).all()

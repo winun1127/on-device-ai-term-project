@@ -11,6 +11,8 @@ dependencies = [
 
 [project.scripts]
 toolcall-sft = "toolcall_slm.sft:main"
+toolcall-kd = "toolcall_slm.kd:main"
+toolcall-prune = "toolcall_slm.prune:main"
 
 [dependency-groups]
 dev = [
