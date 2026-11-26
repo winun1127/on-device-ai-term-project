@@ -1,0 +1,29 @@
+{
+  "sources": {
+    "mobile_actions_train": 8693,
+    "synthetic_train_seed0": 928
+  },
+  "rows": 9621,
+  "sha256": "11517d5192dda82695b93fa388762a5c139923cef40de0ef1a3da8f79cdd82b5",
+  "round_trip_ok": 9621,
+  "calls_per_row": {
+    "0": 144,
+    "1": 6492,
+    "2": 2974,
+    "3": 11
+  },
+  "calls_per_function": {
+    "create_calendar_event": 3215,
+    "send_email": 2099,
+    "create_contact": 1945,
+    "show_map": 1837,
+    "open_wifi_settings": 1117,
+    "turn_on_flashlight": 830,
+    "turn_off_flashlight": 727,
+    "searchContacts": 410,
+    "sendMessage": 171,
+    "makeCall": 122
+  },
+  "max_prompt_chars": 5334,
+  "max_completion_chars": 546
+}
