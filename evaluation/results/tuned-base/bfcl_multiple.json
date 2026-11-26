@@ -1,0 +1,1000 @@
+{
+  "variant": "tuned-base",
+  "eval_set": "bfcl_multiple",
+  "n": 200,
+  "correct": 150,
+  "accuracy": 0.75,
+  "per_function": {
+    "BoardGameGeek.recommend": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "EuclideanDistance.calculate": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "US_president.in_year": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "air_quality": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "air_quality_forecast": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "analyze_structure": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "art_auction.fetch_artwork_price": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "artwork_search.find": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "avg_closing_price": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "basketball.player_stats.get": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "biological.calc_energy": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "board_game.chess.get_top_players": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "book_hotel": {
+      "n": 2,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "calc_Compound_Interest": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calc_heat_capacity": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0
+    },
+    "calculate.weight_in_space": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_BMI": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_average": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "calculate_bmi": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_cagr": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_density": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_displacement": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_electric_field_strength": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_emissions": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_final_speed": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_final_temperature": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "calculate_fitness": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "calculate_gcd": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "calculate_genotype_frequency": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0
+    },
+    "calculate_integral": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "calculate_magnetic_field": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_mutual_fund_balance": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_neuronal_activity": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "calculate_paint_needed": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_probability": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_return_on_equity": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculate_slope_gradient": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "calculus.derivative": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "capacitance_calculator.calculate": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "cellbio.get_proteins": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0
+    },
+    "compound_interest": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "concert.book_ticket": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "concert.search": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "corporate_finance.calculate_YOY_growth_rate": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "corporate_finance.dividend_data": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "corporate_finance.revenue_forecast": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "cosine_similarity.calculate": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "country_info.capital": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "crime_record.get_record": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "currency_conversion": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "currency_conversion.convert": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "currency_conversion.get_rate": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "currency_exchange.convert": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "database.modify_columns": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "database.query": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "dice_roll_probability": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "electromagnetism.biot_savart_law": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "european_history.battle_details": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "european_history.get_monarchs": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "exhibition_info": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "finance.calculate_future_value": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "finance.calculate_quarterly_dividend_per_share": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "finance.property_depreciation": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "financial.compound_interest": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "find_card_in_deck": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "find_exhibition": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "find_recipe": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "find_restaurants": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "five_factor_model.analyse": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "forest_growth_forecast": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0
+    },
+    "functions.intersect": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "game_result.get_winner": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "game_rewards.get": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "game_stats.fetch_player_statistics": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "games.update.find": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "generate_sound_wave": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "geodistance.find": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "geology.get_era": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "geometry.area_circle": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "geometry.area_triangle": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "geometry.calculate_cone_volume": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "geometry.circumference": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "geometry_rectangle.calculate": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "getTopGoalScorers": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_case_info": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_crime_rate": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "get_defense_ranking": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_discoverer": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_earliest_reference": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_event_date": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_museum_hours": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_population": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_sculpture_info": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_shortest_driving_distance": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_song_lyrics": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "get_stock_info": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "grocery_store.find_best": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "guitar_price.find": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "historical_contrib.get_contrib": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "history.get_key_events": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "hotel.book": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "hotel_room_pricing.get": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "house_price_forecast": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "humidity_temperature_forecast": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "imdb.find_movies_by_actor": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "instrument_price.get": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "kinematics.calculate_displacement": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "kinematics.calculate_speed_from_rest": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "kinematics.final_velocity": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "landscape_architect.find_specialty": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "lawsuit.check_case": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "lawsuit_details.find": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "lawsuit_search": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "lawsuits_search": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "lawyer.search": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "lawyer_finder": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "legal_case.fetch": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "library.find_nearby": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "library.search_book": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "library.search_books": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "light_travel_time": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "linear_regression": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "magnetic_field.calculate": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "map_service.get_directions": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "maps.get_distance_duration": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "maps.shortest_path": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "market_performance.get_data": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "math.gcd": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "math.hcf": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "math.lcm": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "math.triangle_area_heron": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "math_roots.quadratic": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "metropolitan_museum.get_top_artworks": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "multiplayer_game_finder": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "museum_info": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "music.generate": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "music_generator.generate_melody": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "music_shop.find_nearby": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "musical_scale": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "mutation_type.find": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0
+    },
+    "nature_park.find_nearby": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "paint_color.trends": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "player_stats.get_all_time_goals": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "poker_probability.full_house": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "population_genetics.calculate_ne": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "prediction.evolution": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "probabilities.calculate_single": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "realestate.find_properties": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "recipe.find": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "recipe_info.get_calories": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "recipe_search": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0
+    },
+    "rectangle.area": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "religion.get_origin": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "religion_history.get_schisms": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "religious_history.get_papal_biography": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "restaurant.find_group": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "restaurant.find_nearby": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "restaurant_search.find_closest": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "ride_hailing.get_rides": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "route_planner.calculate_route": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "run_linear_regression": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "run_two_sample_ttest": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "sculpture.create_custom": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "sculpture_price.calculate": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "sentiment_analysis": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "soccer.get_last_match": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "soccer_scores.get_scores": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "soccer_stat.get_player_stats": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "social_media_analytics.most_followed": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "solarFarm.potential": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "solve.quadratic_equation": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "solve_quadratic_equation": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "sort_list": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "sports_data.basketball.most_points_single_game": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "sports_db.find_athlete": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "sports_ranking": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "sports_ranking.get_top_player": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "sports_team.get_schedule": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "stock_forecast": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "t_test": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "timezone.convert": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "traffic_estimate": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "translate": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "triangle_properties.get": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "us_history.population_by_state_year": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "uv_index.get_future": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "video_games.get_player_count": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "video_games.store_price": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "walmart.vegan_products": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "weather.get_by_coordinates_date": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "weather.humidity_forecast": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "whole_foods.check_price": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "wildlife_population.assess_growth": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    }
+  },
+  "per_num_calls": {
+    "1": {
+      "n": 200,
+      "correct": 150,
+      "accuracy": 0.75
+    }
+  },
+  "bfcl_category": "multiple",
+  "model": "/home/cha/models/term-project/tuned-base",
+  "revision": null,
+  "fake_quant": null,
+  "limit": null,
+  "generation": {
+    "greedy": true,
+    "max_new_tokens": 512,
+    "batch_size": 32,
+    "backend": "hf-transformers",
+    "device": "cuda"
+  },
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "bfcl_eval": "2026.3.23"
+  },
+  "runtime_sec": 34.9,
+  "timestamp": "2026-11-26T17:45:51+00:00"
+}

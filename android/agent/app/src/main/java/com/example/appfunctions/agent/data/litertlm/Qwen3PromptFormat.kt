@@ -1,99 +1,181 @@
 package com.example.appfunctions.agent.data.litertlm
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
 
 /** One turn of a conversation kept by [LiteRtLmProvider], in the order the model sees them. */
 sealed class ChatTurn {
     data class User(val text: String) : ChatTurn()
 
-    /** The model's output for one turn (tool calls included), without the think block. */
-    data class Assistant(val content: String) : ChatTurn()
+    /** A model turn: its text (without think block) and the tool calls it made. */
+    data class Assistant(val content: String, val toolCalls: List<ParsedToolCall>) : ChatTurn()
 
-    data class ToolResult(val result: String) : ChatTurn()
+    /** A function's result, already in the contract's form (see [PromptContract.toolResultContent]). */
+    data class ToolResult(val content: String) : ChatTurn()
 }
 
 data class ParsedToolCall(val name: String, val arguments: JsonObject)
 
 /**
- * @property content The output without the think block and end token, as kept in the history.
- * @property text The output with the tool calls removed, for the user.
+ * @property content The output without the think block and the tool calls, for the user.
+ * @property toolCalls The tool calls in order.
  */
-data class ParsedOutput(val content: String, val text: String, val toolCalls: List<ParsedToolCall>)
+data class ParsedOutput(val content: String, val toolCalls: List<ParsedToolCall>)
+
+/** The model output is not a well-formed list of `<tool_call>` blocks, or names an unknown function. */
+class ToolCallParseException(message: String) : Exception(message)
 
 /**
- * Renders the Qwen3 chat prompt (thinking off) and parses the model's `<tool_call>` output.
- *
- * Follows the Qwen3 chat template in the official litert-community `.litertlm` files. Temporary
- * format for the end-to-end path: ticket 04 replaces it with the prompt contract golden.
+ * The prompt contract's Qwen3 chat format (thinking off), byte for byte the same as
+ * `compression/src/toolcall_slm/prompt_contract.py` and the golden `contract/prompt_contract.json`.
  */
 object Qwen3PromptFormat {
     private const val IM_START = "<|im_start|>"
-    private const val IM_END = "<|im_end|>"
-    private val TOOL_CALL = Regex("<tool_call>\\s*(.*?)\\s*</tool_call>", RegexOption.DOT_MATCHES_ALL)
-    private val THINK = Regex("<think>.*?</think>", RegexOption.DOT_MATCHES_ALL)
+    const val END_OF_TURN = "<|im_end|>"
+    private const val TOOLS_HEADER =
+        "# Tools\n\nYou may call one or more functions to assist with the user query.\n\n" +
+            "You are provided with function signatures within <tools></tools> XML tags:\n<tools>"
+    private const val TOOLS_FOOTER =
+        "\n</tools>\n\nFor each function call, return a json object with function name and arguments " +
+            "within <tool_call></tool_call> XML tags:\n<tool_call>\n" +
+            "{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
 
+    /** Generation prompt with thinking switched off: an empty think block. */
+    private const val GENERATION_PROMPT = "$IM_START" + "assistant\n<think>\n\n</think>\n\n"
+    private val STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+    private val THINK_BLOCK = Regex("\\A\\s*<think>.*?</think>", RegexOption.DOT_MATCHES_ALL)
+    private val TOOL_CALL_BLOCK = Regex("<tool_call>(.*?)</tool_call>", RegexOption.DOT_MATCHES_ALL)
+
+    fun systemContent(now: LocalDateTime): String =
+        "Current date and time given in YYYY-MM-DDTHH:MM:SS format: ${now.format(STAMP)}\n" +
+            "Day of week is ${now.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}"
+
+    /** The full prompt up to and including the generation prompt for the model's next turn. */
     fun render(
-        system: String,
+        now: LocalDateTime,
         tools: List<JsonObject>,
         turns: List<ChatTurn>,
     ): String =
         buildString {
-            append(IM_START).append("system\n").append(system)
-            if (tools.isNotEmpty()) {
-                append("\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\n")
-                append("You are provided with function signatures within <tools></tools> XML tags:\n<tools>")
-                for (tool in tools) {
-                    val wrapped = JsonObject(mapOf("type" to JsonPrimitive("function"), "function" to tool))
-                    append('\n').append(wrapped.toString())
-                }
-                append("\n</tools>\n\nFor each function call, return a json object with function name and arguments ")
-                append("within <tool_call></tool_call> XML tags:\n<tool_call>\n")
-                append("{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>")
-            }
-            append(IM_END).append('\n')
+            append(IM_START).append("system\n").append(systemContent(now)).append("\n\n").append(TOOLS_HEADER)
+            for (tool in tools) append('\n').append(toPythonJson(tool))
+            append(TOOLS_FOOTER).append(END_OF_TURN).append('\n')
             turns.forEachIndexed { i, turn ->
                 when (turn) {
-                    is ChatTurn.User -> append(IM_START).append("user\n").append(turn.text).append(IM_END).append('\n')
+                    is ChatTurn.User -> append(IM_START).append("user\n").append(turn.text).append(END_OF_TURN).append('\n')
+                    // Earlier assistant turns have no think block, as in the Qwen3 template.
                     is ChatTurn.Assistant ->
-                        append(IM_START).append("assistant\n").append(turn.content).append(IM_END).append('\n')
+                        append(IM_START).append("assistant\n").append(renderToolCalls(turn.toolCalls, turn.content))
+                            .append(END_OF_TURN).append('\n')
                     is ChatTurn.ToolResult -> {
                         if (turns.getOrNull(i - 1) !is ChatTurn.ToolResult) append(IM_START).append("user")
-                        append("\n<tool_response>\n").append(turn.result).append("\n</tool_response>")
-                        if (turns.getOrNull(i + 1) !is ChatTurn.ToolResult) append(IM_END).append('\n')
+                        append("\n<tool_response>\n").append(turn.content).append("\n</tool_response>")
+                        if (turns.getOrNull(i + 1) !is ChatTurn.ToolResult) append(END_OF_TURN).append('\n')
                     }
                 }
             }
-            append(IM_START).append("assistant\n<think>\n\n</think>\n\n")
+            append(GENERATION_PROMPT)
         }
 
-    fun parse(output: String): ParsedOutput {
-        val content = output.replace(THINK, "").replace(IM_END, "").trim()
-        val toolCalls = mutableListOf<ParsedToolCall>()
-        val text =
-            TOOL_CALL.replace(content) { match ->
-                val call = parseToolCall(match.groupValues[1])
-                if (call == null) {
-                    match.value
-                } else {
-                    toolCalls += call
-                    ""
+    /** An assistant turn's text (without the end-of-turn token): content then one block per call. */
+    fun renderToolCalls(
+        toolCalls: List<ParsedToolCall>,
+        content: String = "",
+    ): String =
+        buildString {
+            append(content)
+            toolCalls.forEachIndexed { i, call ->
+                if (i > 0 || content.isNotEmpty()) append('\n')
+                append("<tool_call>\n{\"name\": \"").append(call.name).append("\", \"arguments\": ")
+                append(toPythonJson(call.arguments)).append("}\n</tool_call>")
+            }
+        }
+
+    /**
+     * Parses a model output like `parse_tool_calls` in Python: a leading think block is dropped,
+     * plain text has no calls.
+     *
+     * @throws ToolCallParseException for malformed blocks or names not in [knownNames].
+     */
+    fun parse(
+        output: String,
+        knownNames: Set<String>,
+    ): ParsedOutput {
+        val text = THINK_BLOCK.replaceFirst(output, "")
+        val calls =
+            TOOL_CALL_BLOCK.findAll(text).map { match ->
+                val block = match.groupValues[1]
+                val obj =
+                    try {
+                        Json.parseToJsonElement(block)
+                    } catch (e: Exception) {
+                        throw ToolCallParseException("invalid JSON in <tool_call>: ${e.message}")
+                    }
+                val name = ((obj as? JsonObject)?.get("name") as? JsonPrimitive)?.takeIf { it.isString }?.content
+                val arguments = (obj as? JsonObject)?.get("arguments") as? JsonObject
+                if (name == null || arguments == null) {
+                    throw ToolCallParseException("<tool_call> must be {\"name\": str, \"arguments\": object}, got: ${block.trim()}")
                 }
-            }.trim()
-        return ParsedOutput(content, text, toolCalls)
+                if (name !in knownNames) throw ToolCallParseException("unknown function: $name")
+                ParsedToolCall(name, arguments)
+            }.toList()
+        if (text.split("<tool_call>").size - 1 != calls.size || text.split("</tool_call>").size - 1 != calls.size) {
+            throw ToolCallParseException("unbalanced <tool_call> tags")
+        }
+        return ParsedOutput(TOOL_CALL_BLOCK.replace(text, "").trim(), calls)
     }
 
-    private fun parseToolCall(json: String): ParsedToolCall? =
-        try {
-            val obj = Json.parseToJsonElement(json).jsonObject
-            ParsedToolCall(
-                name = obj.getValue("name").jsonPrimitive.content,
-                arguments = obj["arguments"]?.jsonObject ?: JsonObject(emptyMap()),
-            )
-        } catch (e: Exception) {
-            null
+    /** JSON as Python's `json.dumps(value, ensure_ascii=False)` writes it (the template's `tojson`). */
+    fun toPythonJson(value: JsonElement): String = buildString { writePythonJson(value) }
+
+    private fun StringBuilder.writePythonJson(value: JsonElement) {
+        when (value) {
+            is JsonObject -> {
+                append('{')
+                value.entries.forEachIndexed { i, (key, v) ->
+                    if (i > 0) append(", ")
+                    writeString(key)
+                    append(": ")
+                    writePythonJson(v)
+                }
+                append('}')
+            }
+            is JsonArray -> {
+                append('[')
+                value.forEachIndexed { i, v ->
+                    if (i > 0) append(", ")
+                    writePythonJson(v)
+                }
+                append(']')
+            }
+            JsonNull -> append("null")
+            is JsonPrimitive -> if (value.isString) writeString(value.content) else append(value.jsonPrimitive.content)
         }
+    }
+
+    private fun StringBuilder.writeString(s: String) {
+        append('"')
+        for (c in s) {
+            when (c) {
+                '"' -> append("\\\"")
+                '\\' -> append("\\\\")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                '\b' -> append("\\b")
+                '\u000c' -> append("\\f")
+                else -> if (c < ' ') append("\\u%04x".format(c.code)) else append(c)
+            }
+        }
+        append('"')
+    }
 }

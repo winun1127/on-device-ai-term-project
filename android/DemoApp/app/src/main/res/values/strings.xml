@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DemoApp</string>
+    <string name="app_function_app_description">Demo phone actions: calendar events, emails, contacts, maps, flashlight and Wi-Fi settings.</string>
+    <string name="app_function_app_display_description">Mobile Actions Demo App</string>
+</resources>

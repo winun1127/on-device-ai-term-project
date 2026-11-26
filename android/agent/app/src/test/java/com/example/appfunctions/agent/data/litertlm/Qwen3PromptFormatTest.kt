@@ -1,89 +1,89 @@
 package com.example.appfunctions.agent.data.litertlm
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.io.File
+import java.time.LocalDateTime
+
+/** The golden file shared with the Python training code, read in place from the repo root. */
+object Golden {
+    val json: JsonObject by lazy {
+        Json.parseToJsonElement(File("../../../contract/prompt_contract.json").readText()).jsonObject
+    }
+    val tools: List<JsonObject> get() = json.getValue("tools").jsonArray.map { it.jsonObject }
+    val cases: List<JsonObject> get() = json.getValue("cases").jsonArray.map { it.jsonObject }
+
+    fun case(id: String): JsonObject = cases.single { it.string("id") == id }
+
+    fun JsonObject.string(key: String): String = getValue(key).jsonPrimitive.content
+
+    fun toolCalls(array: JsonArray): List<ParsedToolCall> =
+        array.map { ParsedToolCall(it.jsonObject.string("name"), it.jsonObject.getValue("arguments").jsonObject) }
+
+    /** A golden case's messages as the provider's conversation turns. */
+    fun turns(case: JsonObject): List<ChatTurn> =
+        case.getValue("messages").jsonArray.map { it.jsonObject }.map { msg ->
+            when (msg.string("role")) {
+                "user" -> ChatTurn.User(msg.string("content"))
+                "assistant" -> ChatTurn.Assistant(msg.string("content"), toolCalls(msg.getValue("tool_calls").jsonArray))
+                "tool" -> ChatTurn.ToolResult(msg.string("content"))
+                else -> error("unknown role in $msg")
+            }
+        }
+}
 
 class Qwen3PromptFormatTest {
-    private val searchContactsTool =
-        Json.parseToJsonElement(
-            """{"name":"ChatApp_searchContacts","description":"Search contacts","parameters":{"type":"object","properties":{"query":{"type":"string","description":"Name"}},"required":["query"]}}""",
-        ) as JsonObject
+    private val names = Golden.tools.map { it.getValue("function").jsonObject.getValue("name").jsonPrimitive.content }.toSet()
 
     @Test
-    fun render_toolLoopConversation_matchesQwen3ChatTemplateWithThinkingOff() {
-        val prompt =
-            Qwen3PromptFormat.render(
-                system = "You are an assistant.",
-                tools = listOf(searchContactsTool),
-                turns =
-                    listOf(
-                        ChatTurn.User("Find Alice"),
-                        ChatTurn.Assistant(
-                            "<tool_call>\n{\"name\": \"ChatApp_searchContacts\", \"arguments\": {\"query\": \"Alice\"}}\n</tool_call>",
-                        ),
-                        ChatTurn.ToolResult("[{\"name\":\"Alice\"}]"),
-                    ),
-            )
-
-        val expected =
-            "<|im_start|>system\n" +
-                "You are an assistant.\n\n" +
-                "# Tools\n\n" +
-                "You may call one or more functions to assist with the user query.\n\n" +
-                "You are provided with function signatures within <tools></tools> XML tags:\n" +
-                "<tools>\n" +
-                "{\"type\":\"function\",\"function\":{\"name\":\"ChatApp_searchContacts\",\"description\":\"Search contacts\"," +
-                "\"parameters\":{\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\",\"description\":\"Name\"}}," +
-                "\"required\":[\"query\"]}}}\n" +
-                "</tools>\n\n" +
-                "For each function call, return a json object with function name and arguments within " +
-                "<tool_call></tool_call> XML tags:\n" +
-                "<tool_call>\n" +
-                "{\"name\": <function-name>, \"arguments\": <args-json-object>}\n" +
-                "</tool_call><|im_end|>\n" +
-                "<|im_start|>user\nFind Alice<|im_end|>\n" +
-                "<|im_start|>assistant\n" +
-                "<tool_call>\n{\"name\": \"ChatApp_searchContacts\", \"arguments\": {\"query\": \"Alice\"}}\n</tool_call><|im_end|>\n" +
-                "<|im_start|>user\n<tool_response>\n[{\"name\":\"Alice\"}]\n</tool_response><|im_end|>\n" +
-                "<|im_start|>assistant\n<think>\n\n</think>\n\n"
-        assertEquals(expected, prompt)
+    fun render_everyGoldenCase_matchesGoldenPromptByteForByte() {
+        for (case in Golden.cases) {
+            with(Golden) {
+                val prompt = Qwen3PromptFormat.render(LocalDateTime.parse(case.string("now")), Golden.tools, turns(case))
+                assertEquals(case.string("id"), case.string("prompt"), prompt)
+            }
+        }
     }
 
     @Test
-    fun parse_outputWithThinkBlockAndTwoToolCalls_returnsCallsInOrder() {
-        val output =
-            "<think>\n\n</think>\n\n" +
-                "<tool_call>\n{\"name\": \"a\", \"arguments\": {\"x\": 1}}\n</tool_call>\n" +
-                "<tool_call>\n{\"name\": \"b\", \"arguments\": {}}\n</tool_call><|im_end|>"
+    fun parse_everyGoldenModelOutput_returnsGoldenToolCalls() {
+        for (case in Golden.cases) {
+            with(Golden) {
+                val parsed = Qwen3PromptFormat.parse(case.string("model_output"), names)
+                assertEquals(case.string("id"), toolCalls(case.getValue("tool_calls").jsonArray), parsed.toolCalls)
+            }
+        }
+    }
 
-        val parsed = Qwen3PromptFormat.parse(output)
+    @Test
+    fun parse_plainAnswerAfterThinkBlock_returnsTextAndNoCalls() {
+        val parsed = Qwen3PromptFormat.parse("<think>\nok\n</think>\n\nI told Alice.", names)
 
-        assertEquals("", parsed.text)
-        assertEquals(
+        assertEquals("I told Alice.", parsed.content)
+        assertEquals(emptyList<ParsedToolCall>(), parsed.toolCalls)
+    }
+
+    @Test
+    fun parse_malformedOutputs_throwToolCallParseException() {
+        val bad =
             listOf(
-                ParsedToolCall("a", JsonObject(mapOf("x" to JsonPrimitive(1)))),
-                ParsedToolCall("b", JsonObject(emptyMap())),
-            ),
-            parsed.toolCalls,
-        )
-    }
-
-    @Test
-    fun parse_plainAnswer_returnsTrimmedTextWithoutThinkBlock() {
-        val parsed = Qwen3PromptFormat.parse("<think>\n\n</think>\n\nI found Alice.<|im_end|>")
-
-        assertEquals("I found Alice.", parsed.text)
-        assertEquals(emptyList<ParsedToolCall>(), parsed.toolCalls)
-    }
-
-    @Test
-    fun parse_malformedToolCallJson_keepsItAsText() {
-        val parsed = Qwen3PromptFormat.parse("<tool_call>\n{not json}\n</tool_call>")
-
-        assertEquals("<tool_call>\n{not json}\n</tool_call>", parsed.text)
-        assertEquals(emptyList<ParsedToolCall>(), parsed.toolCalls)
+                "<tool_call>\n{not json}\n</tool_call>",
+                "<tool_call>\n{\"name\": \"makeCall\"}\n</tool_call>",
+                "<tool_call>\n{\"name\": \"makeCall\", \"arguments\": \"1\"}\n</tool_call>",
+                "<tool_call>\n[1, 2]\n</tool_call>",
+                "<tool_call>\n{\"name\": \"makeCall\", \"arguments\": {}}",
+                "{\"name\": \"makeCall\", \"arguments\": {}}\n</tool_call>",
+                "<tool_call>\n{\"name\": \"makeCoffee\", \"arguments\": {}}\n</tool_call>",
+            )
+        for (output in bad) {
+            assertThrows(output, ToolCallParseException::class.java) { Qwen3PromptFormat.parse(output, names) }
+        }
     }
 }

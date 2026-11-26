@@ -74,6 +74,8 @@ android {
             buildConfigField("String", "GEMINI_API_KEY", "\"$apiKey\"")
         }
     }
+    // The prompt contract golden file (repo root), read by the LiteRT-LM provider at run time.
+    sourceSets.getByName("main").resources.directories.add("../../../contract")
     buildFeatures {
         compose = true
         buildConfig = true
