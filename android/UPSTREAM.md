@@ -15,3 +15,5 @@ Local changes on top of upstream (agent only; ChatApp is unchanged):
 - `AgentDemoViewModelTest`: stubs the new provider so the Gemini model assertions stay as they were.
 
 `scripts/device_run.sh` installs both apps, pushes a model and launches the agent.
+
+`DemoApp/` (Mobile Actions functions, ticket 11) and `scripts/verify_demo_app.sh` are ours, not from upstream.
