@@ -1,0 +1,352 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "create_calendar_event",
+        "description": "Creates a new calendar event.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "The title of the event."
+            },
+            "datetime": {
+              "type": "string",
+              "description": "The date and time of the event in the format YYYY-MM-DDTHH:MM:SS."
+            }
+          },
+          "required": [
+            "title",
+            "datetime"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "send_email",
+        "description": "Sends an email.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "to": {
+              "type": "string",
+              "description": "The email address of the recipient."
+            },
+            "subject": {
+              "type": "string",
+              "description": "The subject of the email."
+            },
+            "body": {
+              "type": "string",
+              "description": "The body of the email."
+            }
+          },
+          "required": [
+            "to",
+            "subject"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_contact",
+        "description": "Creates a contact in the phone's contact list.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "first_name": {
+              "type": "string",
+              "description": "The first name of the contact."
+            },
+            "last_name": {
+              "type": "string",
+              "description": "The last name of the contact."
+            },
+            "phone_number": {
+              "type": "string",
+              "description": "The phone number of the contact."
+            },
+            "email": {
+              "type": "string",
+              "description": "The email address of the contact."
+            }
+          },
+          "required": [
+            "first_name",
+            "last_name"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "show_map",
+        "description": "Shows a location on the map.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "The location to search for. May be the name of a place, a business, or an address."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "turn_on_flashlight",
+        "description": "Turns the flashlight on.",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "turn_off_flashlight",
+        "description": "Turns the flashlight off.",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "open_wifi_settings",
+        "description": "Opens the Wi-Fi settings.",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "searchContacts",
+        "description": "Search for message recipients or chat groups by name or email.\nRequired workflow: Call this before \"send\" or \"makeCall\" to obtain a valid endpointValue (unique ID).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Search string for contact name, email, or group name. Throws [AppFunctionInvalidArgumentException] if empty."
+            },
+            "contactType": {
+              "type": "string",
+              "enum": [
+                "INDIVIDUAL",
+                "GROUP",
+                "ANY"
+              ],
+              "description": "Filter results by entity type. Accepts \"INDIVIDUAL\", \"GROUP\", or \"ANY\"."
+            }
+          },
+          "required": [
+            "query",
+            "contactType"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "sendMessage",
+        "description": "Send a text message with optional image attachments to an individual contact or group.\nRequired workflow: Call \"searchContacts\" first to obtain a valid endpointValue.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "endpointValue": {
+              "type": "string",
+              "description": "The unique identifier for the recipient or group obtained from searchContacts."
+            },
+            "messageBody": {
+              "type": "string",
+              "description": "The text content of the message to send. Cannot be empty or blank."
+            },
+            "imageUris": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Optional list of image URIs to attach to the message."
+            }
+          },
+          "required": [
+            "endpointValue",
+            "messageBody"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "makeCall",
+        "description": "Initiate a voice call with an individual contact or group.\nRequired workflow: Call \"searchContacts\" first to obtain a valid endpointValue.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "endpointValue": {
+              "type": "string",
+              "description": "The unique identifier for the recipient or group obtained from searchContacts."
+            }
+          },
+          "required": [
+            "endpointValue"
+          ]
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "single_call",
+      "now": "2025-06-04T15:29:23",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Please set a reminder for a \"Team Sync Meeting\" this Friday, June 6th, 2025, at 2 PM."
+        }
+      ],
+      "prompt": "<|im_start|>system\nCurrent date and time given in YYYY-MM-DDTHH:MM:SS format: 2025-06-04T15:29:23\nDay of week is Wednesday\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"create_calendar_event\", \"description\": \"Creates a new calendar event.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"title\": {\"type\": \"string\", \"description\": \"The title of the event.\"}, \"datetime\": {\"type\": \"string\", \"description\": \"The date and time of the event in the format YYYY-MM-DDTHH:MM:SS.\"}}, \"required\": [\"title\", \"datetime\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"send_email\", \"description\": \"Sends an email.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"to\": {\"type\": \"string\", \"description\": \"The email address of the recipient.\"}, \"subject\": {\"type\": \"string\", \"description\": \"The subject of the email.\"}, \"body\": {\"type\": \"string\", \"description\": \"The body of the email.\"}}, \"required\": [\"to\", \"subject\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"create_contact\", \"description\": \"Creates a contact in the phone's contact list.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"first_name\": {\"type\": \"string\", \"description\": \"The first name of the contact.\"}, \"last_name\": {\"type\": \"string\", \"description\": \"The last name of the contact.\"}, \"phone_number\": {\"type\": \"string\", \"description\": \"The phone number of the contact.\"}, \"email\": {\"type\": \"string\", \"description\": \"The email address of the contact.\"}}, \"required\": [\"first_name\", \"last_name\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"show_map\", \"description\": \"Shows a location on the map.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"The location to search for. May be the name of a place, a business, or an address.\"}}, \"required\": [\"query\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"turn_on_flashlight\", \"description\": \"Turns the flashlight on.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"turn_off_flashlight\", \"description\": \"Turns the flashlight off.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"open_wifi_settings\", \"description\": \"Opens the Wi-Fi settings.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"searchContacts\", \"description\": \"Search for message recipients or chat groups by name or email.\\nRequired workflow: Call this before \\\"send\\\" or \\\"makeCall\\\" to obtain a valid endpointValue (unique ID).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"Search string for contact name, email, or group name. Throws [AppFunctionInvalidArgumentException] if empty.\"}, \"contactType\": {\"type\": \"string\", \"enum\": [\"INDIVIDUAL\", \"GROUP\", \"ANY\"], \"description\": \"Filter results by entity type. Accepts \\\"INDIVIDUAL\\\", \\\"GROUP\\\", or \\\"ANY\\\".\"}}, \"required\": [\"query\", \"contactType\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"sendMessage\", \"description\": \"Send a text message with optional image attachments to an individual contact or group.\\nRequired workflow: Call \\\"searchContacts\\\" first to obtain a valid endpointValue.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"endpointValue\": {\"type\": \"string\", \"description\": \"The unique identifier for the recipient or group obtained from searchContacts.\"}, \"messageBody\": {\"type\": \"string\", \"description\": \"The text content of the message to send. Cannot be empty or blank.\"}, \"imageUris\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"Optional list of image URIs to attach to the message.\"}}, \"required\": [\"endpointValue\", \"messageBody\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"makeCall\", \"description\": \"Initiate a voice call with an individual contact or group.\\nRequired workflow: Call \\\"searchContacts\\\" first to obtain a valid endpointValue.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"endpointValue\": {\"type\": \"string\", \"description\": \"The unique identifier for the recipient or group obtained from searchContacts.\"}}, \"required\": [\"endpointValue\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nPlease set a reminder for a \"Team Sync Meeting\" this Friday, June 6th, 2025, at 2 PM.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "model_output": "<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Team Sync Meeting\", \"datetime\": \"2025-06-06T14:00:00\"}}\n</tool_call>",
+      "tool_calls": [
+        {
+          "name": "create_calendar_event",
+          "arguments": {
+            "title": "Team Sync Meeting",
+            "datetime": "2025-06-06T14:00:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi_call_non_ascii",
+      "now": "2024-11-30T09:05:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Turn on the flashlight and show me Café Mogador on the map."
+        }
+      ],
+      "prompt": "<|im_start|>system\nCurrent date and time given in YYYY-MM-DDTHH:MM:SS format: 2024-11-30T09:05:00\nDay of week is Saturday\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"create_calendar_event\", \"description\": \"Creates a new calendar event.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"title\": {\"type\": \"string\", \"description\": \"The title of the event.\"}, \"datetime\": {\"type\": \"string\", \"description\": \"The date and time of the event in the format YYYY-MM-DDTHH:MM:SS.\"}}, \"required\": [\"title\", \"datetime\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"send_email\", \"description\": \"Sends an email.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"to\": {\"type\": \"string\", \"description\": \"The email address of the recipient.\"}, \"subject\": {\"type\": \"string\", \"description\": \"The subject of the email.\"}, \"body\": {\"type\": \"string\", \"description\": \"The body of the email.\"}}, \"required\": [\"to\", \"subject\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"create_contact\", \"description\": \"Creates a contact in the phone's contact list.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"first_name\": {\"type\": \"string\", \"description\": \"The first name of the contact.\"}, \"last_name\": {\"type\": \"string\", \"description\": \"The last name of the contact.\"}, \"phone_number\": {\"type\": \"string\", \"description\": \"The phone number of the contact.\"}, \"email\": {\"type\": \"string\", \"description\": \"The email address of the contact.\"}}, \"required\": [\"first_name\", \"last_name\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"show_map\", \"description\": \"Shows a location on the map.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"The location to search for. May be the name of a place, a business, or an address.\"}}, \"required\": [\"query\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"turn_on_flashlight\", \"description\": \"Turns the flashlight on.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"turn_off_flashlight\", \"description\": \"Turns the flashlight off.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"open_wifi_settings\", \"description\": \"Opens the Wi-Fi settings.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"searchContacts\", \"description\": \"Search for message recipients or chat groups by name or email.\\nRequired workflow: Call this before \\\"send\\\" or \\\"makeCall\\\" to obtain a valid endpointValue (unique ID).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"Search string for contact name, email, or group name. Throws [AppFunctionInvalidArgumentException] if empty.\"}, \"contactType\": {\"type\": \"string\", \"enum\": [\"INDIVIDUAL\", \"GROUP\", \"ANY\"], \"description\": \"Filter results by entity type. Accepts \\\"INDIVIDUAL\\\", \\\"GROUP\\\", or \\\"ANY\\\".\"}}, \"required\": [\"query\", \"contactType\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"sendMessage\", \"description\": \"Send a text message with optional image attachments to an individual contact or group.\\nRequired workflow: Call \\\"searchContacts\\\" first to obtain a valid endpointValue.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"endpointValue\": {\"type\": \"string\", \"description\": \"The unique identifier for the recipient or group obtained from searchContacts.\"}, \"messageBody\": {\"type\": \"string\", \"description\": \"The text content of the message to send. Cannot be empty or blank.\"}, \"imageUris\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"Optional list of image URIs to attach to the message.\"}}, \"required\": [\"endpointValue\", \"messageBody\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"makeCall\", \"description\": \"Initiate a voice call with an individual contact or group.\\nRequired workflow: Call \\\"searchContacts\\\" first to obtain a valid endpointValue.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"endpointValue\": {\"type\": \"string\", \"description\": \"The unique identifier for the recipient or group obtained from searchContacts.\"}}, \"required\": [\"endpointValue\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nTurn on the flashlight and show me Café Mogador on the map.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "model_output": "<tool_call>\n{\"name\": \"turn_on_flashlight\", \"arguments\": {}}\n</tool_call>\n<tool_call>\n{\"name\": \"show_map\", \"arguments\": {\"query\": \"Café Mogador\"}}\n</tool_call>",
+      "tool_calls": [
+        {
+          "name": "turn_on_flashlight",
+          "arguments": {}
+        },
+        {
+          "name": "show_map",
+          "arguments": {
+            "query": "Café Mogador"
+          }
+        }
+      ]
+    },
+    {
+      "id": "after_tool_result",
+      "now": "2026-12-01T18:40:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tell Alice on ChatApp that I'm running late."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "searchContacts",
+              "arguments": {
+                "query": "Alice",
+                "contactType": "INDIVIDUAL"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "[{\"contactDisplayName\": \"Alice Kim\", \"contactType\": \"INDIVIDUAL\", \"endpointValue\": \"alice_kim\", \"endpointDisplayName\": \"Alice Kim\"}]"
+        }
+      ],
+      "prompt": "<|im_start|>system\nCurrent date and time given in YYYY-MM-DDTHH:MM:SS format: 2026-12-01T18:40:00\nDay of week is Tuesday\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"create_calendar_event\", \"description\": \"Creates a new calendar event.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"title\": {\"type\": \"string\", \"description\": \"The title of the event.\"}, \"datetime\": {\"type\": \"string\", \"description\": \"The date and time of the event in the format YYYY-MM-DDTHH:MM:SS.\"}}, \"required\": [\"title\", \"datetime\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"send_email\", \"description\": \"Sends an email.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"to\": {\"type\": \"string\", \"description\": \"The email address of the recipient.\"}, \"subject\": {\"type\": \"string\", \"description\": \"The subject of the email.\"}, \"body\": {\"type\": \"string\", \"description\": \"The body of the email.\"}}, \"required\": [\"to\", \"subject\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"create_contact\", \"description\": \"Creates a contact in the phone's contact list.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"first_name\": {\"type\": \"string\", \"description\": \"The first name of the contact.\"}, \"last_name\": {\"type\": \"string\", \"description\": \"The last name of the contact.\"}, \"phone_number\": {\"type\": \"string\", \"description\": \"The phone number of the contact.\"}, \"email\": {\"type\": \"string\", \"description\": \"The email address of the contact.\"}}, \"required\": [\"first_name\", \"last_name\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"show_map\", \"description\": \"Shows a location on the map.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"The location to search for. May be the name of a place, a business, or an address.\"}}, \"required\": [\"query\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"turn_on_flashlight\", \"description\": \"Turns the flashlight on.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"turn_off_flashlight\", \"description\": \"Turns the flashlight off.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"open_wifi_settings\", \"description\": \"Opens the Wi-Fi settings.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"searchContacts\", \"description\": \"Search for message recipients or chat groups by name or email.\\nRequired workflow: Call this before \\\"send\\\" or \\\"makeCall\\\" to obtain a valid endpointValue (unique ID).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"Search string for contact name, email, or group name. Throws [AppFunctionInvalidArgumentException] if empty.\"}, \"contactType\": {\"type\": \"string\", \"enum\": [\"INDIVIDUAL\", \"GROUP\", \"ANY\"], \"description\": \"Filter results by entity type. Accepts \\\"INDIVIDUAL\\\", \\\"GROUP\\\", or \\\"ANY\\\".\"}}, \"required\": [\"query\", \"contactType\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"sendMessage\", \"description\": \"Send a text message with optional image attachments to an individual contact or group.\\nRequired workflow: Call \\\"searchContacts\\\" first to obtain a valid endpointValue.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"endpointValue\": {\"type\": \"string\", \"description\": \"The unique identifier for the recipient or group obtained from searchContacts.\"}, \"messageBody\": {\"type\": \"string\", \"description\": \"The text content of the message to send. Cannot be empty or blank.\"}, \"imageUris\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"Optional list of image URIs to attach to the message.\"}}, \"required\": [\"endpointValue\", \"messageBody\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"makeCall\", \"description\": \"Initiate a voice call with an individual contact or group.\\nRequired workflow: Call \\\"searchContacts\\\" first to obtain a valid endpointValue.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"endpointValue\": {\"type\": \"string\", \"description\": \"The unique identifier for the recipient or group obtained from searchContacts.\"}}, \"required\": [\"endpointValue\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nTell Alice on ChatApp that I'm running late.<|im_end|>\n<|im_start|>assistant\n<tool_call>\n{\"name\": \"searchContacts\", \"arguments\": {\"query\": \"Alice\", \"contactType\": \"INDIVIDUAL\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n[{\"contactDisplayName\": \"Alice Kim\", \"contactType\": \"INDIVIDUAL\", \"endpointValue\": \"alice_kim\", \"endpointDisplayName\": \"Alice Kim\"}]\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "model_output": "<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"alice_kim\", \"messageBody\": \"I'm running late\"}}\n</tool_call>",
+      "tool_calls": [
+        {
+          "name": "sendMessage",
+          "arguments": {
+            "endpointValue": "alice_kim",
+            "messageBody": "I'm running late"
+          }
+        }
+      ]
+    },
+    {
+      "id": "final_answer_after_tool_result",
+      "now": "2026-12-01T18:40:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tell Alice on ChatApp that I'm running late."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "searchContacts",
+              "arguments": {
+                "query": "Alice",
+                "contactType": "INDIVIDUAL"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "[{\"contactDisplayName\": \"Alice Kim\", \"contactType\": \"INDIVIDUAL\", \"endpointValue\": \"alice_kim\", \"endpointDisplayName\": \"Alice Kim\"}]"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "sendMessage",
+              "arguments": {
+                "endpointValue": "alice_kim",
+                "messageBody": "I'm running late"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "\"Message sent to: Alice Kim.\""
+        }
+      ],
+      "prompt": "<|im_start|>system\nCurrent date and time given in YYYY-MM-DDTHH:MM:SS format: 2026-12-01T18:40:00\nDay of week is Tuesday\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"create_calendar_event\", \"description\": \"Creates a new calendar event.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"title\": {\"type\": \"string\", \"description\": \"The title of the event.\"}, \"datetime\": {\"type\": \"string\", \"description\": \"The date and time of the event in the format YYYY-MM-DDTHH:MM:SS.\"}}, \"required\": [\"title\", \"datetime\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"send_email\", \"description\": \"Sends an email.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"to\": {\"type\": \"string\", \"description\": \"The email address of the recipient.\"}, \"subject\": {\"type\": \"string\", \"description\": \"The subject of the email.\"}, \"body\": {\"type\": \"string\", \"description\": \"The body of the email.\"}}, \"required\": [\"to\", \"subject\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"create_contact\", \"description\": \"Creates a contact in the phone's contact list.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"first_name\": {\"type\": \"string\", \"description\": \"The first name of the contact.\"}, \"last_name\": {\"type\": \"string\", \"description\": \"The last name of the contact.\"}, \"phone_number\": {\"type\": \"string\", \"description\": \"The phone number of the contact.\"}, \"email\": {\"type\": \"string\", \"description\": \"The email address of the contact.\"}}, \"required\": [\"first_name\", \"last_name\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"show_map\", \"description\": \"Shows a location on the map.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"The location to search for. May be the name of a place, a business, or an address.\"}}, \"required\": [\"query\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"turn_on_flashlight\", \"description\": \"Turns the flashlight on.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"turn_off_flashlight\", \"description\": \"Turns the flashlight off.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"open_wifi_settings\", \"description\": \"Opens the Wi-Fi settings.\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}}\n{\"type\": \"function\", \"function\": {\"name\": \"searchContacts\", \"description\": \"Search for message recipients or chat groups by name or email.\\nRequired workflow: Call this before \\\"send\\\" or \\\"makeCall\\\" to obtain a valid endpointValue (unique ID).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"Search string for contact name, email, or group name. Throws [AppFunctionInvalidArgumentException] if empty.\"}, \"contactType\": {\"type\": \"string\", \"enum\": [\"INDIVIDUAL\", \"GROUP\", \"ANY\"], \"description\": \"Filter results by entity type. Accepts \\\"INDIVIDUAL\\\", \\\"GROUP\\\", or \\\"ANY\\\".\"}}, \"required\": [\"query\", \"contactType\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"sendMessage\", \"description\": \"Send a text message with optional image attachments to an individual contact or group.\\nRequired workflow: Call \\\"searchContacts\\\" first to obtain a valid endpointValue.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"endpointValue\": {\"type\": \"string\", \"description\": \"The unique identifier for the recipient or group obtained from searchContacts.\"}, \"messageBody\": {\"type\": \"string\", \"description\": \"The text content of the message to send. Cannot be empty or blank.\"}, \"imageUris\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"Optional list of image URIs to attach to the message.\"}}, \"required\": [\"endpointValue\", \"messageBody\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"makeCall\", \"description\": \"Initiate a voice call with an individual contact or group.\\nRequired workflow: Call \\\"searchContacts\\\" first to obtain a valid endpointValue.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"endpointValue\": {\"type\": \"string\", \"description\": \"The unique identifier for the recipient or group obtained from searchContacts.\"}}, \"required\": [\"endpointValue\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nTell Alice on ChatApp that I'm running late.<|im_end|>\n<|im_start|>assistant\n<tool_call>\n{\"name\": \"searchContacts\", \"arguments\": {\"query\": \"Alice\", \"contactType\": \"INDIVIDUAL\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n[{\"contactDisplayName\": \"Alice Kim\", \"contactType\": \"INDIVIDUAL\", \"endpointValue\": \"alice_kim\", \"endpointDisplayName\": \"Alice Kim\"}]\n</tool_response><|im_end|>\n<|im_start|>assistant\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"alice_kim\", \"messageBody\": \"I'm running late\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n\"Message sent to: Alice Kim.\"\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "model_output": "I told Alice Kim that you're running late.",
+      "tool_calls": []
+    }
+  ]
+}
