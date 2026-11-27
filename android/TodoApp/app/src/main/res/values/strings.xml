@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TodoApp</string>
+    <string name="app_function_app_description">To-do list: tasks to get done, with an optional due date.</string>
+    <string name="app_function_app_display_description">Todo App</string>
+</resources>
