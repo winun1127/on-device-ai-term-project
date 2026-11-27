@@ -36,15 +36,10 @@ object PromptContract {
 
     /** The package that provides each contract function. */
     val PACKAGES =
-        listOf(
-            "create_calendar_event",
-            "send_email",
-            "create_contact",
-            "show_map",
-            "turn_on_flashlight",
-            "turn_off_flashlight",
-            "open_wifi_settings",
-        ).associateWith { "com.example.demoapp" } +
+        listOf("create_calendar_event", "list_calendar_events", "update_calendar_event", "delete_calendar_event")
+            .associateWith { "com.example.calendarapp" } +
+            listOf("create_task", "list_tasks", "update_task", "complete_task", "delete_task")
+                .associateWith { "com.example.todoapp" } +
             listOf("searchContacts", "sendMessage", "makeCall").associateWith { "com.example.chatapp" }
 
     /** The tool definitions `{"type": "function", "function": {...}}`, in the contract's order. */

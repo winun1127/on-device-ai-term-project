@@ -7,20 +7,28 @@ from toolcall_slm import prompt_contract as pc
 CASES = pc.load_contract()["cases"]
 
 
-def test_demo_function_tools_are_the_ten_demo_functions_in_fixed_order():
+def test_demo_function_tools_are_the_twelve_demo_functions_in_fixed_order():
     names = [t["function"]["name"] for t in pc.load_tools()]
     assert names == [
         "create_calendar_event",
-        "send_email",
-        "create_contact",
-        "show_map",
-        "turn_on_flashlight",
-        "turn_off_flashlight",
-        "open_wifi_settings",
+        "list_calendar_events",
+        "update_calendar_event",
+        "delete_calendar_event",
+        "create_task",
+        "list_tasks",
+        "update_task",
+        "complete_task",
+        "delete_task",
         "searchContacts",
         "sendMessage",
         "makeCall",
     ]
+
+
+def test_golden_cases_cover_every_demo_function():
+    called = {c["name"] for case in CASES for msg in case["messages"] for c in msg.get("tool_calls") or []}
+    called |= {c["name"] for case in CASES for c in case["tool_calls"]}
+    assert called == {t["function"]["name"] for t in pc.load_tools()}
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
@@ -40,8 +48,8 @@ def test_tool_calls_render_as_golden_model_output(case):
 
 
 def test_parser_ignores_a_leading_think_block():
-    text = '<think>\n\n</think>\n\n<tool_call>\n{"name": "turn_off_flashlight", "arguments": {}}\n</tool_call>'
-    assert pc.parse_tool_calls(text) == [{"name": "turn_off_flashlight", "arguments": {}}]
+    text = '<think>\n\n</think>\n\n<tool_call>\n{"name": "list_tasks", "arguments": {}}\n</tool_call>'
+    assert pc.parse_tool_calls(text) == [{"name": "list_tasks", "arguments": {}}]
 
 
 @pytest.mark.parametrize(

@@ -1,7 +1,7 @@
 from toolcall_eval.scoring import score_output
 
 CALENDAR = {"name": "create_calendar_event", "arguments": {"title": "Team sync", "datetime": "2025-06-05T15:00:00"}}
-EMAIL = {"name": "send_email", "arguments": {"to": "bob@example.com", "subject": "Hi", "body": "See you"}}
+TASK = {"name": "create_task", "arguments": {"title": "Buy milk", "due_date": "2025-06-05"}}
 
 
 def tool_call(name, arguments_json):
@@ -14,7 +14,7 @@ def test_exact_output_is_correct():
 
 
 def test_wrong_function_name_is_wrong():
-    output = tool_call("send_email", '{"title": "Team sync", "datetime": "2025-06-05T15:00:00"}')
+    output = tool_call("create_task", '{"title": "Team sync", "datetime": "2025-06-05T15:00:00"}')
     assert not score_output(output, [CALENDAR]).correct
 
 
@@ -39,14 +39,14 @@ def test_missing_or_extra_argument_is_wrong():
 
 def test_missing_call_is_wrong():
     output = tool_call("create_calendar_event", '{"title": "Team sync", "datetime": "2025-06-05T15:00:00"}')
-    assert not score_output(output, [CALENDAR, EMAIL]).correct
+    assert not score_output(output, [CALENDAR, TASK]).correct
 
 
 def test_extra_call_is_wrong():
     output = (
         tool_call("create_calendar_event", '{"title": "Team sync", "datetime": "2025-06-05T15:00:00"}')
         + "\n"
-        + tool_call("send_email", '{"to": "bob@example.com", "subject": "Hi", "body": "See you"}')
+        + tool_call("create_task", '{"title": "Buy milk", "due_date": "2025-06-05"}')
     )
     assert not score_output(output, [CALENDAR]).correct
 
@@ -64,16 +64,16 @@ def test_plain_text_when_a_call_is_expected_is_wrong():
 
 def test_call_order_is_ignored():
     output = (
-        tool_call("send_email", '{"to": "bob@example.com", "subject": "Hi", "body": "See you"}')
+        tool_call("create_task", '{"title": "Buy milk", "due_date": "2025-06-05"}')
         + "\n"
         + tool_call("create_calendar_event", '{"title": "Team sync", "datetime": "2025-06-05T15:00:00"}')
     )
-    assert score_output(output, [CALENDAR, EMAIL]).correct
+    assert score_output(output, [CALENDAR, TASK]).correct
 
 
 def test_duplicate_calls_count():
-    once = tool_call("turn_on_flashlight", "{}")
-    gold_twice = [{"name": "turn_on_flashlight", "arguments": {}}] * 2
+    once = tool_call("list_tasks", "{}")
+    gold_twice = [{"name": "list_tasks", "arguments": {}}] * 2
     assert not score_output(once, gold_twice).correct
 
 

@@ -1,4 +1,4 @@
-"""Convert google/mobile-actions rows into the prompt contract format."""
+"""Convert google/mobile-actions rows into the prompt format, with each row's own tools."""
 
 import re
 from datetime import datetime
@@ -19,30 +19,21 @@ def normalize_schema(schema):
     return schema
 
 
-def _check_tools(raw_tools: list[dict], contract_tools: dict[str, dict]) -> None:
-    for raw in raw_tools:
-        fn = normalize_schema(raw["function"])
-        expected = contract_tools.get(fn["name"])
-        # Dict equality ignores property order; `required` is compared as a set.
-        same = expected is not None and (
-            {**fn, "parameters": {**fn["parameters"], "required": set(fn["parameters"].get("required", []))}}
-            == {**expected, "parameters": {**expected["parameters"], "required": set(expected["parameters"].get("required", []))}}
-        )
-        if not same:
-            raise ValueError(f"tool {fn['name']} differs from the prompt contract")
+def row_tools(row: dict) -> list[dict]:
+    """The row's own tool list as `{"type": "function", "function": ...}`, in its order, lower-case types."""
+    return [{"type": "function", "function": normalize_schema(raw["function"])} for raw in row["tools"]]
 
 
-def convert_row(row: dict, index: int, tools: list[dict] | None = None) -> dict:
-    """One Mobile Actions row -> {id, split, now, messages, prompt, completion, tool_calls}.
+def convert_row(row: dict, index: int) -> dict:
+    """One Mobile Actions row -> {id, split, now, messages, tools, prompt, completion, tool_calls}.
 
-    The prompt lists all demo functions (not only the row's 7). The developer
-    turn's date and weekday go into the system message. Arguments in the
-    completion follow the contract's property order.
+    The prompt lists the row's own tools (as BFCL does), not the prompt contract;
+    `tools` keeps them for parsing and scoring. The developer turn's date and
+    weekday go into the system message. Arguments in the completion follow the
+    row's property order.
     """
-    if tools is None:
-        tools = pc.load_tools()
-    contract_tools = {t["function"]["name"]: t["function"] for t in tools}
-    _check_tools(row["tools"], contract_tools)
+    tools = row_tools(row)
+    properties = {t["function"]["name"]: list(t["function"]["parameters"]["properties"]) for t in tools}
 
     developer, user, assistant = row["messages"]
     assert (developer["role"], user["role"], assistant["role"]) == ("developer", "user", "assistant")
@@ -62,7 +53,7 @@ def convert_row(row: dict, index: int, tools: list[dict] | None = None) -> dict:
             "name": c["name"],
             "arguments": {
                 k: c["arguments"][k]
-                for k in sorted(c["arguments"], key=list(contract_tools[c["name"]]["parameters"]["properties"]).index)
+                for k in sorted(c["arguments"], key=properties[c["name"]].index)
             },
         }
         for c in tool_calls
@@ -74,6 +65,7 @@ def convert_row(row: dict, index: int, tools: list[dict] | None = None) -> dict:
         "split": split,
         "now": m.group(1),
         "messages": messages,
+        "tools": tools,
         "prompt": pc.render_prompt(messages, now=now, tools=tools),
         "completion": pc.render_tool_calls(ordered) + pc.END_OF_TURN,
         "tool_calls": tool_calls,

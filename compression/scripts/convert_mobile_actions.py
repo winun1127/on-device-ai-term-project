@@ -1,4 +1,4 @@
-"""Convert google/mobile-actions into the prompt contract format.
+"""Convert google/mobile-actions into the prompt format, each row with its own tool list.
 
 Writes data/mobile_actions/{train,eval}.jsonl (git-ignored) and
 data/mobile_actions/stats.json (committed). Every converted row is parsed back
@@ -27,14 +27,13 @@ def main() -> None:
     src = Path(hf_hub_download(REPO_ID, "dataset.jsonl", repo_type="dataset", revision=REVISION))
     raw_bytes = src.read_bytes()
     rows = [json.loads(line) for line in raw_bytes.decode("utf-8").splitlines() if line.strip()]
-    tools = pc.load_tools()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     per_split = collections.defaultdict(list)
     for row in rows:
         split = row["metadata"]
-        ex = ma.convert_row(row, index=len(per_split[split]), tools=tools)
-        parsed = pc.parse_tool_calls(ex["completion"].removesuffix(pc.END_OF_TURN), tools=tools)
+        ex = ma.convert_row(row, index=len(per_split[split]))
+        parsed = pc.parse_tool_calls(ex["completion"].removesuffix(pc.END_OF_TURN), tools=ex["tools"])
         if parsed != ex["tool_calls"]:
             raise AssertionError(f"round-trip mismatch in {ex['id']}: {parsed} != {ex['tool_calls']}")
         per_split[split].append(ex)
@@ -48,7 +47,7 @@ def main() -> None:
             "license": LICENSE,
             "url": f"https://huggingface.co/datasets/{REPO_ID}",
         },
-        "contract_tool_names": [t["function"]["name"] for t in tools],
+        "tools": "each row's own tool list (the dataset's `tools`), not the prompt contract",
         "splits": {},
     }
     for split, examples in per_split.items():

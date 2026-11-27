@@ -25,6 +25,26 @@ ALICE_RESULT = json.dumps(
 )
 SEND_ALICE = {"name": "sendMessage", "arguments": {"endpointValue": "alice_kim", "messageBody": "I'm running late"}}
 
+# Tool results of the list functions: the JSON of the returned list, as `json.dumps(..., ensure_ascii=False)`
+# writes it. CalendarApp and TodoApp return exactly this text. A task without a due date has `"due_date": null`.
+LIST_EVENTS = {"name": "list_calendar_events", "arguments": {"date": "2026-12-02"}}
+EVENTS_RESULT = json.dumps(
+    [
+        {"event_id": "3f9a1c2e", "title": "Meeting with Mina", "datetime": "2026-12-02T14:00:00"},
+        {"event_id": "b07d4e81", "title": "Dentist", "datetime": "2026-12-02T17:30:00"},
+    ],
+    ensure_ascii=False,
+)
+LIST_TASKS = {"name": "list_tasks", "arguments": {}}
+TASKS_RESULT = json.dumps(
+    [
+        {"task_id": "5c2e9b70", "title": "Buy milk", "due_date": "2026-12-01"},
+        {"task_id": "e41a07d3", "title": "Pay rent", "due_date": "2026-12-03"},
+        {"task_id": "9d6f3a15", "title": "Call the plumber", "due_date": None},
+    ],
+    ensure_ascii=False,
+)
+
 # (id, now, conversation before the model's turn, model turn)
 # The model turn is either a list of tool calls or a plain text answer.
 CASES = [
@@ -37,10 +57,65 @@ CASES = [
     (
         "multi_call_non_ascii",
         "2024-11-30T09:05:00",
-        [{"role": "user", "content": "Turn on the flashlight and show me Café Mogador on the map."}],
         [
-            {"name": "turn_on_flashlight", "arguments": {}},
-            {"name": "show_map", "arguments": {"query": "Café Mogador"}},
+            {
+                "role": "user",
+                "content": "Add buying croissants at Café Mogador to my to-do list for Monday, "
+                "and put lunch with Mina at 12:30 on Monday in my calendar.",
+            }
+        ],
+        [
+            {"name": "create_task", "arguments": {"title": "Buy croissants at Café Mogador", "due_date": "2024-12-02"}},
+            {"name": "create_calendar_event", "arguments": {"title": "Lunch with Mina", "datetime": "2024-12-02T12:30:00"}},
+        ],
+    ),
+    (
+        "list_calendar_events",
+        "2026-12-01T18:40:00",
+        [{"role": "user", "content": "Push my meeting with Mina tomorrow to 4 PM."}],
+        [LIST_EVENTS],
+    ),
+    (
+        "update_calendar_event_after_list",
+        "2026-12-01T18:40:00",
+        [
+            {"role": "user", "content": "Push my meeting with Mina tomorrow to 4 PM."},
+            {"role": "assistant", "content": "", "tool_calls": [LIST_EVENTS]},
+            {"role": "tool", "content": EVENTS_RESULT},
+        ],
+        [{"name": "update_calendar_event", "arguments": {"event_id": "3f9a1c2e", "datetime": "2026-12-02T16:00:00"}}],
+    ),
+    (
+        "delete_calendar_event_after_list",
+        "2026-12-01T18:40:00",
+        [
+            {"role": "user", "content": "Cancel my dentist appointment tomorrow."},
+            {"role": "assistant", "content": "", "tool_calls": [LIST_EVENTS]},
+            {"role": "tool", "content": EVENTS_RESULT},
+        ],
+        [{"name": "delete_calendar_event", "arguments": {"event_id": "b07d4e81"}}],
+    ),
+    (
+        "complete_task_after_list",
+        "2026-12-01T18:40:00",
+        [
+            {"role": "user", "content": "I bought the milk."},
+            {"role": "assistant", "content": "", "tool_calls": [LIST_TASKS]},
+            {"role": "tool", "content": TASKS_RESULT},
+        ],
+        [{"name": "complete_task", "arguments": {"task_id": "5c2e9b70"}}],
+    ),
+    (
+        "update_and_delete_tasks_after_list",
+        "2026-12-01T18:40:00",
+        [
+            {"role": "user", "content": "Move paying the rent to Friday and drop calling the plumber from my to-do list."},
+            {"role": "assistant", "content": "", "tool_calls": [LIST_TASKS]},
+            {"role": "tool", "content": TASKS_RESULT},
+        ],
+        [
+            {"name": "update_task", "arguments": {"task_id": "e41a07d3", "due_date": "2026-12-04"}},
+            {"name": "delete_task", "arguments": {"task_id": "9d6f3a15"}},
         ],
     ),
     (
@@ -64,6 +139,16 @@ CASES = [
             {"role": "tool", "content": json.dumps("Message sent to: Alice Kim.")},
         ],
         "I told Alice Kim that you're running late.",
+    ),
+    (
+        "make_call_after_search",
+        "2026-12-01T18:40:00",
+        [
+            {"role": "user", "content": "Call Alice."},
+            {"role": "assistant", "content": "", "tool_calls": [SEARCH_ALICE]},
+            {"role": "tool", "content": ALICE_RESULT},
+        ],
+        [{"name": "makeCall", "arguments": {"endpointValue": "alice_kim"}}],
     ),
 ]
 

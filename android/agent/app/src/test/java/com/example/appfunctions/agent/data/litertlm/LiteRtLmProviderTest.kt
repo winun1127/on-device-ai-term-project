@@ -127,29 +127,59 @@ class LiteRtLmProviderTest {
         runBlocking {
             val runner = FakeRunner(Golden.case("multi_call_non_ascii").string("model_output"))
 
-            val response = provider(runner).send(LlmInput.UserMessage("Flashlight and map")) as LlmResponse.Success
+            val response = provider(runner).send(LlmInput.UserMessage("Task and event")) as LlmResponse.Success
 
             assertEquals(
-                listOf("turn_on_flashlight", "show_map"),
+                listOf("create_task", "create_calendar_event"),
                 response.parts.map { (it as LlmResponsePart.UnknownToolCall).name },
             )
         }
 
     @Test
-    fun generateResponse_installedDemoApp_mapsMobileActionsCallsToItsFunctions() =
+    fun generateResponse_installedTodoAndCalendarApps_mapsCallsToTheirFunctions() =
         runBlocking {
             val runner = FakeRunner(Golden.case("multi_call_non_ascii").string("model_output"))
 
             val response =
-                provider(runner).send(LlmInput.UserMessage("Flashlight and map"), tools = DemoMetadata.all) as LlmResponse.Success
+                provider(runner).send(LlmInput.UserMessage("Task and event"), tools = DemoMetadata.all) as LlmResponse.Success
 
             val calls = response.parts.map { it as LlmResponsePart.ToolCall }
-            assertEquals(listOf(DemoMetadata.DEMO, DemoMetadata.DEMO), calls.map { it.packageName })
+            assertEquals(listOf(DemoMetadata.TODO, DemoMetadata.CALENDAR), calls.map { it.packageName })
             assertEquals(
-                listOf("com.example.demoapp.appfunctions.MobileActionsFunctions#turn_on_flashlight", "com.example.demoapp.appfunctions.MobileActionsFunctions#show_map"),
+                listOf("${DemoMetadata.TODO_FUNCTIONS}#create_task", "${DemoMetadata.CALENDAR_FUNCTIONS}#create_calendar_event"),
                 calls.map { it.functionId },
             )
-            assertEquals(mapOf("query" to "Café Mogador"), calls[1].arguments)
+            assertEquals(mapOf("title" to "Buy croissants at Café Mogador", "due_date" to "2024-12-02"), calls[0].arguments)
+        }
+
+    @Test
+    fun generateResponse_listThenUpdateEvent_promptMatchesGoldenAndUpdateUsesTheListedId() =
+        runBlocking {
+            val case = Golden.case("update_calendar_event_after_list")
+            val runner = FakeRunner(Golden.case("list_calendar_events").string("model_output"), case.string("model_output"))
+            val provider = LiteRtLmProvider(runner) { LocalDateTime.parse(case.string("now")) }
+            val eventsResult = (Golden.turns(case).last() as ChatTurn.ToolResult).content
+
+            val first =
+                provider.send(LlmInput.UserMessage("Push my meeting with Mina tomorrow to 4 PM."), tools = DemoMetadata.all)
+                    as LlmResponse.Success
+            val list = first.parts.single() as LlmResponsePart.ToolCall
+            assertEquals("${DemoMetadata.CALENDAR_FUNCTIONS}#list_calendar_events", list.functionId)
+            assertEquals(mapOf("date" to "2026-12-02"), list.arguments)
+
+            // CalendarApp returns the golden tool result text as its String result.
+            val second =
+                provider.send(
+                    LlmInput.ToolResponse(listOf(ToolOutput(list.functionId, list.callId, eventsResult))),
+                    first.interactionId,
+                    tools = DemoMetadata.all,
+                ) as LlmResponse.Success
+            val update = second.parts.single() as LlmResponsePart.ToolCall
+            assertEquals("${DemoMetadata.CALENDAR_FUNCTIONS}#update_calendar_event", update.functionId)
+            assertEquals(mapOf("event_id" to "3f9a1c2e", "datetime" to "2026-12-02T16:00:00"), update.arguments)
+
+            assertEquals(Golden.case("list_calendar_events").string("prompt"), runner.prompts[0])
+            assertEquals(case.string("prompt"), runner.prompts[1])
         }
 
     @Test

@@ -7,18 +7,7 @@
     "license": "CC-BY-4.0",
     "url": "https://huggingface.co/datasets/google/mobile-actions"
   },
-  "contract_tool_names": [
-    "create_calendar_event",
-    "send_email",
-    "create_contact",
-    "show_map",
-    "turn_on_flashlight",
-    "turn_off_flashlight",
-    "open_wifi_settings",
-    "searchContacts",
-    "sendMessage",
-    "makeCall"
-  ],
+  "tools": "each row's own tool list (the dataset's `tools`), not the prompt contract",
   "splits": {
     "train": {
       "rows": 8693,
@@ -37,7 +26,7 @@
         "turn_on_flashlight": 818,
         "turn_off_flashlight": 716
       },
-      "max_prompt_chars": 5334,
+      "max_prompt_chars": 3511,
       "max_completion_chars": 546
     },
     "eval": {
@@ -57,7 +46,7 @@
         "turn_off_flashlight": 92,
         "turn_on_flashlight": 89
       },
-      "max_prompt_chars": 5256,
+      "max_prompt_chars": 3433,
       "max_completion_chars": 477
     }
   }

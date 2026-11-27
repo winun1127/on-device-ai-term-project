@@ -38,7 +38,11 @@ def gold_model(examples):
     return lambda prompts: [by_prompt[p] for p in prompts]
 
 
-@pytest.mark.parametrize("name", EVAL_SETS)
+# The demo test set on disk predates the CalendarApp/TodoApp contract; ticket 18 regenerates it.
+OLD_DEMO_TEST = pytest.mark.xfail(strict=True, reason="demo_test calls functions no longer in the contract (ticket 18)")
+
+
+@pytest.mark.parametrize("name", [pytest.param(n, marks=OLD_DEMO_TEST) if n == "demo_test" else n for n in EVAL_SETS])
 def test_gold_model_scores_100_percent(name):
     examples = load_eval_set(name)
     result, predictions = run_eval(examples, gold_model(examples), variant="gold", eval_set=name)
@@ -79,6 +83,19 @@ def test_bfcl_prompt_uses_bfcl_tools_in_the_qwen3_template():
     assert example.prompt.endswith("<|im_start|>assistant\n<think>\n\n</think>\n\n")
 
 
+def test_mobile_actions_prompts_and_scores_with_the_rows_own_tools():
+    example = next(ex for ex in load_eval_set("mobile_actions") if "show_map" in ex.functions)
+    names = [t["function"]["name"] for t in example.tools]
+
+    assert "show_map" in names and "list_tasks" not in names
+    for name in names:
+        assert f'"name": "{name}"' in example.prompt
+    assert '"name": "list_tasks"' not in example.prompt
+    assert example.score(render_tool_calls(example.gold)).correct
+    # A demo function that is not in the row's tool list is an unknown function.
+    assert example.score(render_tool_calls([{"name": "list_tasks", "arguments": {}}])).error.startswith("parse")
+
+
 def call(name, **arguments):
     return {"name": name, "arguments": arguments}
 
@@ -87,8 +104,8 @@ def test_result_breaks_accuracy_down_by_function_call_count_and_kind():
     from toolcall_slm.prompt_contract import load_tools
 
     tools = load_tools()
-    on, off = call("turn_on_flashlight"), call("turn_off_flashlight")
-    wifi = call("open_wifi_settings")
+    on, off = call("list_tasks"), call("delete_task", task_id="9d6f3a15")
+    wifi = call("complete_task", task_id="5c2e9b70")
     examples = [
         ExactExample("a", "p-a", [on], tools, kind="k1"),
         ExactExample("b", "p-b", [on, wifi], tools, kind="k1"),
@@ -107,9 +124,9 @@ def test_result_breaks_accuracy_down_by_function_call_count_and_kind():
     assert (result["n"], result["correct"], result["accuracy"]) == (4, 2, 0.5)
     assert result["per_function"] == {
         "(no call)": {"n": 1, "correct": 0, "accuracy": 0.0},
-        "open_wifi_settings": {"n": 1, "correct": 0, "accuracy": 0.0},
-        "turn_off_flashlight": {"n": 1, "correct": 1, "accuracy": 1.0},
-        "turn_on_flashlight": {"n": 2, "correct": 1, "accuracy": 0.5},
+        "complete_task": {"n": 1, "correct": 0, "accuracy": 0.0},
+        "delete_task": {"n": 1, "correct": 1, "accuracy": 1.0},
+        "list_tasks": {"n": 2, "correct": 1, "accuracy": 0.5},
     }
     assert result["per_num_calls"] == {
         "0": {"n": 1, "correct": 0, "accuracy": 0.0},
