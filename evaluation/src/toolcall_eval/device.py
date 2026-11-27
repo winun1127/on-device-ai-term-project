@@ -177,7 +177,7 @@ def main(argv=None) -> None:
     from toolcall_eval.harness import run_eval
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", type=Path, required=True, help="local .litertlm (pushed when the phone's copy has another size)")
+    ap.add_argument("--model", type=Path, required=True, help="local .litertlm (pushed unless the phone's copy has the same sha256)")
     ap.add_argument("--variant", required=True, help="model variant, e.g. r3-qat-int4; results go to <variant>-device-<backend>")
     ap.add_argument("--backend", default="gpu", choices=["cpu", "gpu"])
     ap.add_argument("--stride", type=int, default=1, help="every Nth row of the demo test set (rows are grouped by kind)")

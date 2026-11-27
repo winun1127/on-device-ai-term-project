@@ -1,0 +1,279 @@
+{
+  "variant": "r2-kd-int4-device-gpu",
+  "eval_set": "demo_test",
+  "n": 102,
+  "correct": 95,
+  "accuracy": 0.9313725490196079,
+  "per_function": {
+    "(no call)": {
+      "n": 15,
+      "correct": 13,
+      "accuracy": 0.8666666666666667
+    },
+    "complete_task": {
+      "n": 11,
+      "correct": 11,
+      "accuracy": 1.0
+    },
+    "create_calendar_event": {
+      "n": 20,
+      "correct": 18,
+      "accuracy": 0.9
+    },
+    "create_task": {
+      "n": 14,
+      "correct": 14,
+      "accuracy": 1.0
+    },
+    "delete_calendar_event": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0
+    },
+    "delete_task": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "makeCall": {
+      "n": 8,
+      "correct": 8,
+      "accuracy": 1.0
+    },
+    "searchContacts": {
+      "n": 3,
+      "correct": 2,
+      "accuracy": 0.6666666666666666
+    },
+    "sendMessage": {
+      "n": 18,
+      "correct": 17,
+      "accuracy": 0.9444444444444444
+    },
+    "update_calendar_event": {
+      "n": 13,
+      "correct": 12,
+      "accuracy": 0.9230769230769231
+    },
+    "update_task": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    }
+  },
+  "per_num_calls": {
+    "0": {
+      "n": 15,
+      "correct": 13,
+      "accuracy": 0.8666666666666667
+    },
+    "1": {
+      "n": 65,
+      "correct": 61,
+      "accuracy": 0.9384615384615385
+    },
+    "2": {
+      "n": 22,
+      "correct": 21,
+      "accuracy": 0.9545454545454546
+    }
+  },
+  "per_kind": {
+    "boundary_explicit": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "boundary_time": {
+      "n": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    "complete_task": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    },
+    "create_calendar_event": {
+      "n": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    "create_task": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "cross_cancel_and_call": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "cross_complete_and_message": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "cross_event_and_task": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "cross_message_and_task": {
+      "n": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    "cross_reschedule_and_message": {
+      "n": 6,
+      "correct": 5,
+      "accuracy": 0.8333333333333334
+    },
+    "cross_task_to_event": {
+      "n": 6,
+      "correct": 4,
+      "accuracy": 0.6666666666666666
+    },
+    "delete_calendar_event": {
+      "n": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    "delete_task": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "list_calendar_events": {
+      "n": 4,
+      "correct": 3,
+      "accuracy": 0.75
+    },
+    "list_tasks": {
+      "n": 4,
+      "correct": 3,
+      "accuracy": 0.75
+    },
+    "make_call": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "search_contact": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "send_message": {
+      "n": 9,
+      "correct": 8,
+      "accuracy": 0.8888888888888888
+    },
+    "update_calendar_event": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    },
+    "update_task": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    }
+  },
+  "per_category": {
+    "cross_app": {
+      "n": 28,
+      "correct": 25,
+      "accuracy": 0.8928571428571429
+    },
+    "multi_turn": {
+      "n": 45,
+      "correct": 43,
+      "accuracy": 0.9555555555555556
+    },
+    "single": {
+      "n": 29,
+      "correct": 27,
+      "accuracy": 0.9310344827586207
+    }
+  },
+  "data_sha256": "f1bd49af98a342cf246c2e71d6c1d8d2b95ce3e1b82c6c1c5456b90988baf3fc",
+  "model": "/home/cha/models/term-project/export-r2-kd-int4/model.litertlm",
+  "model_sha256": "ae71c35d35369f7f4a1f424fa856cc4ad6599f3c74bab6e6512f1f281cab4502",
+  "stride": 10,
+  "limit": null,
+  "generation": {
+    "greedy": true,
+    "max_new_tokens": 512,
+    "backend": "litert-lm-cli",
+    "device": "gpu",
+    "command": "litert_lm_advanced_main --backend=gpu --model_path=/data/local/tmp/litertlm/r2-kd-int4.litertlm --use_session=true --async=false --sampler_top_k=1 --max_output_tokens=512 --input_prompt_file=<row>.txt"
+  },
+  "device": {
+    "serial": "127.0.0.1:38721",
+    "before": {
+      "time": "2026-11-28T00:50:46",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery_temp_c": 35.4,
+      "thermal_status": "Thermal Status: 0"
+    },
+    "after": {
+      "time": "2026-11-28T01:31:05",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery_temp_c": 41.6,
+      "thermal_status": "Thermal Status: 3"
+    },
+    "cli_failures": {}
+  },
+  "runtime_sec": 2418.6,
+  "timestamp": "2026-11-27T16:31:06+00:00",
+  "pc_comparison": {
+    "pc_variant": "r2-kd-int4",
+    "n": 102,
+    "pc_correct": 95,
+    "pc_accuracy": 0.9313725490196079,
+    "device_correct": 95,
+    "device_accuracy": 0.9313725490196079,
+    "accuracy_diff_device_minus_pc": 0.0,
+    "identical_outputs": 99,
+    "only_pc_correct": [
+      "demo-0402-0"
+    ],
+    "only_device_correct": [
+      "demo-0486-1"
+    ],
+    "different_outputs": [
+      {
+        "id": "demo-0402-0",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "parse: unknown function: search_tasks",
+        "pc_output": "<tool_call>\n{\"name\": \"searchContacts\", \"arguments\": {\"query\": \"Bob Johnson\", \"contactType\": \"INDIVIDUAL\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"search_tasks\", \"arguments\": {}}\n</tool_call>\n<tool_call>\n{\"name\": \"searchContacts\", \"arguments\": {\"query\": \"Bob Johnson\", \"contactType\": \"INDIVIDUAL\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0456-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Buy milk\", \"datetime\": \"2026-11-02T17:30:00\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Buy a birthday gift\", \"datetime\": \"2026-11-02T17:30:00\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0486-1",
+        "pc_correct": false,
+        "device_correct": true,
+        "pc_error": "parse: invalid JSON in <tool_call>: Invalid control character at: line 2 column 62 (char 62)",
+        "device_error": null,
+        "pc_output": "<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"195\", \"messageBody\": \"I can't make it today\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Pay rent\",\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"195\", \"messageBody\": \"I can't make it today\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Pay rent\"}}\n</tool_call>"
+      }
+    ]
+  }
+}
