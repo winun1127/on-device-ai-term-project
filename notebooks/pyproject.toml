@@ -1,0 +1,13 @@
+[project]
+name = "toolcall-notebooks"
+version = "0.1.0"
+description = "Exploration notebooks for datasets, training runs and eval results"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "jupyter",
+    "pandas",
+    "matplotlib",
+]
+
+[tool.uv]
+package = false
