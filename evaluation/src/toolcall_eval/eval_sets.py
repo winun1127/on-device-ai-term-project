@@ -1,7 +1,8 @@
 """Eval sets: each example is a rendered prompt plus a way to score the model's output.
 
 - mobile_actions: Mobile Actions eval split (961 rows), each row's own tools (as in the dataset), exact match.
-- demo_test:      held-out synthetic ChatApp/cross-app rows (102), demo function tools, exact match.
+- demo_test:      synthetic CalendarApp/TodoApp/ChatApp rows (112, ticket 18), demo function tools, exact match;
+                  also scored on the rows that use a function the final model was not trained on.
 - bfcl_simple:    BFCL v4 non-live `simple_python` (400), BFCL's own tools, BFCL AST checker.
 - bfcl_multiple:  BFCL v4 non-live `multiple` (200), BFCL's own tools, BFCL AST checker.
 
@@ -17,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 from toolcall_slm.prompt_contract import CONTRACT_PATH, ToolCallParseError, load_tools, parse_tool_calls, render_prompt
+from toolcall_slm.synthetic import NEW_FUNCTIONS
 
 from toolcall_eval.scoring import Score, score_output
 
@@ -27,6 +29,8 @@ EXACT_SET_FILES = {
 }
 BFCL_CATEGORIES = {"bfcl_simple": "simple_python", "bfcl_multiple": "multiple"}
 EVAL_SETS = [*EXACT_SET_FILES, *BFCL_CATEGORIES]
+# Per eval set: subset name -> functions; summaries report accuracy on the rows using any of them.
+EVAL_SUBSETS = {"demo_test": {"new_functions": NEW_FUNCTIONS}}
 
 # BFCL questions don't depend on the date, but our prompt always carries one; keep it fixed.
 BFCL_NOW = datetime(2025, 1, 1, 12, 0, 0)
@@ -42,6 +46,7 @@ class ExactExample:
     gold: list[dict]  # [{"name", "arguments"}], [] = a plain text answer is expected
     tools: list[dict]
     kind: str | None = None  # synthetic scenario kind, for per-kind breakdowns
+    category: str | None = None  # synthetic scenario category: single, multi_turn, cross_app
 
     @property
     def functions(self) -> list[str]:
@@ -97,7 +102,7 @@ def _load_exact(path: Path) -> list[ExactExample]:
     # Mobile Actions rows carry their own tool list; the demo test set uses the prompt contract.
     contract_tools = load_tools()
     return [
-        ExactExample(r["id"], r["prompt"], r["tool_calls"], r.get("tools", contract_tools), r.get("kind"))
+        ExactExample(r["id"], r["prompt"], r["tool_calls"], r.get("tools", contract_tools), r.get("kind"), r.get("category"))
         for r in _read_jsonl(path)
     ]
 

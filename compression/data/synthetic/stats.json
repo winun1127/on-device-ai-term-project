@@ -1,90 +1,118 @@
 {
   "seed": 0,
-  "demo_test_fraction": 0.1,
   "contract_tool_names": [
     "create_calendar_event",
-    "send_email",
-    "create_contact",
-    "show_map",
-    "turn_on_flashlight",
-    "turn_off_flashlight",
-    "open_wifi_settings",
+    "list_calendar_events",
+    "update_calendar_event",
+    "delete_calendar_event",
+    "create_task",
+    "list_tasks",
+    "update_task",
+    "complete_task",
+    "delete_task",
     "searchContacts",
     "sendMessage",
     "makeCall"
   ],
-  "splits": {
-    "train": {
-      "rows": 928,
-      "sha256": "f6bbc83f48de2d6b550aaa3d1fec9fec69b94a66b3a86d81f4ea03b856d6064f",
-      "round_trip_ok": 928,
-      "calls_per_row": {
-        "0": 144,
-        "1": 698,
-        "2": 86
-      },
-      "calls_per_function": {
-        "searchContacts": 410,
-        "sendMessage": 171,
-        "makeCall": 122,
-        "send_email": 45,
-        "create_contact": 36,
-        "create_calendar_event": 36,
-        "show_map": 27,
-        "turn_on_flashlight": 12,
-        "turn_off_flashlight": 11
-      },
-      "max_prompt_chars": 5208,
-      "max_completion_chars": 288,
-      "scenarios": 410,
-      "rows_per_kind": {
-        "send_message": 243,
-        "send_group_message": 81,
-        "make_call": 198,
-        "search_contact": 72,
-        "cross_email": 90,
-        "cross_save_contact": 72,
-        "cross_message_calendar": 72,
-        "cross_message_map": 54,
-        "cross_call_flashlight": 46
-      },
-      "instruction_overlap_with_final_train": null
-    },
-    "demo_test": {
-      "rows": 102,
-      "sha256": "7045b9e3419e3170259f7e3b0616ee2aa2af8c278543b84d6df20a4de4cac8a0",
-      "round_trip_ok": 102,
-      "calls_per_row": {
-        "0": 16,
-        "1": 77,
-        "2": 9
-      },
-      "calls_per_function": {
-        "searchContacts": 45,
-        "sendMessage": 19,
-        "makeCall": 13,
-        "send_email": 5,
-        "create_contact": 4,
-        "create_calendar_event": 4,
-        "show_map": 3,
-        "turn_on_flashlight": 1,
-        "turn_off_flashlight": 1
-      },
-      "max_prompt_chars": 5186,
-      "max_completion_chars": 273,
-      "scenarios": 45,
-      "rows_per_kind": {
-        "send_message": 27,
-        "send_group_message": 9,
-        "make_call": 22,
-        "search_contact": 8,
-        "cross_email": 10,
-        "cross_save_contact": 8,
-        "cross_message_calendar": 8,
-        "cross_message_map": 6,
-        "cross_call_flashlight": 4
-      },
-      "instruction_overlap_with_final_train": 0
-    }
-  }
+  "new_functions": [
+    "complete_task",
+    "create_task",
+    "delete_calendar_event",
+    "delete_task",
+    "list_calendar_events",
+    "list_tasks",
+    "update_calendar_event",
+    "update_task"
+  ],
+  "sha256": "bdf1bafa348407305855bb56fa706ce28f7af506b873def43d80a7ef0846743f",
+  "round_trip_ok": 112,
+  "rows": 112,
+  "scenarios": 61,
+  "rows_with_new_functions": 74,
+  "calls_per_function": {
+    "list_tasks": 20,
+    "searchContacts": 19,
+    "list_calendar_events": 16,
+    "create_calendar_event": 11,
+    "create_task": 11,
+    "sendMessage": 11,
+    "update_calendar_event": 7,
+    "delete_calendar_event": 6,
+    "complete_task": 6,
+    "makeCall": 5,
+    "update_task": 4,
+    "delete_task": 4
+  },
+  "rows_per_function": {
+    "(no call)": 12,
+    "complete_task": 6,
+    "create_calendar_event": 11,
+    "create_task": 11,
+    "delete_calendar_event": 6,
+    "delete_task": 4,
+    "list_calendar_events": 16,
+    "list_tasks": 20,
+    "makeCall": 5,
+    "searchContacts": 19,
+    "sendMessage": 11,
+    "update_calendar_event": 7,
+    "update_task": 4
+  },
+  "rows_per_category": {
+    "cross_app": 29,
+    "multi_turn": 55,
+    "single": 28
+  },
+  "scenarios_per_category": {
+    "cross_app": 16,
+    "multi_turn": 26,
+    "single": 19
+  },
+  "rows_per_kind": {
+    "complete_task": 8,
+    "create_calendar_event": 5,
+    "create_task": 5,
+    "cross_cancel_and_call": 4,
+    "cross_complete_and_message": 4,
+    "cross_event_and_task": 3,
+    "cross_message_and_task": 6,
+    "cross_reschedule_and_message": 6,
+    "cross_task_to_event": 6,
+    "delete_calendar_event": 8,
+    "delete_task": 8,
+    "list_calendar_events": 6,
+    "list_tasks": 6,
+    "make_call": 6,
+    "search_contact": 6,
+    "send_message": 9,
+    "update_calendar_event": 8,
+    "update_task": 8
+  },
+  "scenarios_per_kind": {
+    "complete_task": 4,
+    "create_calendar_event": 5,
+    "create_task": 5,
+    "cross_cancel_and_call": 2,
+    "cross_complete_and_message": 2,
+    "cross_event_and_task": 3,
+    "cross_message_and_task": 3,
+    "cross_reschedule_and_message": 3,
+    "cross_task_to_event": 3,
+    "delete_calendar_event": 4,
+    "delete_task": 4,
+    "list_calendar_events": 3,
+    "list_tasks": 3,
+    "make_call": 3,
+    "search_contact": 3,
+    "send_message": 3,
+    "update_calendar_event": 4,
+    "update_task": 4
+  },
+  "calls_per_row": {
+    "0": 12,
+    "1": 80,
+    "2": 20
+  },
+  "max_prompt_chars": 7074,
+  "max_completion_chars": 280
 }

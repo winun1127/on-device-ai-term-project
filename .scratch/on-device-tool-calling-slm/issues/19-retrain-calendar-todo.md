@@ -8,8 +8,10 @@ full SFT 대신 LoRA를 우선 검토한다. Mobile Actions 데이터를 섞을�
 
 **Blocked by:** 18
 
-**Status:** needs-triage
+**Status:** ready-for-human
 
 - [ ] (18 판정 후 채운다)
 
 ## Comments
+
+- 18 판정(2026-11-27): 기준 미달이라 다시 학습한다. `r3-qat-int4` 데모 테스트셋 전체 26.8%(30/112), 새 함수 예시 2.7%(2/74). 실패의 대부분은 함수 선택(56)과 일정/할 일 혼동(22)이다. Mobile Actions는 데이터셋 자체 도구로 54.4%였고, 원인은 행마다 다른 속성 순서다(18 Comments).
