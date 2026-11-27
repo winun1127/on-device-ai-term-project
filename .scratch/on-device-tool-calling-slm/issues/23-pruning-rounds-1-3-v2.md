@@ -43,3 +43,5 @@
 - `size_vs_accuracy.csv`: `evaluation/results/size_vs_accuracy.csv`(`cd evaluation && uv run toolcall-size-table`). base, tuned-base, r1–r3 pruned/kd, r3-qat, r3-qat-int4 10행.
 - **20레이어 변환: 성공.** `litert-torch export_hf ~/models/term-project/r3-qat ~/models/term-project/export-r3-qat-int4 --quantization_recipe=dynamic_wi4b32_afp32`(CPU). 230 s, 최대 RSS 20.2 GiB, `model.litertlm` 784,271,904 B(sha256 `e3a82174…`). 버전은 10과 같다(litert-torch 0.10.0, ai-edge-quantizer 0.10.1 등, export record에 기록).
 - **r3는 합격 기준(전체 85%) 아래다.** r3-kd 80.8%, r3-qat-int4 79.1%이고, 새 함수 예시(81.0%, 78.8%)는 70%를 넘는다. ADR-0005에 따라 24에서 마지막으로 기준을 넘은 라운드(r2)에 QAT를 붙인다.
+
+**QAT 변형 아카이브 (2026-11-28, 사용자 결정)**: 변환기 int4 PTQ의 손실이 작아서(r2-kd → r2-kd-int4 −0.9pt) QAT 변형을 아카이브했다. 대상은 `r2-qat`, `r3-qat`, 그 int4 export, 평가·기기 결과, 학습·export 기록이고, 지우지 않고 `archive/adr-0005-qat/` 아래로 옮겼다(`evaluation/results/`, `compression/runs/`, `~/models/term-project/` 각각). 경로 표는 `evaluation/results/README.md`에 있다. `size_vs_accuracy.csv`는 이제 9행이고 QAT 행이 없다. 위 수치는 아카이브 전 기록 그대로다.

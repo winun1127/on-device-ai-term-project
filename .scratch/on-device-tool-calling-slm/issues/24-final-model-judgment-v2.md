@@ -73,3 +73,5 @@
 - 기기 결과 JSON에 `stride` 키가 생겼다. 10이면 102행 부분집합이다. 폰의 실행 디렉터리 이름도 `eval/<variant>-device-<backend>-<data sha 8자>-s<stride>[-l<limit>]`로 바뀌었다.
 - `size_vs_accuracy.csv`에 `r2-qat`, `r2-kd-int4`, `r2-qat-int4` 행이 추가됐다(13행).
 - export만 해 두고 아직 평가하지 않은 것: `r1-kd-int4`, `tuned-base-int4`, `r2-qat-int4`(기기). 기록은 세션 scratchpad에 있었고, PC 결과가 생기면 `compression/runs/`에 넣는다.
+
+**QAT 변형 아카이브 (2026-11-28, 사용자 결정)**: 변환기 int4 PTQ의 손실이 작아서(r2-kd → r2-kd-int4 −0.9pt) QAT 변형을 아카이브했다. 대상은 `r2-qat`, `r3-qat`, 그 int4 export, 평가·기기 결과, 학습·export 기록이고, 지우지 않고 `archive/adr-0005-qat/` 아래로 옮겼다(`evaluation/results/`, `compression/runs/`, `~/models/term-project/` 각각). 경로 표는 `evaluation/results/README.md`에 있다. `size_vs_accuracy.csv`는 이제 9행이고 QAT 행이 없다. 위 수치는 아카이브 전 기록 그대로다.

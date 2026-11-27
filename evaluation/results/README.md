@@ -14,3 +14,15 @@ ADR-0003 학습 데이터(Mobile Actions + 합성 데이터)로 만든 튜닝된
 | 체크포인트, `.litertlm`, 실행 로그(git 밖) | `~/models/term-project/` | `~/models/term-project/archive/adr-0003/` |
 
 아카이브 안의 `mobile_actions`, `bfcl_simple`, `bfcl_multiple` 결과는 지금의 평가 하네스로는 다시 만들 수 없다(ticket 20에서 지웠다). 다시 만들려면 ticket 20 이전 커밋의 하네스를 쓴다.
+
+## QAT 변형 아카이브 (`archive/adr-0005-qat/`)
+
+ADR-0005 시도에서 만든 QAT 변형(`r2-qat`, `r3-qat`)과 그 int4 export의 결과다. 2026-11-28 사용자 결정으로 아카이브했다. 변환기 int4 PTQ의 손실이 작고(r2-kd 90.5% → r2-kd-int4 89.6%), QAT는 오히려 정확도를 떨어뜨렸기 때문이다(r2-qat-int4 85.9%, ticket 24). 지운 것은 없고 아래처럼 옮기기만 했다.
+
+| 무엇 | 이전 경로 | 아카이브 경로 |
+|---|---|---|
+| 평가 결과 `r2-qat`, `r2-qat-int4`, `r3-qat`, `r3-qat-int4`, `r3-qat-int4-device-gpu` | `evaluation/results/` | `evaluation/results/archive/adr-0005-qat/` |
+| `r{2,3}-qat.train_record.json`, `r{2,3}-qat.gpu.csv`, `r{2,3}-qat-int4.export_record.json` | `compression/runs/` | `compression/runs/archive/adr-0005-qat/` |
+| 체크포인트 `r{2,3}-qat`, `export-r{2,3}-qat-int4`(`.litertlm`), 실행·평가·기기 로그(git 밖) | `~/models/term-project/` | `~/models/term-project/archive/adr-0005-qat/` |
+
+`size_vs_accuracy.csv`에서는 이 네 행(`r2-qat`, `r2-qat-int4`, `r3-qat`, `r3-qat-int4`)이 빠졌다. 아카이브 전 수치는 ticket 23·24의 Comments에 있다.
