@@ -1,0 +1,32 @@
+{
+ "variant": "r3-qat-int4",
+ "src": "r3-qat",
+ "src_path": "~/models/term-project/r3-qat",
+ "recipe": "dynamic_wi4b32_afp32",
+ "command": "litert-torch export_hf ~/models/term-project/r3-qat ~/models/term-project/export-r3-qat-int4 --quantization_recipe=dynamic_wi4b32_afp32",
+ "defaults": {
+  "bundle_litert_lm": true,
+  "use_jinja_template": true,
+  "prefill_lengths": [
+   128
+  ],
+  "cache_length": 4096
+ },
+ "out": "~/models/term-project/export-r3-qat-int4/model.litertlm",
+ "litertlm_bytes": 784271904,
+ "sha256": "e3a8217442dc35fc873d6877263e74cacfc61ea120101cb2c0c6c5f4a5033d42",
+ "wall_time_sec": 230.4,
+ "peak_rss_gib": 20.15,
+ "device": "cpu (CUDA_VISIBLE_DEVICES empty)",
+ "versions": {
+  "litert-torch": "0.10.0",
+  "litert-lm-builder": "0.18.1",
+  "ai-edge-quantizer": "0.10.1",
+  "ai-edge-litert": "2.3.0",
+  "litert-converter": "0.5.0",
+  "tensorflow": "2.21.0",
+  "torch": "2.14.1",
+  "transformers": "5.24.1"
+ },
+ "timestamp": "2026-11-27T23:50:34+09:00"
+}

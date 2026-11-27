@@ -1,0 +1,235 @@
+{
+  "variant": "r3-qat-int4",
+  "eval_set": "demo_test",
+  "n": 1015,
+  "correct": 803,
+  "accuracy": 0.7911330049261084,
+  "per_function": {
+    "(no call)": {
+      "n": 91,
+      "correct": 83,
+      "accuracy": 0.9120879120879121
+    },
+    "complete_task": {
+      "n": 56,
+      "correct": 50,
+      "accuracy": 0.8928571428571429
+    },
+    "create_calendar_event": {
+      "n": 136,
+      "correct": 111,
+      "accuracy": 0.8161764705882353
+    },
+    "create_task": {
+      "n": 137,
+      "correct": 114,
+      "accuracy": 0.8321167883211679
+    },
+    "delete_calendar_event": {
+      "n": 49,
+      "correct": 16,
+      "accuracy": 0.32653061224489793
+    },
+    "delete_task": {
+      "n": 28,
+      "correct": 7,
+      "accuracy": 0.25
+    },
+    "list_calendar_events": {
+      "n": 133,
+      "correct": 102,
+      "accuracy": 0.7669172932330827
+    },
+    "list_tasks": {
+      "n": 168,
+      "correct": 157,
+      "accuracy": 0.9345238095238095
+    },
+    "makeCall": {
+      "n": 42,
+      "correct": 19,
+      "accuracy": 0.4523809523809524
+    },
+    "searchContacts": {
+      "n": 168,
+      "correct": 127,
+      "accuracy": 0.7559523809523809
+    },
+    "sendMessage": {
+      "n": 105,
+      "correct": 67,
+      "accuracy": 0.638095238095238
+    },
+    "update_calendar_event": {
+      "n": 63,
+      "correct": 50,
+      "accuracy": 0.7936507936507936
+    },
+    "update_task": {
+      "n": 35,
+      "correct": 31,
+      "accuracy": 0.8857142857142857
+    }
+  },
+  "per_num_calls": {
+    "0": {
+      "n": 91,
+      "correct": 83,
+      "accuracy": 0.9120879120879121
+    },
+    "1": {
+      "n": 728,
+      "correct": 589,
+      "accuracy": 0.8090659340659341
+    },
+    "2": {
+      "n": 196,
+      "correct": 131,
+      "accuracy": 0.6683673469387755
+    }
+  },
+  "per_kind": {
+    "boundary_explicit": {
+      "n": 35,
+      "correct": 32,
+      "accuracy": 0.9142857142857143
+    },
+    "boundary_time": {
+      "n": 42,
+      "correct": 40,
+      "accuracy": 0.9523809523809523
+    },
+    "complete_task": {
+      "n": 70,
+      "correct": 69,
+      "accuracy": 0.9857142857142858
+    },
+    "create_calendar_event": {
+      "n": 42,
+      "correct": 37,
+      "accuracy": 0.8809523809523809
+    },
+    "create_task": {
+      "n": 42,
+      "correct": 39,
+      "accuracy": 0.9285714285714286
+    },
+    "cross_cancel_and_call": {
+      "n": 42,
+      "correct": 26,
+      "accuracy": 0.6190476190476191
+    },
+    "cross_complete_and_message": {
+      "n": 42,
+      "correct": 29,
+      "accuracy": 0.6904761904761905
+    },
+    "cross_event_and_task": {
+      "n": 28,
+      "correct": 20,
+      "accuracy": 0.7142857142857143
+    },
+    "cross_message_and_task": {
+      "n": 56,
+      "correct": 45,
+      "accuracy": 0.8035714285714286
+    },
+    "cross_reschedule_and_message": {
+      "n": 56,
+      "correct": 36,
+      "accuracy": 0.6428571428571429
+    },
+    "cross_task_to_event": {
+      "n": 56,
+      "correct": 45,
+      "accuracy": 0.8035714285714286
+    },
+    "delete_calendar_event": {
+      "n": 56,
+      "correct": 25,
+      "accuracy": 0.44642857142857145
+    },
+    "delete_task": {
+      "n": 56,
+      "correct": 35,
+      "accuracy": 0.625
+    },
+    "list_calendar_events": {
+      "n": 42,
+      "correct": 38,
+      "accuracy": 0.9047619047619048
+    },
+    "list_tasks": {
+      "n": 42,
+      "correct": 42,
+      "accuracy": 1.0
+    },
+    "make_call": {
+      "n": 42,
+      "correct": 21,
+      "accuracy": 0.5
+    },
+    "search_contact": {
+      "n": 42,
+      "correct": 36,
+      "accuracy": 0.8571428571428571
+    },
+    "send_message": {
+      "n": 84,
+      "correct": 65,
+      "accuracy": 0.7738095238095238
+    },
+    "update_calendar_event": {
+      "n": 70,
+      "correct": 60,
+      "accuracy": 0.8571428571428571
+    },
+    "update_task": {
+      "n": 70,
+      "correct": 63,
+      "accuracy": 0.9
+    }
+  },
+  "per_category": {
+    "cross_app": {
+      "n": 280,
+      "correct": 201,
+      "accuracy": 0.7178571428571429
+    },
+    "multi_turn": {
+      "n": 448,
+      "correct": 338,
+      "accuracy": 0.7544642857142857
+    },
+    "single": {
+      "n": 287,
+      "correct": 264,
+      "accuracy": 0.9198606271777003
+    }
+  },
+  "per_subset": {
+    "new_functions": {
+      "n": 669,
+      "correct": 527,
+      "accuracy": 0.7877428998505231
+    }
+  },
+  "data_sha256": "f1bd49af98a342cf246c2e71d6c1d8d2b95ce3e1b82c6c1c5456b90988baf3fc",
+  "model": "/home/cha/models/term-project/r3-qat",
+  "revision": null,
+  "fake_quant": "dynamic_wi4b32_afp32",
+  "limit": null,
+  "generation": {
+    "greedy": true,
+    "max_new_tokens": 512,
+    "batch_size": 32,
+    "backend": "hf-transformers",
+    "device": "cuda"
+  },
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1"
+  },
+  "runtime_sec": 180.1,
+  "timestamp": "2026-11-27T14:49:58+00:00"
+}
