@@ -3,15 +3,15 @@
 #
 # Usage: android/scripts/device_run.sh [-s SERIAL] [-m MODEL_FILE] [--no-build]
 #   SERIAL      adb serial (default: $ANDROID_SERIAL; the Tailscale-forwarded S24 Ultra is 127.0.0.1:38721)
-#   MODEL_FILE  local .litertlm (default: the final model ~/models/term-project/export-r3-qat-int4/model.litertlm,
-#               pushed as r3-qat-int4.litertlm; ticket 10)
+#   MODEL_FILE  local .litertlm (default: the final model ~/models/term-project/export-r2-kd-int4/model.litertlm,
+#               pushed as r2-kd-int4.litertlm; ticket 24)
 #
 # Env: JAVA_HOME (JDK 21; 17 builds but Robolectric tests need 21), ANDROID_HOME.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SERIAL="${ANDROID_SERIAL:-}"
-MODEL="$HOME/models/term-project/export-r3-qat-int4/model.litertlm"
+MODEL="$HOME/models/term-project/export-r2-kd-int4/model.litertlm"
 BUILD=true
 while [[ $# -gt 0 ]]; do
     case $1 in

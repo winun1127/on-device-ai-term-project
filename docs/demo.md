@@ -2,8 +2,9 @@
 
 How to run the demo from a clean PC shell: connect the phone over wireless adb, install the three apps,
 put the final model on the phone, launch the agent with `run_privileged.sh`, run the scenarios, and reset
-between runs. Final model: `~/models/term-project/archive/adr-0003/export-r3-qat-int4/model.litertlm` (ticket 10, int4,
-1.19 GB), on the phone as `r3-qat-int4.litertlm`.
+between runs. Final model: `~/models/term-project/export-r2-kd-int4/model.litertlm` (ticket 24, 25 layers, int4,
+1.12 GB), on the phone as `r2-kd-int4.litertlm`. The first attempt's model is
+`~/models/term-project/archive/adr-0003/export-r3-qat-int4/model.litertlm` (ticket 10).
 
 All commands run from the repo root on the PC.
 
@@ -67,13 +68,13 @@ Model: the agent lists `*.litertlm` in its own external files dir. The dir must 
 dir made by adb is invisible to it) and the file must be world-readable.
 
 ```bash
-M=~/models/term-project/archive/adr-0003/export-r3-qat-int4/model.litertlm
+M=~/models/term-project/export-r2-kd-int4/model.litertlm
 DIR=/sdcard/Android/data/com.example.appfunctions.agent/files/models
 $A shell ls -d $DIR || $A shell am start -W -n com.example.appfunctions.agent/.MainActivity   # creates it
-# A copy on the phone is much faster than a 1.2 GB push over Tailscale, if the CLI dir already has it:
-$A shell cp /data/local/tmp/litertlm/r3-qat-int4.litertlm $DIR/ || $A push $M $DIR/r3-qat-int4.litertlm
-$A shell chmod 666 $DIR/r3-qat-int4.litertlm
-$A shell sha256sum $DIR/r3-qat-int4.litertlm; sha256sum $M      # must match (1eadbe77e497...)
+# A copy on the phone is much faster than a 1.1 GB push over Tailscale, if the CLI dir already has it:
+$A shell cp /data/local/tmp/litertlm/r2-kd-int4.litertlm $DIR/ || $A push $M $DIR/r2-kd-int4.litertlm
+$A shell chmod 666 $DIR/r2-kd-int4.litertlm
+$A shell sha256sum $DIR/r2-kd-int4.litertlm; sha256sum $M      # must match (ae71c35d3536...)
 ```
 
 **Google Maps**: on this phone Google Maps had never been opened, so `show_map` first lands on its first-run
@@ -91,7 +92,7 @@ it, and starts it through `ShellIdentityInstrumentation`; the `am instrument` pr
 On the phone, once per install (settings persist):
 - **Settings** tab: **Progressive tool disclosure OFF**. With it on, the orchestrator passes only discovery
   tools, no demo function maps, and every call fails.
-- **Agent Demo** tab: model dropdown -> `r3-qat-int4.litertlm [GPU]` (`[CPU]` works too, but slower).
+- **Agent Demo** tab: model dropdown -> `r2-kd-int4.litertlm [GPU]` (`[CPU]` works too, but slower).
   The model list is read when Agent Demo loads: restart the agent after pushing a model.
 
 ## 4. Run the scenarios
@@ -147,9 +148,10 @@ and compares with the PC fake-quant result on the same rows:
 
 ```bash
 cd evaluation
-uv run python -m toolcall_eval.device --model ~/models/term-project/archive/adr-0003/export-r3-qat-int4/model.litertlm \
-    --variant r3-qat-int4 --backend gpu --pc-variant r3-qat-int4
-# -> results/r3-qat-int4-device-gpu/demo_test.json (+ .predictions.jsonl), with a pc_comparison block
+uv run python -m toolcall_eval.device --model ~/models/term-project/export-r2-kd-int4/model.litertlm \
+    --variant r2-kd-int4 --backend gpu --stride 10 --pc-variant r2-kd-int4
+# -> results/r2-kd-int4-device-gpu/demo_test.json (+ .predictions.jsonl), with a pc_comparison block
+# --stride 10 runs every 10th row (102 rows, all kinds, ~17 s/row); without it all 1015 rows (~5 h).
 ```
 Needs the CLI binaries in `~/models/term-project/tools/litert_lm_android_arm64/` (pushed to
 `/data/local/tmp/litertlm/`). The loop runs detached on the phone; rerunning the command resumes.

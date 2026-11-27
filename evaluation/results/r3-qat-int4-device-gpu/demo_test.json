@@ -1,0 +1,333 @@
+{
+  "variant": "r3-qat-int4-device-gpu",
+  "eval_set": "demo_test",
+  "n": 102,
+  "correct": 81,
+  "accuracy": 0.7941176470588235,
+  "per_function": {
+    "(no call)": {
+      "n": 15,
+      "correct": 15,
+      "accuracy": 1.0
+    },
+    "complete_task": {
+      "n": 11,
+      "correct": 11,
+      "accuracy": 1.0
+    },
+    "create_calendar_event": {
+      "n": 20,
+      "correct": 17,
+      "accuracy": 0.85
+    },
+    "create_task": {
+      "n": 14,
+      "correct": 13,
+      "accuracy": 0.9285714285714286
+    },
+    "delete_calendar_event": {
+      "n": 10,
+      "correct": 4,
+      "accuracy": 0.4
+    },
+    "delete_task": {
+      "n": 5,
+      "correct": 1,
+      "accuracy": 0.2
+    },
+    "makeCall": {
+      "n": 8,
+      "correct": 3,
+      "accuracy": 0.375
+    },
+    "searchContacts": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "sendMessage": {
+      "n": 18,
+      "correct": 13,
+      "accuracy": 0.7222222222222222
+    },
+    "update_calendar_event": {
+      "n": 13,
+      "correct": 10,
+      "accuracy": 0.7692307692307693
+    },
+    "update_task": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    }
+  },
+  "per_num_calls": {
+    "0": {
+      "n": 15,
+      "correct": 15,
+      "accuracy": 1.0
+    },
+    "1": {
+      "n": 65,
+      "correct": 50,
+      "accuracy": 0.7692307692307693
+    },
+    "2": {
+      "n": 22,
+      "correct": 16,
+      "accuracy": 0.7272727272727273
+    }
+  },
+  "per_kind": {
+    "boundary_explicit": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "boundary_time": {
+      "n": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    "complete_task": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    },
+    "create_calendar_event": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "create_task": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "cross_cancel_and_call": {
+      "n": 4,
+      "correct": 2,
+      "accuracy": 0.5
+    },
+    "cross_complete_and_message": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "cross_event_and_task": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "cross_message_and_task": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "cross_reschedule_and_message": {
+      "n": 6,
+      "correct": 3,
+      "accuracy": 0.5
+    },
+    "cross_task_to_event": {
+      "n": 6,
+      "correct": 4,
+      "accuracy": 0.6666666666666666
+    },
+    "delete_calendar_event": {
+      "n": 6,
+      "correct": 2,
+      "accuracy": 0.3333333333333333
+    },
+    "delete_task": {
+      "n": 5,
+      "correct": 1,
+      "accuracy": 0.2
+    },
+    "list_calendar_events": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "list_tasks": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "make_call": {
+      "n": 4,
+      "correct": 1,
+      "accuracy": 0.25
+    },
+    "search_contact": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "send_message": {
+      "n": 9,
+      "correct": 8,
+      "accuracy": 0.8888888888888888
+    },
+    "update_calendar_event": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    },
+    "update_task": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    }
+  },
+  "per_category": {
+    "cross_app": {
+      "n": 28,
+      "correct": 20,
+      "accuracy": 0.7142857142857143
+    },
+    "multi_turn": {
+      "n": 45,
+      "correct": 33,
+      "accuracy": 0.7333333333333333
+    },
+    "single": {
+      "n": 29,
+      "correct": 28,
+      "accuracy": 0.9655172413793104
+    }
+  },
+  "data_sha256": "f1bd49af98a342cf246c2e71d6c1d8d2b95ce3e1b82c6c1c5456b90988baf3fc",
+  "model": "/home/cha/models/term-project/export-r3-qat-int4/model.litertlm",
+  "model_sha256": "e3a8217442dc35fc873d6877263e74cacfc61ea120101cb2c0c6c5f4a5033d42",
+  "stride": 10,
+  "limit": null,
+  "generation": {
+    "greedy": true,
+    "max_new_tokens": 512,
+    "backend": "litert-lm-cli",
+    "device": "gpu",
+    "command": "litert_lm_advanced_main --backend=gpu --model_path=/data/local/tmp/litertlm/r3-qat-int4.litertlm --use_session=true --async=false --sampler_top_k=1 --max_output_tokens=512 --input_prompt_file=<row>.txt"
+  },
+  "device": {
+    "serial": "127.0.0.1:38721",
+    "before": {
+      "time": "2026-11-28T00:12:18",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery_temp_c": 29.4,
+      "thermal_status": "Thermal Status: 0"
+    },
+    "after": {
+      "time": "2026-11-28T00:40:37",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery_temp_c": 40.9,
+      "thermal_status": "Thermal Status: 2"
+    },
+    "cli_failures": {}
+  },
+  "runtime_sec": 1697.6,
+  "timestamp": "2026-11-27T15:40:37+00:00",
+  "pc_comparison": {
+    "pc_variant": "r3-qat-int4",
+    "n": 102,
+    "pc_correct": 81,
+    "pc_accuracy": 0.7941176470588235,
+    "device_correct": 81,
+    "device_accuracy": 0.7941176470588235,
+    "accuracy_diff_device_minus_pc": 0.0,
+    "identical_outputs": 93,
+    "only_pc_correct": [
+      "demo-0506-1"
+    ],
+    "only_device_correct": [
+      "demo-0180-1"
+    ],
+    "different_outputs": [
+      {
+        "id": "demo-0165-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "You have 3 events the day after tomorrow: Sprint Planning at 4 PM, Meeting with Mina at 5:30 PM and Quarterly Review at 7:30 PM.",
+        "device_output": "You have 3 events the day after tomorrow: Sprint Planning at 4 PM, Meeting with Mina at 5:30 PM and Quarterary Review at 7:30 PM."
+      },
+      {
+        "id": "demo-0170-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "You have 4 events on September 19: Brunch with Dad at 9 AM, Physical Therapy at noon, Brunch with Dag at 4 PM and Guitar Lesson at 7:30 PM.",
+        "device_output": "You have 4 events on September 19: Brunch with Dad at 9 AM, Physical Therapy at noon, Brunch with Dad at 4 PM and Guitar Lesson at 7:30 PM."
+      },
+      {
+        "id": "demo-0180-1",
+        "pc_correct": false,
+        "device_correct": true,
+        "pc_error": "parse: unbalanced <tool_call> tags",
+        "device_error": null,
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"24000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "device_output": "You have 2 events on October 24: Wedning Rearsal at 1 PM and Weding Rehearsal at 4 PM."
+      },
+      {
+        "id": "demo-0200-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "You have 5 open tasks: Pay the phone bill, Repair the fence, Buy milk, Call the plumber, Pay rent.",
+        "device_output": "You have 5 open tasks: Pay the phone bill, Repair the fence, Buy milk, Call the plumber."
+      },
+      {
+        "id": "demo-0280-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "I found the calendar event Mina tomorrow on Tuesday.",
+        "device_output": "I found the calendar event Meeting with Mina at 1 PM."
+      },
+      {
+        "id": "demo-0385-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"delete_task\", \"arguments\": {\"task_id\": \"2025-07-05\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"delete_calendar_event\", \"arguments\": {\"event_id\": \"2025-07-05\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0388-2",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "Message sent to Study Group.",
+        "device_output": "Done. Your message was sent to Study Group."
+      },
+      {
+        "id": "demo-0506-1",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"6a4cfb4b\", \"title\": \"Product Demo\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"1\", \"messageBody\": \"the train is delayed\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"6a4cfb4b\", \"title\": \"The train is delayed\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"1\", \"messageBody\": \"the train is delayed\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0531-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"dc36bdce\", \"datetime\": \"2026-01-28T12:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"148\", \"messageBody\": \"I found Eve Jung\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"dc36bdce\", \"datetime\": \"2026-01-28T12:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"148\", \"messageBody\": \"I found Eve Jung (eve.jung@example.com\"}}\n</tool_call>"
+      }
+    ]
+  }
+}
