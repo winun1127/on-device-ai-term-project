@@ -106,6 +106,17 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def select_rows(rows: list, stride: int = 1, limit: int | None = None) -> list:
+    """Every `stride`-th row from the first (the rows are grouped by kind, so a stride spreads over all kinds), then the first `limit`."""
+    return rows[::stride][:limit]
+
+
+def phone_run_dir(name: str, data_sha256: str, stride: int, limit: int | None) -> str:
+    """The phone directory of one run. The loop resumes by row index, so it is keyed by the data and the row selection."""
+    tag = f"{data_sha256[:8]}-s{stride}" + (f"-l{limit}" if limit is not None else "")
+    return f"{DEV_DIR}/eval/{name}-{tag}"
+
+
 def phone_generator(serial: str, run_dir: str, flags: str, poll_sec: float, failures: dict):
     """A harness `Generate` that runs every prompt on the phone (one CLI process per prompt).
 
@@ -169,7 +180,8 @@ def main(argv=None) -> None:
     ap.add_argument("--model", type=Path, required=True, help="local .litertlm (pushed when the phone's copy has another size)")
     ap.add_argument("--variant", required=True, help="model variant, e.g. r3-qat-int4; results go to <variant>-device-<backend>")
     ap.add_argument("--backend", default="gpu", choices=["cpu", "gpu"])
-    ap.add_argument("--limit", type=int, default=None, help="only the first N rows of the demo test set (default: all)")
+    ap.add_argument("--stride", type=int, default=1, help="every Nth row of the demo test set (rows are grouped by kind)")
+    ap.add_argument("--limit", type=int, default=None, help="only the first N (selected) rows (default: all)")
     ap.add_argument("--pc-variant", default=None, help="PC result dir in evaluation/results/ to compare with on the same rows")
     ap.add_argument("--max-output-tokens", type=int, default=512, help="same as the PC eval's --max-new-tokens")
     ap.add_argument("--serial", default=os.environ.get("SERIAL", "127.0.0.1:38721"))
@@ -183,7 +195,8 @@ def main(argv=None) -> None:
     # Exports are all called model.litertlm: name the phone copy after the export dir (export-<name>/), as ticket 13 does.
     stem = args.model.parent.name.removeprefix("export-") if args.model.name == "model.litertlm" else args.model.stem
     dev_model = f"{DEV_DIR}/{stem}.litertlm"
-    run_dir = f"{DEV_DIR}/eval/{name}"
+    data_sha256 = hashlib.sha256(EXACT_SET_FILES[EVAL_SET].read_bytes()).hexdigest()
+    run_dir = phone_run_dir(name, data_sha256, args.stride, args.limit)
     adb(s, "shell", f"mkdir -p {DEV_DIR}")
     adb(s, "push", "--sync", f"{args.bin_dir}/.", f"{DEV_DIR}/", timeout=600)
     adb(s, "shell", f"chmod +x {DEV_DIR}/{CLI}")
@@ -195,7 +208,7 @@ def main(argv=None) -> None:
         f" --sampler_top_k=1 --max_output_tokens={args.max_output_tokens}"
     )
 
-    examples = load_eval_set(EVAL_SET)[: args.limit]
+    examples = select_rows(load_eval_set(EVAL_SET), args.stride, args.limit)
     failures: dict = {}
     before = device_state(s)
     start = time.monotonic()
@@ -203,9 +216,10 @@ def main(argv=None) -> None:
     runtime = time.monotonic() - start
     result.update(
         {
-            "data_sha256": hashlib.sha256(EXACT_SET_FILES[EVAL_SET].read_bytes()).hexdigest(),
+            "data_sha256": data_sha256,
             "model": str(args.model),
             "model_sha256": _sha256(args.model),
+            "stride": args.stride,
             "limit": args.limit,
             "generation": {
                 "greedy": True,
@@ -235,7 +249,7 @@ def main(argv=None) -> None:
     with (out_dir / f"{EVAL_SET}.predictions.jsonl").open("w", encoding="utf-8") as f:
         for p in predictions:
             f.write(json.dumps(p, ensure_ascii=False) + "\n")
-    print(f"{name} {EVAL_SET}[:{args.limit}]: {result['correct']}/{result['n']} = {result['accuracy']:.4f} ({runtime:.0f}s)")
+    print(f"{name} {EVAL_SET}[::{args.stride}][:{args.limit}]: {result['correct']}/{result['n']} = {result['accuracy']:.4f} ({runtime:.0f}s)")
     if "pc_comparison" in result:
         c = result["pc_comparison"]
         print(f"PC {args.pc_variant} same rows: {c['pc_correct']}/{c['n']}; diff {c['accuracy_diff_device_minus_pc']:+.3f}; "
