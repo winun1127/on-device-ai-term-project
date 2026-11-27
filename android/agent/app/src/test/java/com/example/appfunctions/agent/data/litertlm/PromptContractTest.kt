@@ -8,14 +8,20 @@ import androidx.appfunctions.metadata.AppFunctionObjectTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionParameterMetadata
 import androidx.appfunctions.metadata.AppFunctionResponseMetadata
 import androidx.appfunctions.metadata.AppFunctionStringTypeMetadata
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The 10 demo functions as their apps declare them, built by hand for the tests. */
+/** The 12 demo functions as their apps declare them, built by hand for the tests. */
 object DemoMetadata {
     const val CHATAPP = "com.example.chatapp"
     const val CHATAPP_SERVICE = "com.example.chatapp.appfunctions.BaseChatAppFunctionService"
-    const val DEMO = "com.example.demoapp"
+    const val CALENDAR = "com.example.calendarapp"
+    const val CALENDAR_FUNCTIONS = "com.example.calendarapp.appfunctions.CalendarFunctions"
+    const val TODO = "com.example.todoapp"
+    const val TODO_FUNCTIONS = "com.example.todoapp.appfunctions.TodoFunctions"
 
     private val string = AppFunctionStringTypeMetadata(isNullable = false)
 
@@ -42,11 +48,17 @@ object DemoMetadata {
         description = description,
     )
 
-    private fun demo(
+    private fun calendar(
         name: String,
         description: String,
         vararg parameters: AppFunctionParameterMetadata,
-    ) = function(DEMO, "com.example.demoapp.appfunctions.MobileActionsFunctions#$name", description, *parameters)
+    ) = function(CALENDAR, "$CALENDAR_FUNCTIONS#$name", description, *parameters)
+
+    private fun todo(
+        name: String,
+        description: String,
+        vararg parameters: AppFunctionParameterMetadata,
+    ) = function(TODO, "$TODO_FUNCTIONS#$name", description, *parameters)
 
     private fun chatApp(
         name: String,
@@ -55,38 +67,50 @@ object DemoMetadata {
     ) = function(CHATAPP, "$CHATAPP_SERVICE#$name", description, *parameters)
 
     private const val ENDPOINT = "The unique identifier for the recipient or group obtained from searchContacts."
+    private const val EVENT_ID = "The 8-character ID of the event, obtained from list_calendar_events."
+    private const val TASK_ID = "The 8-character ID of the task, obtained from list_tasks."
+    private const val EVENT_FLOW = "\nRequired workflow: Call \"list_calendar_events\" first to obtain the event_id."
+    private const val TASK_FLOW = "\nRequired workflow: Call \"list_tasks\" first to obtain the task_id."
 
     val all: List<AppFunctionMetadata> =
         listOf(
-            demo(
+            calendar(
                 "create_calendar_event",
                 "Creates a new calendar event.",
                 param("title", "The title of the event."),
                 param("datetime", "The date and time of the event in the format YYYY-MM-DDTHH:MM:SS."),
             ),
-            demo(
-                "send_email",
-                "Sends an email.",
-                param("to", "The email address of the recipient."),
-                param("subject", "The subject of the email."),
-                param("body", "The body of the email.", isRequired = false),
+            calendar(
+                "list_calendar_events",
+                "Lists the calendar events on a given day. A calendar event is an appointment at a set time; " +
+                    "for to-do items use \"list_tasks\".",
+                param("date", "The day to list events for, in the format YYYY-MM-DD."),
             ),
-            demo(
-                "create_contact",
-                "Creates a contact in the phone's contact list.",
-                param("first_name", "The first name of the contact."),
-                param("last_name", "The last name of the contact."),
-                param("phone_number", "The phone number of the contact.", isRequired = false),
-                param("email", "The email address of the contact.", isRequired = false),
+            calendar(
+                "update_calendar_event",
+                "Changes the title or the date and time of a calendar event. Pass only the fields to change.$EVENT_FLOW",
+                param("event_id", EVENT_ID),
+                param("title", "The new title of the event.", isRequired = false),
+                param("datetime", "The new date and time of the event in the format YYYY-MM-DDTHH:MM:SS.", isRequired = false),
             ),
-            demo(
-                "show_map",
-                "Shows a location on the map.",
-                param("query", "The location to search for. May be the name of a place, a business, or an address."),
+            calendar("delete_calendar_event", "Deletes a calendar event.$EVENT_FLOW", param("event_id", EVENT_ID)),
+            todo(
+                "create_task",
+                "Creates a to-do task: something to get done, with an optional due date but no time of day. " +
+                    "For an appointment at a set time use \"create_calendar_event\".",
+                param("title", "The title of the task."),
+                param("due_date", "The date the task is due, in the format YYYY-MM-DD.", isRequired = false),
             ),
-            demo("turn_on_flashlight", "Turns the flashlight on."),
-            demo("turn_off_flashlight", "Turns the flashlight off."),
-            demo("open_wifi_settings", "Opens the Wi-Fi settings."),
+            todo("list_tasks", "Lists the to-do tasks that are not completed yet."),
+            todo(
+                "update_task",
+                "Changes the title or the due date of a to-do task. Pass only the fields to change.$TASK_FLOW",
+                param("task_id", TASK_ID),
+                param("title", "The new title of the task.", isRequired = false),
+                param("due_date", "The new due date of the task, in the format YYYY-MM-DD.", isRequired = false),
+            ),
+            todo("complete_task", "Marks a to-do task as done.$TASK_FLOW", param("task_id", TASK_ID)),
+            todo("delete_task", "Deletes a to-do task.$TASK_FLOW", param("task_id", TASK_ID)),
             chatApp(
                 "searchContacts",
                 "Search for message recipients or chat groups by name or email.\n" +
@@ -164,12 +188,13 @@ class PromptContractTest {
 
     @Test
     fun matchFunctions_allDemoFunctionsInstalled_mapsEveryContractNameInOrder() {
-        val impostor = DemoMetadata.function("com.other.app", "com.other.app.Service#show_map", "Other app")
+        val impostor = DemoMetadata.function("com.other.app", "com.other.app.Service#list_tasks", "Other app")
 
         val matched = PromptContract.matchFunctions(listOf(impostor) + DemoMetadata.all)
 
         assertEquals(PromptContract.names, matched.keys.toList())
-        assertEquals("com.example.demoapp.appfunctions.MobileActionsFunctions#show_map", matched.getValue("show_map").id)
+        assertEquals("${DemoMetadata.TODO_FUNCTIONS}#list_tasks", matched.getValue("list_tasks").id)
+        assertEquals(DemoMetadata.CALENDAR, matched.getValue("list_calendar_events").packageName)
     }
 
     @Test
@@ -186,5 +211,19 @@ class PromptContractTest {
         )
         assertEquals("\"Message sent to: Alice Kim.\"", PromptContract.toolResultContent("Message sent to: Alice Kim."))
         assertEquals("\"Café \\\"Mogador\\\"\\n\"", PromptContract.toolResultContent("Café \"Mogador\"\n"))
+    }
+
+    @Test
+    fun toolResultContent_goldenListResults_staySameByteForByte() {
+        // CalendarApp and TodoApp return the golden tool result text as their String result.
+        val results =
+            Golden.cases.flatMap { it.getValue("messages").jsonArray }.map { it.jsonObject }
+                .filter { it.getValue("role").jsonPrimitive.content == "tool" }
+                .map { it.getValue("content").jsonPrimitive.content }
+                .filter { "\"event_id\"" in it || "\"task_id\"" in it }
+                .distinct()
+
+        assertEquals(2, results.size)
+        for (result in results) assertEquals(result, PromptContract.toolResultContent(result))
     }
 }

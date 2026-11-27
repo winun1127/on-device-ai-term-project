@@ -1,6 +1,6 @@
 """Eval sets: each example is a rendered prompt plus a way to score the model's output.
 
-- mobile_actions: Mobile Actions eval split (961 rows), demo function tools, exact match.
+- mobile_actions: Mobile Actions eval split (961 rows), each row's own tools (as in the dataset), exact match.
 - demo_test:      held-out synthetic ChatApp/cross-app rows (102), demo function tools, exact match.
 - bfcl_simple:    BFCL v4 non-live `simple_python` (400), BFCL's own tools, BFCL AST checker.
 - bfcl_multiple:  BFCL v4 non-live `multiple` (200), BFCL's own tools, BFCL AST checker.
@@ -94,8 +94,12 @@ def _load_exact(path: Path) -> list[ExactExample]:
             f"{path} is missing; regenerate it with `cd compression && uv run python scripts/convert_mobile_actions.py "
             "&& uv run python scripts/make_synthetic_data.py --seed 0`"
         )
-    tools = load_tools()
-    return [ExactExample(r["id"], r["prompt"], r["tool_calls"], tools, r.get("kind")) for r in _read_jsonl(path)]
+    # Mobile Actions rows carry their own tool list; the demo test set uses the prompt contract.
+    contract_tools = load_tools()
+    return [
+        ExactExample(r["id"], r["prompt"], r["tool_calls"], r.get("tools", contract_tools), r.get("kind"))
+        for r in _read_jsonl(path)
+    ]
 
 
 def _load_bfcl(category: str) -> list[BfclExample]:
