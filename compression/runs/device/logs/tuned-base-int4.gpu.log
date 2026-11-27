@@ -1,0 +1,456 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795753576.882489    9884 litert_lm_lib.cc:824] Choose backend: gpu
+I0000 00:00:1795753576.883521    9884 litert_lm_lib.cc:1083] executor_settings: backend: GPU
+backend_config:
+max_top_k: 64
+
+max_tokens: 0
+activation_data_type: Not set
+max_num_images: 4
+lora_rank: 0
+pad_token_id: -1
+cache_dir: 
+cache_file: Not set
+litert_dispatch_lib_dir: Not set
+model_assets: model_path: /data/local/tmp/litertlm/tuned-base-int4.litertlm
+fake_weights_mode: FAKE_WEIGHTS_NONE
+
+advanced_settings: prefill_batch_sizes: []
+num_output_candidates: 1
+configure_magic_numbers: true
+allow_context_length_expansion: false
+verify_magic_numbers: false
+clear_kv_cache_before_prefill: true
+num_logits_to_print_after_decode: 0
+gpu_madvise_original_shared_tensors: true
+gpu_enable_metal_residency_set: false
+is_benchmark: true
+enable_profiling: false
+preferred_device_substr: 
+num_threads_to_upload: -1
+num_threads_to_compile: -1
+convert_weights_on_gpu: true
+wait_for_weights_conversion_complete_in_benchmark: true
+optimize_shader_compilation: true
+cache_compiled_shaders_only: false
+share_constant_tensors: true
+sampler_handles_input: true
+allow_src_quantized_fc_conv_ops: Not set
+hint_waiting_for_completion: Not set
+gpu_context_low_priority: Not set
+enable_speculative_decoding: false
+disable_delegate_clustering: false
+hint_kernel_batch_size: Not set
+error_on_invalid_sampled_token_id: false
+mtp_gating_config: Not set
+
+speculative_decoding_config: SpeculativeDecodingConfig{mode: Not set, lenience: Not set}
+
+I0000 00:00:1795753576.883559    9884 litert_lm_lib.cc:1090] vision_executor_settings: not set
+I0000 00:00:1795753576.883565    9884 litert_lm_lib.cc:1096] audio_executor_settings: not set
+I0000 00:00:1795753576.883572    9884 litert_lm_lib.cc:1119] Creating engine
+W0000 00:00:1795753576.883710    9884 litert_lm_loader.cc:580] TFLite model type: tf_lite_vision_encoder not found for backend constraints. Skipping.
+W0000 00:00:1795753576.883720    9884 litert_lm_loader.cc:580] TFLite model type: tf_lite_audio_encoder_hw not found for backend constraints. Skipping.
+W0000 00:00:1795753576.883726    9884 litert_lm_loader.cc:598] TFLite model type: tf_lite_vision_encoder not found for prefer activation type. Use system's default backend activation type. System's default activation type for Text decoder is fp16. Vision encoder and audio encoder default is fp32.
+W0000 00:00:1795753576.883735    9884 litert_lm_loader.cc:598] TFLite model type: tf_lite_audio_encoder_hw not found for prefer activation type. Use system's default backend activation type. System's default activation type for Text decoder is fp16. Vision encoder and audio encoder default is fp32.
+W0000 00:00:1795753576.884121    9885 litert_lm_loader.cc:441] Section not found: SP_Tokenizer (tf_lite_prefill_decode)
+W0000 00:00:1795753576.884590    9885 litert_lm_loader.cc:441] Section not found: SP_Tokenizer
+W0000 00:00:1795753576.884800    9885 litert_lm_loader.cc:441] Section not found: HF_Tokenizer_Zlib (tf_lite_prefill_decode)
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xb400007ae895e020, name=LiteRT GPU
+INFO: [gpu_registry.cc:121] Statically linked GPU accelerator registered.
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xb400007ae895d7d0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1017] Flatbuffer model initialized directly from incoming litert model.
+INFO: Initialized TensorFlow Lite runtime.
+I0000 00:00:1795753577.012582    9884 delegate_opencl.cc:704] options->hint_waiting_for_completion: false
+I0000 00:00:1795753577.012735    9884 delegate_opencl.cc:706] options->kernel_batch_size: 0
+INFO: [environment.cc:47] Adding options to the existing LiteRT environment
+INFO: [gpu_environment.cc:297] Created OpenCL device from provided device id and platform id.
+INFO: [gpu_environment.cc:390] Reusing provided EGL environment.
+INFO: [gpu_environment.h:174] Created LiteRT GpuEnvironment.
+INFO: [environment.cc:47] Adding options to the existing LiteRT environment
+VERBOSE: Replacing 1676 out of 1676 node(s) with delegate (LITERT_CL) node, yielding 1 partitions for subgraph 0 (prefill_128).
+I0000 00:00:1795753585.802793    9884 delegate_kernel.cc:362] Total 144 external tensors are used for delegate inputs and outputs
+I0000 00:00:1795753585.803335    9884 delegate_kernel.cc:1017] Initializing OpenCL-based API from serialized data.
+I0000 00:00:1795753586.035341    9884 delegate_kernel.cc:904] Initialized InferenceContext from serialized data.
+VERBOSE: Replacing 1599 out of 1599 node(s) with delegate (LITERT_CL) node, yielding 1 partitions for subgraph 1 (decode).
+I0000 00:00:1795753586.395148    9884 delegate_kernel.cc:362] Total 145 external tensors are used for delegate inputs and outputs
+I0000 00:00:1795753586.395312    9884 delegate_kernel.cc:1017] Initializing OpenCL-based API from serialized data.
+I0000 00:00:1795753586.505444    9884 delegate_kernel.cc:904] Initialized InferenceContext from serialized data.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+WARNING: [npu_registry.cc:34] NPU accelerator could not be loaded and registered: kLiteRtStatusErrorNotFound.
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xb400007ae8994dc0, name=LiteRT GPU
+INFO: [gpu_registry.cc:121] Statically linked GPU accelerator registered.
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xb400007ae897f9d0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+W0000 00:00:1795753587.748076    9884 litert_lm_loader.cc:580] TFLite model type: tf_lite_vision_encoder not found for backend constraints. Skipping.
+W0000 00:00:1795753587.748100    9884 litert_lm_loader.cc:580] TFLite model type: tf_lite_audio_encoder_hw not found for backend constraints. Skipping.
+W0000 00:00:1795753587.748106    9884 litert_lm_loader.cc:598] TFLite model type: tf_lite_vision_encoder not found for prefer activation type. Use system's default backend activation type. System's default activation type for Text decoder is fp16. Vision encoder and audio encoder default is fp32.
+W0000 00:00:1795753587.748112    9884 litert_lm_loader.cc:598] TFLite model type: tf_lite_audio_encoder_hw not found for prefer activation type. Use system's default backend activation type. System's default activation type for Text decoder is fp16. Vision encoder and audio encoder default is fp32.
+I0000 00:00:1795753587.752358    9884 litert_lm_lib.cc:1408] Creating session
+I0000 00:00:1795753601.477918    9884 llm_litert_compiled_model_executor.cc:1978] Sampler handles decode input: true (can_handle_input=true, decode_takes_tokens=true, speculative_decoding_off=true, local_mask_ok=true)
+I0000 00:00:1795753601.478258    9884 llm_litert_compiled_model_executor.cc:1984] Sampler will handle decode input tensors.
+INFO: Loaded OpenCL library with dlopen.
+I0000 00:00:1795753604.399041    9884 litert_lm_lib.cc:257] Captured model output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+
+I0000 00:00:1795753604.399671    9884 litert_lm_lib.cc:535] BenchmarkInfo:
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.66 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 12.65 s
+--------------------------------------------------
+  Prefill Turns (Total 1 turns):
+    Prefill Turn 1: Processed 1157 tokens in 12.534733381s duration.
+      Prefill Speed: 92.30 tokens/sec.
+--------------------------------------------------
+  Decode Turns (Total 1 turns):
+    Decode Turn 1: Processed 30 tokens in 3.408403957s duration.
+      Decode Speed: 8.80 tokens/sec.
+--------------------------------------------------
+  TextToTokenIds Turns (Total 0 turns):
+    No text to token ids turns recorded.
+--------------------------------------------------
+I0000 00:00:1795753605.519754    9884 litert_lm_lib.cc:612] Peak system ram usage: 1891.59MB.
+I0000 00:00:1795753605.520023    9884 litert_lm_lib.cc:613] Memory usage: max resident set size/physical footprint = 1936.99 MB, total non-mmapped heap size = 1.84467e+13 MB, in-use heap size = 1.84467e+13 MB, private footprint = 1983.48 MB
+I0000 00:00:1795753605.520127    9884 litert_lm_lib.cc:615] Peak private footprint: 1891.59MB.
+I0000 00:00:1795753605.520138    9884 litert_lm_lib.cc:589] Peak accelerator memory usage: 0MB.
+I0000 00:00:1795753605.520780    9884 litert_lm_lib.cc:1408] Creating session
+I0000 00:00:1795753628.127123    9884 litert_lm_lib.cc:257] Captured model output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+
+I0000 00:00:1795753628.128018    9884 litert_lm_lib.cc:535] BenchmarkInfo:
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.16 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 18.25 s
+--------------------------------------------------
+  Prefill Turns (Total 1 turns):
+    Prefill Turn 1: Processed 1157 tokens in 18.132853743s duration.
+      Prefill Speed: 63.81 tokens/sec.
+--------------------------------------------------
+  Decode Turns (Total 1 turns):
+    Decode Turn 1: Processed 30 tokens in 3.42884526s duration.
+      Decode Speed: 8.75 tokens/sec.
+--------------------------------------------------
+  TextToTokenIds Turns (Total 0 turns):
+    No text to token ids turns recorded.
+--------------------------------------------------
+I0000 00:00:1795753629.149383    9884 litert_lm_lib.cc:612] Peak system ram usage: 1891.59MB.
+I0000 00:00:1795753629.149765    9884 litert_lm_lib.cc:613] Memory usage: max resident set size/physical footprint = 1936.99 MB, total non-mmapped heap size = 1.84467e+13 MB, in-use heap size = 1.84467e+13 MB, private footprint = 1983.48 MB
+I0000 00:00:1795753629.150177    9884 litert_lm_lib.cc:615] Peak private footprint: 1891.59MB.
+I0000 00:00:1795753629.150227    9884 litert_lm_lib.cc:589] Peak accelerator memory usage: 0MB.
+I0000 00:00:1795753629.151811    9884 litert_lm_lib.cc:1408] Creating session
+I0000 00:00:1795753654.672857    9884 litert_lm_lib.cc:257] Captured model output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+
+I0000 00:00:1795753654.673573    9884 litert_lm_lib.cc:535] BenchmarkInfo:
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.26 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 20.59 s
+--------------------------------------------------
+  Prefill Turns (Total 1 turns):
+    Prefill Turn 1: Processed 1157 tokens in 20.448067753s duration.
+      Prefill Speed: 56.58 tokens/sec.
+--------------------------------------------------
+  Decode Turns (Total 1 turns):
+    Decode Turn 1: Processed 30 tokens in 4.167121093s duration.
+      Decode Speed: 7.20 tokens/sec.
+--------------------------------------------------
+  TextToTokenIds Turns (Total 0 turns):
+    No text to token ids turns recorded.
+--------------------------------------------------
+I0000 00:00:1795753655.629100    9884 litert_lm_lib.cc:612] Peak system ram usage: 1891.59MB.
+I0000 00:00:1795753655.629420    9884 litert_lm_lib.cc:613] Memory usage: max resident set size/physical footprint = 1936.99 MB, total non-mmapped heap size = 1.84467e+13 MB, in-use heap size = 1.84467e+13 MB, private footprint = 1983.48 MB
+I0000 00:00:1795753655.629738    9884 litert_lm_lib.cc:615] Peak private footprint: 1891.59MB.
+I0000 00:00:1795753655.629812    9884 litert_lm_lib.cc:589] Peak accelerator memory usage: 0MB.
+I0000 00:00:1795753655.631460    9884 litert_lm_lib.cc:1408] Creating session
+I0000 00:00:1795753682.215464    9884 litert_lm_lib.cc:257] Captured model output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+
+I0000 00:00:1795753682.216391    9884 litert_lm_lib.cc:535] BenchmarkInfo:
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.21 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 21.63 s
+--------------------------------------------------
+  Prefill Turns (Total 1 turns):
+    Prefill Turn 1: Processed 1157 tokens in 21.492416034s duration.
+      Prefill Speed: 53.83 tokens/sec.
+--------------------------------------------------
+  Decode Turns (Total 1 turns):
+    Decode Turn 1: Processed 30 tokens in 4.17200953s duration.
+      Decode Speed: 7.19 tokens/sec.
+--------------------------------------------------
+  TextToTokenIds Turns (Total 0 turns):
+    No text to token ids turns recorded.
+--------------------------------------------------
+I0000 00:00:1795753683.190364    9884 litert_lm_lib.cc:612] Peak system ram usage: 1891.59MB.
+I0000 00:00:1795753683.190672    9884 litert_lm_lib.cc:613] Memory usage: max resident set size/physical footprint = 1936.99 MB, total non-mmapped heap size = 1.84467e+13 MB, in-use heap size = 1.84467e+13 MB, private footprint = 1983.48 MB
+I0000 00:00:1795753683.190944    9884 litert_lm_lib.cc:615] Peak private footprint: 1891.59MB.
+I0000 00:00:1795753683.190991    9884 litert_lm_lib.cc:589] Peak accelerator memory usage: 0MB.
+I0000 00:00:1795753683.192353    9884 litert_lm_lib.cc:1408] Creating session
+I0000 00:00:1795753713.697090    9884 litert_lm_lib.cc:257] Captured model output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+
+I0000 00:00:1795753713.697689    9884 litert_lm_lib.cc:535] BenchmarkInfo:
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.20 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 25.32 s
+--------------------------------------------------
+  Prefill Turns (Total 1 turns):
+    Prefill Turn 1: Processed 1157 tokens in 25.172089052s duration.
+      Prefill Speed: 45.96 tokens/sec.
+--------------------------------------------------
+  Decode Turns (Total 1 turns):
+    Decode Turn 1: Processed 30 tokens in 4.415497498s duration.
+      Decode Speed: 6.79 tokens/sec.
+--------------------------------------------------
+  TextToTokenIds Turns (Total 0 turns):
+    No text to token ids turns recorded.
+--------------------------------------------------
+I0000 00:00:1795753714.673424    9884 litert_lm_lib.cc:612] Peak system ram usage: 1891.59MB.
+I0000 00:00:1795753714.673607    9884 litert_lm_lib.cc:613] Memory usage: max resident set size/physical footprint = 1936.99 MB, total non-mmapped heap size = 1.84467e+13 MB, in-use heap size = 1.84467e+13 MB, private footprint = 1983.48 MB
+I0000 00:00:1795753714.673676    9884 litert_lm_lib.cc:615] Peak private footprint: 1891.59MB.
+I0000 00:00:1795753714.673685    9884 litert_lm_lib.cc:589] Peak accelerator memory usage: 0MB.
+I0000 00:00:1795753714.675876    9884 litert_lm_lib.cc:1408] Creating session
+I0000 00:00:1795753745.620399    9884 litert_lm_lib.cc:257] Captured model output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+
+I0000 00:00:1795753745.621295    9884 litert_lm_lib.cc:535] BenchmarkInfo:
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.22 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 25.72 s
+--------------------------------------------------
+  Prefill Turns (Total 1 turns):
+    Prefill Turn 1: Processed 1157 tokens in 25.568953688s duration.
+      Prefill Speed: 45.25 tokens/sec.
+--------------------------------------------------
+  Decode Turns (Total 1 turns):
+    Decode Turn 1: Processed 30 tokens in 4.428663176s duration.
+      Decode Speed: 6.77 tokens/sec.
+--------------------------------------------------
+  TextToTokenIds Turns (Total 0 turns):
+    No text to token ids turns recorded.
+--------------------------------------------------
+I0000 00:00:1795753746.596734    9884 litert_lm_lib.cc:612] Peak system ram usage: 1891.59MB.
+I0000 00:00:1795753746.596908    9884 litert_lm_lib.cc:613] Memory usage: max resident set size/physical footprint = 1936.99 MB, total non-mmapped heap size = 1.84467e+13 MB, in-use heap size = 1.84467e+13 MB, private footprint = 1983.48 MB
+I0000 00:00:1795753746.596982    9884 litert_lm_lib.cc:615] Peak private footprint: 1891.59MB.
+I0000 00:00:1795753746.596991    9884 litert_lm_lib.cc:589] Peak accelerator memory usage: 0MB.
+I0000 00:00:1795753746.597396    9884 litert_lm_lib.cc:1408] Creating session
+I0000 00:00:1795753777.467705    9884 litert_lm_lib.cc:257] Captured model output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+
+I0000 00:00:1795753777.468495    9884 litert_lm_lib.cc:535] BenchmarkInfo:
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.10 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 25.72 s
+--------------------------------------------------
+  Prefill Turns (Total 1 turns):
+    Prefill Turn 1: Processed 1157 tokens in 25.578966448s duration.
+      Prefill Speed: 45.23 tokens/sec.
+--------------------------------------------------
+  Decode Turns (Total 1 turns):
+    Decode Turn 1: Processed 30 tokens in 4.360007758s duration.
+      Decode Speed: 6.88 tokens/sec.
+--------------------------------------------------
+  TextToTokenIds Turns (Total 0 turns):
+    No text to token ids turns recorded.
+--------------------------------------------------
+I0000 00:00:1795753778.446110    9884 litert_lm_lib.cc:612] Peak system ram usage: 1891.59MB.
+I0000 00:00:1795753778.446487    9884 litert_lm_lib.cc:613] Memory usage: max resident set size/physical footprint = 1936.99 MB, total non-mmapped heap size = 1.84467e+13 MB, in-use heap size = 1.84467e+13 MB, private footprint = 1983.48 MB
+I0000 00:00:1795753778.446798    9884 litert_lm_lib.cc:615] Peak private footprint: 1891.59MB.
+I0000 00:00:1795753778.446844    9884 litert_lm_lib.cc:589] Peak accelerator memory usage: 0MB.
+I0000 00:00:1795753778.448326    9884 litert_lm_lib.cc:1408] Creating session
+I0000 00:00:1795753809.225132    9884 litert_lm_lib.cc:257] Captured model output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+
+I0000 00:00:1795753809.226340    9884 litert_lm_lib.cc:535] BenchmarkInfo:
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.25 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 25.58 s
+--------------------------------------------------
+  Prefill Turns (Total 1 turns):
+    Prefill Turn 1: Processed 1157 tokens in 25.434895563s duration.
+      Prefill Speed: 45.49 tokens/sec.
+--------------------------------------------------
+  Decode Turns (Total 1 turns):
+    Decode Turn 1: Processed 30 tokens in 4.402513592s duration.
+      Decode Speed: 6.81 tokens/sec.
+--------------------------------------------------
+  TextToTokenIds Turns (Total 0 turns):
+    No text to token ids turns recorded.
+--------------------------------------------------
+I0000 00:00:1795753810.212234    9884 litert_lm_lib.cc:612] Peak system ram usage: 1891.59MB.
+I0000 00:00:1795753810.212381    9884 litert_lm_lib.cc:613] Memory usage: max resident set size/physical footprint = 1936.99 MB, total non-mmapped heap size = 1.84467e+13 MB, in-use heap size = 1.84467e+13 MB, private footprint = 1983.48 MB
+I0000 00:00:1795753810.212494    9884 litert_lm_lib.cc:615] Peak private footprint: 1891.59MB.
+I0000 00:00:1795753810.212509    9884 litert_lm_lib.cc:589] Peak accelerator memory usage: 0MB.
+I0000 00:00:1795753810.213066    9884 litert_lm_lib.cc:1408] Creating session
+I0000 00:00:1795753841.071297    9884 litert_lm_lib.cc:257] Captured model output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+
+I0000 00:00:1795753841.072240    9884 litert_lm_lib.cc:535] BenchmarkInfo:
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.10 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 25.67 s
+--------------------------------------------------
+  Prefill Turns (Total 1 turns):
+    Prefill Turn 1: Processed 1157 tokens in 25.519048532s duration.
+      Prefill Speed: 45.34 tokens/sec.
+--------------------------------------------------
+  Decode Turns (Total 1 turns):
+    Decode Turn 1: Processed 30 tokens in 4.395861613s duration.
+      Decode Speed: 6.82 tokens/sec.
+--------------------------------------------------
+  TextToTokenIds Turns (Total 0 turns):
+    No text to token ids turns recorded.
+--------------------------------------------------
+I0000 00:00:1795753842.097402    9884 litert_lm_lib.cc:612] Peak system ram usage: 1891.59MB.
+I0000 00:00:1795753842.097759    9884 litert_lm_lib.cc:613] Memory usage: max resident set size/physical footprint = 1936.99 MB, total non-mmapped heap size = 1.84467e+13 MB, in-use heap size = 1.84467e+13 MB, private footprint = 1983.48 MB
+I0000 00:00:1795753842.098165    9884 litert_lm_lib.cc:615] Peak private footprint: 1891.59MB.
+I0000 00:00:1795753842.098220    9884 litert_lm_lib.cc:589] Peak accelerator memory usage: 0MB.
+I0000 00:00:1795753842.100549    9884 litert_lm_lib.cc:1408] Creating session
+I0000 00:00:1795753872.987521    9884 litert_lm_lib.cc:257] Captured model output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+
+I0000 00:00:1795753872.988280    9884 litert_lm_lib.cc:535] BenchmarkInfo:
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.25 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 25.70 s
+--------------------------------------------------
+  Prefill Turns (Total 1 turns):
+    Prefill Turn 1: Processed 1157 tokens in 25.550194314s duration.
+      Prefill Speed: 45.28 tokens/sec.
+--------------------------------------------------
+  Decode Turns (Total 1 turns):
+    Decode Turn 1: Processed 30 tokens in 4.41221828s duration.
+      Decode Speed: 6.80 tokens/sec.
+--------------------------------------------------
+  TextToTokenIds Turns (Total 0 turns):
+    No text to token ids turns recorded.
+--------------------------------------------------
+I0000 00:00:1795753874.001319    9884 litert_lm_lib.cc:612] Peak system ram usage: 1891.59MB.
+I0000 00:00:1795753874.001667    9884 litert_lm_lib.cc:613] Memory usage: max resident set size/physical footprint = 1936.99 MB, total non-mmapped heap size = 1.84467e+13 MB, in-use heap size = 1.84467e+13 MB, private footprint = 1983.48 MB
+I0000 00:00:1795753874.002102    9884 litert_lm_lib.cc:615] Peak private footprint: 1891.59MB.
+I0000 00:00:1795753874.002181    9884 litert_lm_lib.cc:589] Peak accelerator memory usage: 0MB.
+I0000 00:00:1795753874.002450    9884 litert_lm_lib.cc:769] Aggregated BenchmarkInfo (median of 10 iterations):
+  Init Phases (6):
+    - Init Executor: 10864.32 ms
+    - Init LLM metadata: 0.02 ms
+    - Init Model assets: 0.03 ms
+    - Init Session: 0.21 ms
+    - Init Tokenizer: 422.13 ms
+    - Init Total: 10868.17 ms
+--------------------------------------------------
+  Time to first token: 25.45 s
+--------------------------------------------------
+    Prefill Turn 1:
+      Prefill Speed: 45.73 tokens/sec.
+    Decode Turn 1:
+      Decode Speed: 6.85 tokens/sec.
+--------------------------------------------------
+  Peak system ram usage: 1891.59MB.
+  Peak private footprint: 1891.59MB.
+  Peak accelerator memory usage: 0.00 MB.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xb400007ae895d7d0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xb400007ae895e020, name=LiteRT GPU
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xb400007ae897f9d0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xb400007ae8994dc0, name=LiteRT GPU
+output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>
+output: <tool_call>
+{"name": "searchContacts", "arguments": {"query": "Alice", "contactType": "INDIVIDUAL"}}
+</tool_call>

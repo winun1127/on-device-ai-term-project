@@ -1,0 +1,163 @@
+{
+  "name": "r3-kd-int8",
+  "backend": "gpu",
+  "model_file": "/home/cha/models/term-project/export-r3-kd-int8/model.litertlm",
+  "file_bytes": 2128287216,
+  "conditions": {
+    "user_turn": "Search ChatApp contacts for Alice, then message her that I am running late.",
+    "now": "2026-11-27T10:00:00",
+    "prompt_tokens_pc_tokenizer": 1157,
+    "max_output_tokens": 128,
+    "sampling": "greedy (top_k=1; temperature has no effect)",
+    "runs": "one engine load, then N fresh sessions (prefill + decode each); medians over N",
+    "peak_ram": "process peak RSS (getrusage), includes the model load",
+    "command": "cd /data/local/tmp/litertlm && LD_LIBRARY_PATH=/data/local/tmp/litertlm ./litert_lm_advanced_main --backend=gpu --model_path=/data/local/tmp/litertlm/r3-kd-int8.litertlm --input_prompt_file=/data/local/tmp/litertlm/bench_prompt.txt --use_session=true --async=false --benchmark=true --num_iterations=10 --max_output_tokens=128 --sampler_top_k=1 --report_peak_memory_footprint=true",
+    "cool_down": {
+      "battery_c": 33.0,
+      "thermal_status": "Thermal Status: 0",
+      "waited_min": 9.1,
+      "reached": true
+    },
+    "device_before": {
+      "time": "2026-11-27T12:58:51",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "android": "17",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery": {
+        "AC powered": "true",
+        "USB powered": "false",
+        "Wireless powered": "false",
+        "status": "5",
+        "level": "100",
+        "temperature": "330"
+      },
+      "thermal_status": "Thermal Status: 0",
+      "screen": "mWakefulness=Awake\nmWakefulness=1",
+      "mem_available": "MemAvailable:    7011036 kB",
+      "agent_app": "stopped"
+    },
+    "device_after": {
+      "time": "2026-11-27T13:02:23",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "android": "17",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery": {
+        "AC powered": "true",
+        "USB powered": "false",
+        "Wireless powered": "false",
+        "status": "5",
+        "level": "100",
+        "temperature": "355"
+      },
+      "thermal_status": "Thermal Status: 0",
+      "screen": "mWakefulness=Awake\nmWakefulness=1",
+      "mem_available": "MemAvailable:    7723144 kB",
+      "agent_app": "stopped"
+    }
+  },
+  "last_output": "<tool_call>\n{\"name\": \"searchContacts\", \"arguments\": {\"query\": \"Alice\", \"contactType\": \"INDIVIDUAL\"}}\n</tool_call>",
+  "median": {
+    "num_runs": 10,
+    "ttft_s": 14.805,
+    "prefill_tokens": 1157.0,
+    "prefill_tok_s": 78.68,
+    "decode_tokens": 30.0,
+    "decode_tok_s": 11.735,
+    "peak_ram_mb": 1086.77,
+    "peak_accelerator_mb": 0.0
+  },
+  "runs": [
+    {
+      "ttft_s": 9.63,
+      "prefill_tokens": 1157,
+      "prefill_tok_s": 121.26,
+      "decode_tokens": 30,
+      "decode_tok_s": 11.34,
+      "peak_ram_mb": 1086.64,
+      "peak_accelerator_mb": 0.0
+    },
+    {
+      "ttft_s": 9.61,
+      "prefill_tokens": 1157,
+      "prefill_tok_s": 121.31,
+      "decode_tokens": 30,
+      "decode_tok_s": 12.99,
+      "peak_ram_mb": 1086.64,
+      "peak_accelerator_mb": 0.0
+    },
+    {
+      "ttft_s": 12.02,
+      "prefill_tokens": 1157,
+      "prefill_tok_s": 96.85,
+      "decode_tokens": 30,
+      "decode_tok_s": 13.04,
+      "peak_ram_mb": 1086.64,
+      "peak_accelerator_mb": 0.0
+    },
+    {
+      "ttft_s": 12.01,
+      "prefill_tokens": 1157,
+      "prefill_tok_s": 96.94,
+      "decode_tokens": 30,
+      "decode_tok_s": 12.69,
+      "peak_ram_mb": 1086.64,
+      "peak_accelerator_mb": 0.0
+    },
+    {
+      "ttft_s": 14.32,
+      "prefill_tokens": 1157,
+      "prefill_tok_s": 81.27,
+      "decode_tokens": 30,
+      "decode_tok_s": 12.36,
+      "peak_ram_mb": 1086.77,
+      "peak_accelerator_mb": 0.0
+    },
+    {
+      "ttft_s": 15.29,
+      "prefill_tokens": 1157,
+      "prefill_tok_s": 76.09,
+      "decode_tokens": 30,
+      "decode_tok_s": 12.13,
+      "peak_ram_mb": 1086.77,
+      "peak_accelerator_mb": 0.0
+    },
+    {
+      "ttft_s": 16.5,
+      "prefill_tokens": 1157,
+      "prefill_tok_s": 70.56,
+      "decode_tokens": 30,
+      "decode_tok_s": 9.44,
+      "peak_ram_mb": 1086.78,
+      "peak_accelerator_mb": 0.0
+    },
+    {
+      "ttft_s": 18.93,
+      "prefill_tokens": 1157,
+      "prefill_tok_s": 61.46,
+      "decode_tokens": 30,
+      "decode_tok_s": 9.53,
+      "peak_ram_mb": 1086.78,
+      "peak_accelerator_mb": 0.0
+    },
+    {
+      "ttft_s": 18.9,
+      "prefill_tokens": 1157,
+      "prefill_tok_s": 61.55,
+      "decode_tokens": 30,
+      "decode_tok_s": 9.47,
+      "peak_ram_mb": 1086.78,
+      "peak_accelerator_mb": 0.0
+    },
+    {
+      "ttft_s": 18.92,
+      "prefill_tokens": 1157,
+      "prefill_tok_s": 61.51,
+      "decode_tokens": 30,
+      "decode_tok_s": 9.47,
+      "peak_ram_mb": 1086.78,
+      "peak_accelerator_mb": 0.0
+    }
+  ]
+}
