@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 from datetime import datetime
@@ -180,8 +181,8 @@ def test_without_an_app_word_a_time_of_day_makes_an_event(rows):
 # --- The two splits ------------------------------------------------------------------------
 
 
-def test_demo_test_set_is_about_300_rows_and_train_about_10000(test_rows, train_rows):
-    assert 270 <= len(test_rows) <= 330
+def test_demo_test_set_is_about_1000_rows_and_train_about_10000(test_rows, train_rows):
+    assert 900 <= len(test_rows) <= 1100
     assert 9000 <= len(train_rows) <= 11000
     assert {r["split"] for r in test_rows} == {"demo_test"}
     assert {r["split"] for r in train_rows} == {"train"}
@@ -207,12 +208,12 @@ def _pools():
     ]
 
 
-def test_every_action_has_8_to_10_templates_and_some_are_test_only():
+def test_every_action_has_6_or_more_train_and_4_or_more_test_only_templates():
     templates = [(name, tr, te) for name, tr, te in _pools() if name.endswith("_TEMPLATES")]
     assert len(templates) >= 14
     for name, train, test in templates:
-        assert 8 <= len(train) + len(test) <= 10, name
-        assert len(test) >= 2, name
+        assert len(train) >= 6, name
+        assert len(test) >= 4, name
 
 
 def test_split_pools_share_no_template_or_value():
@@ -269,6 +270,15 @@ def test_golden_case_values_are_test_only():
     assert golden_events <= {e[0] for e in syn.EVENTS["demo_test"]}
     assert golden_tasks <= {t[0] for t in syn.TASKS["demo_test"]}
     assert {"Alice", "Bob"} <= set(syn.FIRST_NAMES["demo_test"])
+
+
+# The training data the tuned base (ticket 22) was trained on; growing the demo test set must not change it.
+TRAIN_SHA256 = "fd50f4a967989d755bdcb894d4bdfe06219b146f90ca97b2dd43107279cc9687"
+
+
+def test_train_split_is_byte_identical_to_the_tuned_base_training_data(train_rows):
+    data = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in train_rows).encode("utf-8")
+    assert hashlib.sha256(data).hexdigest() == TRAIN_SHA256
 
 
 # --- SFT format ---------------------------------------------------------------------------

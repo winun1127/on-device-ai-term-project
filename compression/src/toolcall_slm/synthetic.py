@@ -55,18 +55,18 @@ FIRST_NAMES = {
         "Grace", "Henry", "Isabel", "Jack", "Karen", "Liam", "Mia", "Noah", "Olivia", "Paul", "Quinn",
         "Rachel", "Sam", "Tina", "Umar", "Victor", "Minjun", "Seoyeon", "Wendy", "Xavier", "Yuna", "Zoe",
     ],
-    "demo_test": ["Alice", "Bob", "Charlie", "David", "Eve", "Frank", "Jiho", "Hana", "Oscar", "Leah"],
+    "demo_test": ["Alice", "Bob", "Charlie", "David", "Eve", "Frank", "Jiho", "Hana", "Oscar", "Leah", "Nora", "Ivan"],
 }
 LAST_NAMES = {
     "train": [
         "Kim", "Lee", "Park", "Choi", "Garcia", "Martinez", "Nguyen", "Chen", "Patel", "Taylor",
         "Anderson", "Thomas", "Moore", "Clark",
     ],
-    "demo_test": ["Smith", "Johnson", "Brown", "Wilson", "Davis", "Miller", "Jung", "Lopez"],
+    "demo_test": ["Smith", "Johnson", "Brown", "Wilson", "Davis", "Miller", "Jung", "Lopez", "Ortiz", "Reyes"],
 }
 GROUP_NAMES = {
     "train": ["Book Club", "Soccer Team", "Project Alpha", "Roommates", "Chess Club", "Hiking Crew"],
-    "demo_test": ["Work Friends", "Family", "Study Group", "Running Club"],
+    "demo_test": ["Work Friends", "Family", "Study Group", "Running Club", "Climbing Buddies"],
 }
 TIMES = [  # (spoken, hour, minute)
     ("9 AM", 9, 0), ("10:30 AM", 10, 30), ("noon", 12, 0), ("1 PM", 13, 0), ("2 PM", 14, 0),
@@ -81,13 +81,13 @@ STATEMENTS = {
     ],
     "demo_test": [
         "I can't make it today", "I'll pick you up at {time}", "the package arrived",
-        "I left my keys at your place", "the train is delayed",
+        "I left my keys at your place", "the train is delayed", "I'm almost home", "the store closes at {time}",
     ],
 }
 # Questions and other bodies: only quoted or after a colon.
 QUESTIONS = {
     "train": ["Are you free for lunch?", "Can you call me back?", "Did you get my email?", "Want to grab coffee at {time}?", "Happy birthday!"],
-    "demo_test": ["Where should we meet?", "Thanks for your help today!", "Do you need anything from the store?"],
+    "demo_test": ["Where should we meet?", "Thanks for your help today!", "Do you need anything from the store?", "Can we talk tonight?"],
 }
 QUOTED_SEND_TEMPLATES = {
     "train": [
@@ -99,14 +99,20 @@ QUOTED_SEND_TEMPLATES = {
         'Can you send "{body}" to {who}?',
         'Write to {who} on ChatApp: "{body}"',
     ],
-    "demo_test": ['Shoot {who} a message: "{body}"', "Drop {who} a line on ChatApp: {body}", 'Ping {who} with "{body}"'],
+    "demo_test": [
+        'Shoot {who} a message: "{body}"', "Drop {who} a line on ChatApp: {body}", 'Ping {who} with "{body}"',
+        'Could you message {who} "{body}"?', 'Over ChatApp, say "{body}" to {who}',
+    ],
 }
 THAT_SEND_TEMPLATES = {
     "train": [
         "Tell {who} that {body}", "Let {who} know that {body}", "Text {who} on ChatApp that {body}",
         "Message {who} that {body}", "Send {who} a note that {body}", "Remind {who} on ChatApp that {body}",
     ],
-    "demo_test": ["Inform {who} that {body}", "Give {who} a heads-up that {body}"],
+    "demo_test": [
+        "Inform {who} that {body}", "Give {who} a heads-up that {body}", "Make sure {who} knows that {body}",
+        "Pass along to {who} that {body}",
+    ],
 }
 SENT_ANSWERS = ["I sent your message to {name}.", "Done. Your message was sent to {name}.", "Message sent to {name}."]
 CALL_TEMPLATES = {
@@ -114,14 +120,17 @@ CALL_TEMPLATES = {
         "Call {who}", "Call {who} on ChatApp", "Start a voice call with {who}", "Give {who} a call",
         "Phone {who} on ChatApp", "Can you call {who}?",
     ],
-    "demo_test": ["Ring {who}", "Get {who} on the phone", "Place a ChatApp call to {who}"],
+    "demo_test": ["Ring {who}", "Get {who} on the phone", "Place a ChatApp call to {who}", "Dial {who} on ChatApp", "Hop on a call with {who}"],
 }
 SEARCH_TEMPLATES = {
     "train": [
         "Find {who} in my ChatApp contacts", "Search ChatApp for {who}", "Look up {who} on ChatApp",
         "Is {who} in my ChatApp contacts?", "Search my contacts for {who}", "Do I have {who} on ChatApp?",
     ],
-    "demo_test": ["Check whether {who} is on ChatApp", "Pull up {who} in ChatApp", "Can you find {who} on ChatApp?"],
+    "demo_test": [
+        "Check whether {who} is on ChatApp", "Pull up {who} in ChatApp", "Can you find {who} on ChatApp?",
+        "Look for {who} in ChatApp", "See if {who} is in my ChatApp contacts",
+    ],
 }
 
 # Calendar events: (title, how the user refers to it). The golden case events are test-only.
@@ -140,12 +149,13 @@ EVENTS = {
         ("Meeting with Mina", "my meeting with Mina"), ("Dentist", "my dentist appointment"),
         ("Guitar Lesson", "my guitar lesson"), ("Eye Exam", "my eye exam"), ("Sprint Planning", "the sprint planning"),
         ("Brunch with Dad", "brunch with Dad"), ("Quarterly Review", "the quarterly review"),
-        ("Swim Practice", "swim practice"),
+        ("Swim Practice", "swim practice"), ("Physical Therapy", "my physical therapy session"),
+        ("Wedding Rehearsal", "the wedding rehearsal"),
     ],
 }
 NEW_EVENT_TITLES = {
     "train": ["Design Review", "Weekly Planning", "Client Call", "Gym Session", "Code Review", "All-Hands Meeting", "Coffee Chat"],
-    "demo_test": ["Coffee with Jiho", "Product Demo", "Strategy Session", "Team Dinner"],
+    "demo_test": ["Coffee with Jiho", "Product Demo", "Strategy Session", "Team Dinner", "Roadmap Review", "Lunch and Learn"],
 }
 # {day} is an adverb ("tomorrow", "on December 5").
 EVENT_TEMPLATES = {
@@ -162,6 +172,8 @@ EVENT_TEMPLATES = {
         'I need "{title}" on my calendar {day} at {time}',
         "Block {time} {day} on my calendar for {title}",
         'Make a calendar entry "{title}" at {time} {day}',
+        'Pencil "{title}" into my calendar {day} at {time}',
+        "Get {title} on my calendar at {time} {day}",
     ],
 }
 MOVE_EVENT_TEMPLATES = {
@@ -169,28 +181,40 @@ MOVE_EVENT_TEMPLATES = {
         "Push {ref} {day} to {time}", "Move {ref} {day} to {time}", "Reschedule {ref} {day} to {time}",
         "Change {ref} {day} to {time}", "Can you move {ref} {day} to {time}?", "Shift {ref} {day} to {time}",
     ],
-    "demo_test": ["Let's do {ref} {day} at {time} instead", "Bump {ref} {day} to {time}", "Could you push back {ref} {day} to {time}?"],
+    "demo_test": [
+        "Let's do {ref} {day} at {time} instead", "Bump {ref} {day} to {time}", "Could you push back {ref} {day} to {time}?",
+        "Slide {ref} {day} to {time}", "I'd like {ref} {day} moved to {time}",
+    ],
 }
 RENAME_EVENT_TEMPLATES = {
     "train": [
         'Rename {ref} {day} to "{new}"', 'Change the title of {ref} {day} to "{new}"', 'Retitle {ref} {day} as "{new}"',
         'Update the name of {ref} {day} to "{new}"', 'Can you rename {ref} {day} to "{new}"?', 'Give {ref} {day} the title "{new}"',
     ],
-    "demo_test": ['Relabel {ref} {day} as "{new}"', 'Edit {ref} {day} so the title is "{new}"', 'Switch the title of {ref} {day} to "{new}"'],
+    "demo_test": [
+        'Relabel {ref} {day} as "{new}"', 'Edit {ref} {day} so the title is "{new}"', 'Switch the title of {ref} {day} to "{new}"',
+        'Make the title of {ref} {day} "{new}"', 'Put "{new}" as the title of {ref} {day}',
+    ],
 }
 DELETE_EVENT_TEMPLATES = {
     "train": [
         "Cancel {ref} {day}", "Delete {ref} {day} from my calendar", "Remove {ref} {day} from my calendar",
         "Take {ref} {day} off my calendar", "Clear {ref} {day} from my calendar", "Can you cancel {ref} {day}?",
     ],
-    "demo_test": ["Scrap {ref} {day}", "Strike {ref} {day} from my calendar", "Get rid of {ref} {day} on my calendar"],
+    "demo_test": [
+        "Scrap {ref} {day}", "Strike {ref} {day} from my calendar", "Get rid of {ref} {day} on my calendar",
+        "Wipe {ref} {day} off my calendar", "I'm not going to {ref} {day}, cancel it",
+    ],
 }
 LIST_EVENT_TEMPLATES = {
     "train": [
         "What's on my calendar {day}?", "Do I have anything scheduled {day}?", "What events do I have {day}?",
         "Show me my calendar {day}", "What does my calendar look like {day}?", "List my calendar events {day}",
     ],
-    "demo_test": ["Any appointments on my calendar {day}?", "Tell me what's on my calendar {day}", "Read me my calendar events {day}"],
+    "demo_test": [
+        "Any appointments on my calendar {day}?", "Tell me what's on my calendar {day}", "Read me my calendar events {day}",
+        "What have I got on my calendar {day}?", "Pull up my calendar events {day}",
+    ],
 }
 
 # To-do tasks: (title, gerund, "done" statement). The golden case tasks are test-only.
@@ -219,11 +243,13 @@ TASKS = {
         ("Pay the phone bill", "paying the phone bill", "I paid the phone bill"),
         ("Buy a birthday gift", "buying a birthday gift", "I bought the birthday gift"),
         ("Refill prescription", "refilling my prescription", "I refilled my prescription"),
+        ("Renew car insurance", "renewing the car insurance", "I renewed the car insurance"),
+        ("Repair the fence", "repairing the fence", "I repaired the fence"),
     ],
 }
 NEW_TASK_TITLES = {
     "train": ["Buy snacks", "Print boarding pass", "Send thank-you cards", "Fix the bike", "Order a cake", "Defrost the freezer", "Clean the fridge"],
-    "demo_test": ["Recycle old batteries", "Update my resume", "Buy printer ink", "Charge the camera"],
+    "demo_test": ["Recycle old batteries", "Update my resume", "Buy printer ink", "Charge the camera", "Sort the mail", "Book a dentist visit"],
 }
 # {due} is a spoken date ("tomorrow", "December 5"); templates without it make a task with no due date.
 CREATE_TASK_TEMPLATES = {
@@ -240,6 +266,8 @@ CREATE_TASK_TEMPLATES = {
         'Put "{title}" on my task list',
         'I need a to-do for "{title}", due {due}',
         'Make a task "{title}" with a due date of {due}',
+        'Stick "{title}" on my to-do list',
+        'Create a to-do item "{title}" due {due}',
     ],
 }
 MOVE_TASK_TEMPLATES = {
@@ -247,7 +275,10 @@ MOVE_TASK_TEMPLATES = {
         "Move {gerund} to {due}", "Change the due date for {gerund} to {due}", "Push {gerund} on my to-do list to {due}",
         "Make {gerund} due {due}", "Set the due date of {gerund} to {due}", "Move the deadline for {gerund} to {due}",
     ],
-    "demo_test": ["Can {gerund} be due {due} instead?", "Bump the due date for {gerund} to {due}", "Update the due date for {gerund} to {due}"],
+    "demo_test": [
+        "Can {gerund} be due {due} instead?", "Bump the due date for {gerund} to {due}", "Update the due date for {gerund} to {due}",
+        "Set {gerund} to be due {due}", "Have {gerund} due {due} instead",
+    ],
 }
 RENAME_TASK_TEMPLATES = {
     "train": [
@@ -255,28 +286,40 @@ RENAME_TASK_TEMPLATES = {
         'Update the to-do "{title}" so it says "{new}"', 'Can you rename my task "{title}" to "{new}"?',
         'Change the name of the task "{title}" to "{new}"',
     ],
-    "demo_test": ['Edit the to-do "{title}" to read "{new}"', 'Relabel my task "{title}" as "{new}"', 'Switch the to-do "{title}" to "{new}"'],
+    "demo_test": [
+        'Edit the to-do "{title}" to read "{new}"', 'Relabel my task "{title}" as "{new}"', 'Switch the to-do "{title}" to "{new}"',
+        'Make my to-do "{title}" say "{new}"', 'Replace the task name "{title}" with "{new}"',
+    ],
 }
 COMPLETE_TASK_TEMPLATES = {
     "train": [
         "{done}.", "{done}, check it off my to-do list.", "Mark {gerund} as done", "Check off {gerund} on my to-do list",
         "Cross {gerund} off my to-do list", "Mark the task for {gerund} as complete", "{done}, mark it done.",
     ],
-    "demo_test": ["Tick off {gerund} on my to-do list", "Finished {gerund}, please mark it complete", "{done} today, so check it off."],
+    "demo_test": [
+        "Tick off {gerund} on my to-do list", "Finished {gerund}, please mark it complete", "{done} today, so check it off.",
+        "Done with {gerund}, cross it off", "{done}, you can mark that task done.",
+    ],
 }
 DELETE_TASK_TEMPLATES = {
     "train": [
         "Remove {gerund} from my to-do list", "Drop {gerund} from my to-do list", "Delete the task for {gerund}",
         "Take {gerund} off my to-do list", "Clear {gerund} from my to-do list", "Forget about {gerund}, delete it from my to-do list",
     ],
-    "demo_test": ["Erase {gerund} from my to-do list", "Get rid of the task for {gerund}", "Scratch {gerund} off my to-do list"],
+    "demo_test": [
+        "Erase {gerund} from my to-do list", "Get rid of the task for {gerund}", "Scratch {gerund} off my to-do list",
+        "Toss {gerund} off my to-do list", "I no longer need to worry about {gerund}, delete that task",
+    ],
 }
 LIST_TASK_TEMPLATES = {
     "train": [
         "What's on my to-do list?", "Show me my tasks", "What do I still need to do?", "List my open to-do items",
         "Show my to-do list", "Which tasks are still open?",
     ],
-    "demo_test": ["Read me my to-do list", "What tasks haven't I finished yet?", "Anything left on my to-do list?"],
+    "demo_test": [
+        "Read me my to-do list", "What tasks haven't I finished yet?", "Anything left on my to-do list?",
+        "What's still on my task list?", "Give me a rundown of my to-do list",
+    ],
 }
 # Read the to-do list, then put a task on the calendar: by its due date ({due}) or by name ({gerund}).
 TASK_TO_EVENT_TEMPLATES = {
@@ -292,6 +335,8 @@ TASK_TO_EVENT_TEMPLATES = {
         "See which task is due {due} on my to-do list and book it on my calendar {day} at {time}",
         "Turn {gerund} from my to-do list into a calendar event {day} at {time}",
         "Schedule {gerund} from my to-do list on my calendar {day} at {time}",
+        "Grab the task due {due} from my to-do list and put it on my calendar {day} at {time}",
+        "Find the task due {due} on my to-do list and give it a calendar slot {day} at {time}",
     ],
 }
 # No "calendar" or "to-do" word: a time of day ({when} = "tomorrow at 3 PM") makes it a calendar
@@ -301,7 +346,10 @@ BOUNDARY_TEMPLATES = {
         'Add "{title}" {when}', 'Put down "{title}" {when}', 'Save "{title}" {when}', 'Note down "{title}" {when}',
         "Don't let me forget \"{title}\" {when}", 'Remind me about "{title}" {when}',
     ],
-    "demo_test": ['Make a note of "{title}" {when}', 'Jot down "{title}" {when}', 'Log "{title}" {when}'],
+    "demo_test": [
+        'Make a note of "{title}" {when}', 'Jot down "{title}" {when}', 'Log "{title}" {when}',
+        'Keep track of "{title}" {when}', 'Write down "{title}" {when}',
+    ],
 }
 EVENT_WHEN = ["{day} at {time}", "at {time} {day}"]
 TASK_WHEN = ["for {due}", "by {due}", "due {due}"]
@@ -755,7 +803,8 @@ def _cross_event_and_task(rng, now, s):
     return _join(rng, event_text, task_text), [([event_call, task_call], None)]
 
 
-# kind -> (category, number of demo test scenarios, generator). Train has TRAIN_SCALE times as many.
+# kind -> (category, scenario count, generator). Train has TRAIN_SCALE times as many scenarios and the demo
+# test set TEST_SCALE times as many (about 1000 rows); TEST_SCALE leaves the training data as it was.
 SCENARIO_KINDS = {
     "create_calendar_event": ("single", 12, _create_calendar_event),
     "create_task": ("single", 12, _create_task),
@@ -779,6 +828,7 @@ SCENARIO_KINDS = {
     "cross_event_and_task": ("cross_app", 8, _cross_event_and_task),
 }
 TRAIN_SCALE = 35
+TEST_SCALE = 3.5
 MAX_TRIES = 20  # attempts at an instruction not seen yet; list requests have few distinct ones
 
 
@@ -866,12 +916,12 @@ def generate(split: str, seed: int, tools: list[dict] | None = None) -> list[dic
     if tools is None:
         tools = pc.load_tools()
     rng = random.Random(seed)
-    scale, prefix = (TRAIN_SCALE, "train") if split == "train" else (1, "demo")
+    scale, prefix = (TRAIN_SCALE, "train") if split == "train" else (TEST_SCALE, "demo")
     rows: list[dict] = []
     seen = set()
     n = 0
     for kind, (category, count, make) in SCENARIO_KINDS.items():
-        for _ in range(count * scale):
+        for _ in range(round(count * scale)):
             for _ in range(MAX_TRIES):
                 now = _random_now(rng)
                 instruction, turns = make(rng, now, split)

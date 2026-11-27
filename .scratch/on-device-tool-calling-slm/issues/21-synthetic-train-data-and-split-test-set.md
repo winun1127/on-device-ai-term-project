@@ -34,3 +34,13 @@
 **14(사용자 담당)에 영향을 주는 변화**
 
 - `compression/data/synthetic/stats.json` 구조가 split별로 바뀌었다(위 참고). 데모 테스트셋이 112행에서 290행으로 바뀌어 `data_sha256`이 달라졌다. 1차 시도 결과와 행 단위로 비교할 수 없다.
+
+**후속 변경: 데모 테스트셋 290행 → 1015행 (2026-11-27, 사용자 결정, 22 진행 중)**
+
+- 이유: 290행이면 합격선 근처의 95% 신뢰구간이 전체 85%에서 ±4pt, 새 함수 예시 70%에서 ±6.5pt다. 24의 라운드 판정이 이 구간 안에서 흔들릴 수 있다. 같은 템플릿으로 행만 늘리면 좁은 표현 집합에서 잰 값의 잡음만 줄어들기 때문에, 테스트 전용 템플릿과 값도 함께 늘렸다.
+- `synthetic.py`: 동작마다 테스트 전용 템플릿을 2~3개에서 4~5개로 늘렸다(메시지 보내기는 quoted 5개 + "that" 4개). 학습 템플릿은 그대로다. 테스트 전용 값도 추가했다. 이름 Nora, Ivan / 성 Ortiz, Reyes / 그룹 Climbing Buddies / 일정 Physical Therapy, Wedding Rehearsal / 새 일정 제목 Roadmap Review, Lunch and Learn / 할 일 Renew car insurance, Repair the fence / 새 할 일 제목 Sort the mail, Book a dentist visit / 메시지 본문 3개. 시나리오 수는 `SCENARIO_KINDS`의 기준 개수에 `TEST_SCALE = 3.5`를 곱한다. 학습 데이터는 계속 `TRAIN_SCALE = 35`를 곱한다.
+- **학습 데이터는 바이트까지 그대로다**(sha256 `fd50f4a9…9687`). 22의 튜닝된 원본이 이 파일로 학습 중이었다. 학습 split은 `"train"` 목록만 쓰므로 난수 흐름도 바뀌지 않는다. 이것을 고정하는 테스트 `test_train_split_is_byte_identical_to_the_tuned_base_training_data`를 추가했다.
+- 새 데모 테스트셋 `demo_test.jsonl`: 1015행(588 시나리오), sha256 `f1bd49af…f3fc`, 두 번 생성해 같다. single 287 / multi_turn 448 / cross_app 280행, 새 함수 예시 669행, max_tokens 1963. 겹침·중복 검사 테스트는 그대로 통과한다.
+- 테스트 기준 변경: 행 수 900~1100. 템플릿은 동작마다 학습 6개 이상, 테스트 전용 4개 이상(이전 기준은 "합쳐서 8~10개, 테스트 2개 이상"). compression 101 passed, evaluation 36 passed.
+- 원본 모델(Qwen3-4B) 재평가: 290행에서 165/290 = 56.9%(새 함수 예시 51.6%)였고, 1015행에서 618/1015 = **60.9%**(새 함수 예시 371/669 = 55.5%)다.
+- 14 영향: 데모 테스트셋이 290행에서 1015행으로 바뀌었고 `data_sha256`이 `f1bd49af…`가 됐다. `stats.json`의 `demo_test` 수치도 바뀌었다.
