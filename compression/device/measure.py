@@ -126,7 +126,11 @@ def main() -> None:
         busy = adb(args.serial, "shell", "pidof litert_lm_advanced_main litert_lm_main", check=False).strip()
         if busy:
             raise SystemExit(f"another LiteRT-LM CLI is running on the device (pids {busy}); timings would be off")
-        adb(args.serial, "shell", f"rm -f {dev_log}.done; nohup sh -c '({cmd}) > {dev_log} 2>&1; touch {dev_log}.done' >/dev/null 2>&1 &")
+        # Idempotent launch: the run holds a mkdir lock, so a replayed adb command (seen over the forwarder) exits.
+        lock = f"{DEV_DIR}/bench.lock"
+        adb(args.serial, "shell", f"rm -rf {lock} {dev_log}.done")
+        run = f"mkdir {lock} 2>/dev/null || exit 0; ({cmd}) > {dev_log} 2>&1; touch {dev_log}.done; rmdir {lock}"
+        adb(args.serial, "shell", f"nohup sh -c '{run}' >/dev/null 2>&1 &")
         while "BENCH_FINISHED" not in adb(args.serial, "shell", f"test -e {dev_log}.done && echo BENCH_FINISHED", check=False, timeout=60):
             time.sleep(30)
         after = device_state(args.serial)

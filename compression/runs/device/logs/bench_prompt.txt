@@ -1,0 +1,33 @@
+<|im_start|>system
+Current date and time given in YYYY-MM-DDTHH:MM:SS format: 2026-11-27T10:00:00
+Day of week is Friday
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "create_calendar_event", "description": "Creates a new calendar event.", "parameters": {"type": "object", "properties": {"title": {"type": "string", "description": "The title of the event."}, "datetime": {"type": "string", "description": "The date and time of the event in the format YYYY-MM-DDTHH:MM:SS."}}, "required": ["title", "datetime"]}}}
+{"type": "function", "function": {"name": "send_email", "description": "Sends an email.", "parameters": {"type": "object", "properties": {"to": {"type": "string", "description": "The email address of the recipient."}, "subject": {"type": "string", "description": "The subject of the email."}, "body": {"type": "string", "description": "The body of the email."}}, "required": ["to", "subject"]}}}
+{"type": "function", "function": {"name": "create_contact", "description": "Creates a contact in the phone's contact list.", "parameters": {"type": "object", "properties": {"first_name": {"type": "string", "description": "The first name of the contact."}, "last_name": {"type": "string", "description": "The last name of the contact."}, "phone_number": {"type": "string", "description": "The phone number of the contact."}, "email": {"type": "string", "description": "The email address of the contact."}}, "required": ["first_name", "last_name"]}}}
+{"type": "function", "function": {"name": "show_map", "description": "Shows a location on the map.", "parameters": {"type": "object", "properties": {"query": {"type": "string", "description": "The location to search for. May be the name of a place, a business, or an address."}}, "required": ["query"]}}}
+{"type": "function", "function": {"name": "turn_on_flashlight", "description": "Turns the flashlight on.", "parameters": {"type": "object", "properties": {}}}}
+{"type": "function", "function": {"name": "turn_off_flashlight", "description": "Turns the flashlight off.", "parameters": {"type": "object", "properties": {}}}}
+{"type": "function", "function": {"name": "open_wifi_settings", "description": "Opens the Wi-Fi settings.", "parameters": {"type": "object", "properties": {}}}}
+{"type": "function", "function": {"name": "searchContacts", "description": "Search for message recipients or chat groups by name or email.\nRequired workflow: Call this before \"send\" or \"makeCall\" to obtain a valid endpointValue (unique ID).", "parameters": {"type": "object", "properties": {"query": {"type": "string", "description": "Search string for contact name, email, or group name. Throws [AppFunctionInvalidArgumentException] if empty."}, "contactType": {"type": "string", "enum": ["INDIVIDUAL", "GROUP", "ANY"], "description": "Filter results by entity type. Accepts \"INDIVIDUAL\", \"GROUP\", or \"ANY\"."}}, "required": ["query", "contactType"]}}}
+{"type": "function", "function": {"name": "sendMessage", "description": "Send a text message with optional image attachments to an individual contact or group.\nRequired workflow: Call \"searchContacts\" first to obtain a valid endpointValue.", "parameters": {"type": "object", "properties": {"endpointValue": {"type": "string", "description": "The unique identifier for the recipient or group obtained from searchContacts."}, "messageBody": {"type": "string", "description": "The text content of the message to send. Cannot be empty or blank."}, "imageUris": {"type": "array", "items": {"type": "string"}, "description": "Optional list of image URIs to attach to the message."}}, "required": ["endpointValue", "messageBody"]}}}
+{"type": "function", "function": {"name": "makeCall", "description": "Initiate a voice call with an individual contact or group.\nRequired workflow: Call \"searchContacts\" first to obtain a valid endpointValue.", "parameters": {"type": "object", "properties": {"endpointValue": {"type": "string", "description": "The unique identifier for the recipient or group obtained from searchContacts."}}, "required": ["endpointValue"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Search ChatApp contacts for Alice, then message her that I am running late.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
