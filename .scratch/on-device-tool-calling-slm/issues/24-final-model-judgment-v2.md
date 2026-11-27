@@ -44,8 +44,8 @@
     - 일정 조회 뒤 `delete_calendar_event` 4. 테스트 전용 "Pull up my calendar events …"다.
     - 할 일 조회 뒤 `complete_task` 4.
     - 연락처 찾기 뒤 `sendMessage` 4.
-  - "meeting with Mina"처럼 사람 이름이 들어간 일정을 보고 불필요한 `searchContacts`를 덧붙인 경우 6.
-  - 나머지 10은 흩어져 있다. 전화 대신 텍스트 답변을 하거나, 메시지 시나리오에 일정·할 일 함수를 덧붙인 경우 등이다.
+  - "meeting with Mina"처럼 사람 이름이 들어간 일정을 보고 불필요한 `searchContacts`를 덧붙인 경우 5.
+  - 나머지 11은 흩어져 있다. 전화 대신 텍스트 답변을 하거나, 메시지 시나리오에 일정·할 일 함수를 덧붙인 경우 등이다.
 - **인자 47**
   - 연락처 검색어 손상 23. "Study Group" → "Study", "Climbing Buddies" → "Muddy", "Oscar" → "Oosor", "Jiho" → "Ziho" 등 테스트 전용 이름·그룹을 옮겨 적다가 틀린다.
   - 할 일 → 일정 크로스앱에서 목록 중 엉뚱한 할 일의 제목을 고른 경우 11. due date로 할 일을 찾는 단계다.
