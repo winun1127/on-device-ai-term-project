@@ -144,10 +144,16 @@ class Dist:
             dist.destroy_process_group()
 
 
-def load_model(path: str, revision: str | None, ctx: Dist, gradient_checkpointing: bool):
-    """fp32 master weights; under torchrun wrapped with FSDP2 (bf16 params for compute, fp32 grad reduce)."""
+def load_model(path: str, revision: str | None, ctx: Dist, gradient_checkpointing: bool,
+               prepare_model: Callable[[torch.nn.Module], None] | None = None):
+    """fp32 master weights; under torchrun wrapped with FSDP2 (bf16 params for compute, fp32 grad reduce).
+
+    `prepare_model` runs on the loaded model before wrapping (e.g. QAT patches its linears).
+    """
     model = AutoModelForCausalLM.from_pretrained(path, revision=revision, dtype=torch.float32)
     model.config.use_cache = False
+    if prepare_model is not None:
+        prepare_model(model)
     if gradient_checkpointing:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     if ctx.world_size > 1:
@@ -219,6 +225,7 @@ def train(
     loss_fn: LossFn,
     device: str | None = None,
     extra_record: dict | None = None,
+    prepare_model: Callable[[torch.nn.Module], None] | None = None,
 ) -> dict:
     """Train `model_path` on `data_path` with `loss_fn`, save to `out`, return (and write) the run record.
 
@@ -234,7 +241,7 @@ def train(
     tokenizer = AutoTokenizer.from_pretrained(model_path, revision=revision)
     rows = load_rows(data_path)
     examples = tokenize_rows(rows, tokenizer, cfg.max_seq_len)
-    model = load_model(model_path, revision, ctx, cfg.gradient_checkpointing)
+    model = load_model(model_path, revision, ctx, cfg.gradient_checkpointing, prepare_model)
 
     if cfg.batch_size % ctx.world_size:
         raise ValueError(f"batch_size {cfg.batch_size} not divisible by world size {ctx.world_size}")

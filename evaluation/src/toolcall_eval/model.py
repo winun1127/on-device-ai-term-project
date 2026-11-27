@@ -1,16 +1,20 @@
 """HF transformers backend: load a variant checkpoint and turn it into a `Generate` function."""
 
 from collections.abc import Callable
+from functools import partial
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
 from toolcall_eval.harness import Generate
+from toolcall_slm.fake_quant import RECIPES, fake_quantize_model
 
 # Fake-quant schemes for evaluating quantized variants on PC (spec: "양자화 변형은 fake-quant로 평가").
 # name -> function that rewrites the loaded model's weights in place (quantize-dequantize).
-# Ticket 10 registers the converter-matching schemes here (e.g. int8 / int4 block32).
-FAKE_QUANT: dict[str, Callable[[torch.nn.Module], None]] = {}
+# Scheme names are the converter recipe names (`litert-torch export_hf --quantization_recipe=...`).
+FAKE_QUANT: dict[str, Callable[[torch.nn.Module], None]] = {
+    recipe: partial(fake_quantize_model, recipe=recipe) for recipe in RECIPES
+}
 
 STOP_STRINGS = ("<|im_end|>", "<|endoftext|>")
 
