@@ -3,6 +3,7 @@ Status: ready-for-agent
 # 스펙: 온디바이스 Tool Calling 에이전트용 경량 언어 모델
 
 > 2026-11-27: 데모 함수 구성은 ADR-0004로 바뀌었다(DemoApp → CalendarApp/TodoApp CRUD, 프롬프트 계약 교체, Mobile Actions는 자체 도구로 평가). 아래의 "데모 함수 10개", "데모 앱" 관련 스토리는 그 이전 기준이다.
+> 2026-11-27: ADR-0005로 다시 바뀌었다. Mobile Actions와 BFCL은 학습과 평가에서 모두 빠지고, 지표는 템플릿을 나눈 데모 테스트셋(약 300행) 하나다. 학습 데이터는 합성 데이터 약 1만 행이다. 1차 시도는 아카이브하고 튜닝된 원본부터 다시 만들며, Pruning 라운드 3번으로 레이어 36 → 30 → 25 → 20, MLP 폭 9728 → 7168 → 4864 → 3072(약 1.39B)까지 줄인다. 아래의 Mobile Actions·BFCL 관련 스토리와 2.1B 스케줄은 그 이전 기준이다.
 
 ## Problem Statement
 

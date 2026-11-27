@@ -1,5 +1,5 @@
 ---
-Status: accepted
+Status: accepted (Mobile Actions 평가 부분은 ADR-0005가 대체)
 ---
 
 # 데모 함수를 CalendarApp/TodoApp CRUD로 바꾸고, Mobile Actions는 자체 도구로 평가한다

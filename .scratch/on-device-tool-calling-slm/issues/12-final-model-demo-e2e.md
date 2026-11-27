@@ -1,15 +1,16 @@
 # 12: 최종 모델 데모 E2E + 기기 정확도 확인
 
-**What to build:** 10에서 확정한 최종 모델을 기기에 올리고, 04의 provider를 거쳐 agent가 데모 시나리오를 처음부터 끝까지 실행한다. 시나리오는 데모 함수 12개(ADR-0004: CalendarApp 4개, TodoApp 5개, ChatApp 3개) 각각과 크로스앱 시나리오 몇 개다. 시작 전에 DemoApp을 걷어내고 데모 구성을 새 앱으로 바꾼다. 기기에서 Mobile Actions eval 100개를 다시 돌려 PC의 fake-quant 결과와 일치하는지 확인하고, 데모 시나리오를 녹화한다.
+**What to build:** 24에서 확정한 최종 모델을 기기에 올리고, 04의 provider를 거쳐 agent가 데모 시나리오를 처음부터 끝까지 실행한다. 시나리오는 데모 함수 12개(ADR-0004: CalendarApp 4개, TodoApp 5개, ChatApp 3개) 각각과 크로스앱 시나리오 몇 개다. 시작 전에 DemoApp을 걷어내고 데모 구성을 새 앱으로 바꾼다. 기기에서 데모 테스트셋 100개를 다시 돌려 PC의 fake-quant 결과와 일치하는지 확인하고, 데모 시나리오를 녹화한다.
 
-**Blocked by:** 04, 10, 16, 17, 18 (19가 진행되면 19)
+**Blocked by:** 04, 16, 17, 24
 
 **Status:** ready-for-agent
 
 - [ ] `android/DemoApp/`과 `android/scripts/verify_demo_app.sh`를 지웠다. `device_run.sh`가 agent, ChatApp, CalendarApp, TodoApp을 설치하고, `docs/demo.md`가 이 구성(초기화 포함)에 맞게 고쳐져 있다.
 - [ ] 최종 모델 `.litertlm`으로 agent가 데모 함수 12개 각각을 지시 하나(조회가 필요한 수정·삭제·완료는 조회 → 실행 흐름)로 실행한다(화면 녹화).
 - [ ] 크로스앱 시나리오(예: TodoApp 할 일 목록을 보고 CalendarApp에 일정을 잡은 뒤 ChatApp으로 알리기) 2개 이상이 동작한다(화면 녹화).
-- [x] 기기에서 Mobile Actions eval 100개를 실행한 결과와 PC fake-quant 결과의 정확 일치 정확도 차이를 기록했다. 차이가 크면 원인을 분석했다.
+- [x] (1차 시도, 아카이브) 기기에서 Mobile Actions eval 100개를 실행한 결과와 PC fake-quant 결과의 정확 일치 정확도 차이를 기록했다. 차이가 크면 원인을 분석했다.
+- [ ] 24의 최종 모델로 기기에서 데모 테스트셋 100개를 실행한 결과와 PC fake-quant 결과의 정확 일치 정확도 차이를 기록했다. 차이가 크면 원인을 분석했다(ADR-0005: Mobile Actions 대신 데모 테스트셋).
 - [x] 데모 실행 절차(무선 adb 연결, `run_privileged.sh`, 모델 push, 초기화)가 문서로 정리되어 있다.
 - [ ] 실패한 시나리오가 있으면 원인(모델 출력, 파싱, 함수 실행)을 기록했다.
 
