@@ -13,7 +13,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from toolcall_eval.eval_sets import BFCL_CATEGORIES, EVAL_SETS, EXACT_SET_FILES, load_eval_set
+from toolcall_eval.eval_sets import BFCL_CATEGORIES, EVAL_SETS, EVAL_SUBSETS, EXACT_SET_FILES, load_eval_set
 from toolcall_eval.harness import run_eval
 
 DEFAULT_OUT_DIR = Path(__file__).resolve().parents[2] / "results"
@@ -60,7 +60,7 @@ def main(argv=None):
     for eval_set in args.sets:
         examples = load_eval_set(eval_set)[: args.limit]
         start = time.monotonic()
-        result, predictions = run_eval(examples, generate, args.variant, eval_set)
+        result, predictions = run_eval(examples, generate, args.variant, eval_set, EVAL_SUBSETS.get(eval_set))
         runtime = time.monotonic() - start
 
         versions = {"torch": torch.__version__, "transformers": transformers.__version__}

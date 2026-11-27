@@ -16,10 +16,18 @@ def _bucket(counts: dict) -> dict:
     }
 
 
-def summarize(examples: Sequence, correct: Sequence[bool], variant: str, eval_set: str) -> dict:
+def summarize(
+    examples: Sequence, correct: Sequence[bool], variant: str, eval_set: str, subsets: dict[str, set[str]] | None = None
+) -> dict:
+    """Accuracy overall and per function, call count, kind, category and subset.
+
+    `subsets`: name -> functions; a row is in the subset when any of its gold functions is.
+    """
     per_function = defaultdict(lambda: [0, 0])
     per_num_calls = defaultdict(lambda: [0, 0])
     per_kind = defaultdict(lambda: [0, 0])
+    per_category = defaultdict(lambda: [0, 0])
+    per_subset = {name: [0, 0] for name in subsets or {}}
     for ex, ok in zip(examples, correct):
         # A row counts once for each distinct function in its gold calls.
         for name in sorted(set(ex.functions)) or [NO_CALL]:
@@ -30,6 +38,13 @@ def summarize(examples: Sequence, correct: Sequence[bool], variant: str, eval_se
         if ex.kind is not None:
             per_kind[ex.kind][0] += 1
             per_kind[ex.kind][1] += ok
+        if getattr(ex, "category", None) is not None:
+            per_category[ex.category][0] += 1
+            per_category[ex.category][1] += ok
+        for name, functions in (subsets or {}).items():
+            if set(ex.functions) & functions:
+                per_subset[name][0] += 1
+                per_subset[name][1] += ok
 
     n, c = len(examples), sum(correct)
     result = {
@@ -43,15 +58,21 @@ def summarize(examples: Sequence, correct: Sequence[bool], variant: str, eval_se
     }
     if per_kind:
         result["per_kind"] = _bucket(per_kind)
+    if per_category:
+        result["per_category"] = _bucket(per_category)
+    if subsets:
+        result["per_subset"] = _bucket({name: nc for name, nc in per_subset.items() if nc[0]})
     return result
 
 
-def run_eval(examples: Sequence, generate: Generate, variant: str, eval_set: str) -> tuple[dict, list[dict]]:
+def run_eval(
+    examples: Sequence, generate: Generate, variant: str, eval_set: str, subsets: dict[str, set[str]] | None = None
+) -> tuple[dict, list[dict]]:
     """Generate for every example, score, and return (result summary, per-example predictions)."""
     outputs = generate([ex.prompt for ex in examples])
     predictions = []
     for ex, output in zip(examples, outputs, strict=True):
         score = ex.score(output)
         predictions.append({"id": ex.id, "correct": score.correct, "error": score.error, "output": output})
-    result = summarize(examples, [p["correct"] for p in predictions], variant, eval_set)
+    result = summarize(examples, [p["correct"] for p in predictions], variant, eval_set, subsets)
     return result, predictions
