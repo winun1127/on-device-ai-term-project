@@ -200,7 +200,10 @@ def main(argv=None) -> None:
     adb(s, "shell", f"mkdir -p {DEV_DIR}")
     adb(s, "push", "--sync", f"{args.bin_dir}/.", f"{DEV_DIR}/", timeout=600)
     adb(s, "shell", f"chmod +x {DEV_DIR}/{CLI}")
-    if adb(s, "shell", f"stat -c %s {dev_model} 2>/dev/null", check=False).strip() != str(args.model.stat().st_size):
+    # Same-shape exports have the same size (e.g. an old tuned-base-int4 left on the phone), so check the sha256 too.
+    model_sha256 = _sha256(args.model)
+    same_size = adb(s, "shell", f"stat -c %s {dev_model} 2>/dev/null", check=False).strip() == str(args.model.stat().st_size)
+    if not same_size or adb(s, "shell", f"sha256sum {dev_model}", check=False, timeout=600).split()[:1] != [model_sha256]:
         print(f"pushing {args.model} -> {dev_model}", flush=True)
         adb(s, "push", str(args.model), dev_model, timeout=3600)
     flags = (
@@ -218,7 +221,7 @@ def main(argv=None) -> None:
         {
             "data_sha256": data_sha256,
             "model": str(args.model),
-            "model_sha256": _sha256(args.model),
+            "model_sha256": model_sha256,
             "stride": args.stride,
             "limit": args.limit,
             "generation": {
