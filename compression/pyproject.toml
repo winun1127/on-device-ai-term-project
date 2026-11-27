@@ -21,8 +21,8 @@ dev = [
     "jinja2>=3.1",
 ]
 # LiteRT-LM conversion stack (ticket 01). A group, not a dependency, so that
-# evaluation/ (which depends on this package) doesn't pull tensorflow, whose
-# typing-extensions pin breaks bfcl-eval. See notes/01-litertlm-conversion.md.
+# evaluation/ (which depends on this package) doesn't pull tensorflow.
+# See notes/01-litertlm-conversion.md.
 export = [
     "litert-torch==0.10.0",
     # litert-torch 0.10.0 breaks with litert-lm-builder 0.19+/0.20 (no TfLiteModelType).

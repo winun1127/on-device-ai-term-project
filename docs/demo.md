@@ -2,7 +2,7 @@
 
 How to run the demo from a clean PC shell: connect the phone over wireless adb, install the three apps,
 put the final model on the phone, launch the agent with `run_privileged.sh`, run the scenarios, and reset
-between runs. Final model: `~/models/term-project/export-r3-qat-int4/model.litertlm` (ticket 10, int4,
+between runs. Final model: `~/models/term-project/archive/adr-0003/export-r3-qat-int4/model.litertlm` (ticket 10, int4,
 1.19 GB), on the phone as `r3-qat-int4.litertlm`.
 
 All commands run from the repo root on the PC.
@@ -67,7 +67,7 @@ Model: the agent lists `*.litertlm` in its own external files dir. The dir must 
 dir made by adb is invisible to it) and the file must be world-readable.
 
 ```bash
-M=~/models/term-project/export-r3-qat-int4/model.litertlm
+M=~/models/term-project/archive/adr-0003/export-r3-qat-int4/model.litertlm
 DIR=/sdcard/Android/data/com.example.appfunctions.agent/files/models
 $A shell ls -d $DIR || $A shell am start -W -n com.example.appfunctions.agent/.MainActivity   # creates it
 # A copy on the phone is much faster than a 1.2 GB push over Tailscale, if the CLI dir already has it:
@@ -140,16 +140,16 @@ $A shell am force-stop com.example.chatapp      # ChatApp: sent messages are in 
 ```
 Agent: start a new thread. If it got stuck, force-stop it and run step 3 again.
 
-## On-device eval (Mobile Actions, first 100 rows)
+## On-device eval (demo test set)
 
 Runs each eval prompt with the LiteRT-LM CLI on the phone (same raw prompt and greedy decoding as the app)
 and compares with the PC fake-quant result on the same rows:
 
 ```bash
 cd evaluation
-uv run python -m toolcall_eval.device --model ~/models/term-project/export-r3-qat-int4/model.litertlm \
-    --variant r3-qat-int4 --backend gpu --limit 100 --pc-variant r3-qat-int4
-# -> results/r3-qat-int4-device-gpu/mobile_actions.json (+ .predictions.jsonl), with a pc_comparison block
+uv run python -m toolcall_eval.device --model ~/models/term-project/archive/adr-0003/export-r3-qat-int4/model.litertlm \
+    --variant r3-qat-int4 --backend gpu --pc-variant r3-qat-int4
+# -> results/r3-qat-int4-device-gpu/demo_test.json (+ .predictions.jsonl), with a pc_comparison block
 ```
 Needs the CLI binaries in `~/models/term-project/tools/litert_lm_android_arm64/` (pushed to
 `/data/local/tmp/litertlm/`). The loop runs detached on the phone; rerunning the command resumes.

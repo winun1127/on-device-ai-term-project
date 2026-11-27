@@ -1,8 +1,8 @@
 """Run the demo test set on the phone with a .litertlm and compare it with a PC result.
 
     cd evaluation
-    uv run python -m toolcall_eval.device --model ~/models/term-project/export-r3-qat-int4/model.litertlm \\
-        --variant r3-qat-int4 --backend gpu --limit 100 --pc-variant r3-qat-int4
+    uv run python -m toolcall_eval.device --model ~/models/term-project/export-<variant>/model.litertlm \\
+        --variant <variant> --backend gpu --pc-variant <variant>
 
 Each row's prompt (the same Python rendering as the PC eval) is run on the phone with
 `litert_lm_advanced_main --use_session=true` (raw prompt, no template added, greedy), the way the
@@ -169,7 +169,7 @@ def main(argv=None) -> None:
     ap.add_argument("--model", type=Path, required=True, help="local .litertlm (pushed when the phone's copy has another size)")
     ap.add_argument("--variant", required=True, help="model variant, e.g. r3-qat-int4; results go to <variant>-device-<backend>")
     ap.add_argument("--backend", default="gpu", choices=["cpu", "gpu"])
-    ap.add_argument("--limit", type=int, default=100, help="first N rows of the demo test set")
+    ap.add_argument("--limit", type=int, default=None, help="only the first N rows of the demo test set (default: all)")
     ap.add_argument("--pc-variant", default=None, help="PC result dir in evaluation/results/ to compare with on the same rows")
     ap.add_argument("--max-output-tokens", type=int, default=512, help="same as the PC eval's --max-new-tokens")
     ap.add_argument("--serial", default=os.environ.get("SERIAL", "127.0.0.1:38721"))
