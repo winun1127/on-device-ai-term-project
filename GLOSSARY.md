@@ -31,8 +31,20 @@ _Avoid_: 온디바이스 모델, 배포 모델
 _Avoid_: function call(실행의 뜻으로)
 
 **데모 함수 (Demo Function)**:
-데모에서 에이전트가 호출할 수 있는 AppFunction. Mobile Actions 데이터셋의 7개 함수와 ChatApp의 함수 3개로 이루어진다.
+데모에서 에이전트가 호출할 수 있는 AppFunction. CalendarApp의 함수 4개, TodoApp의 함수 5개, ChatApp의 함수 3개로 이루어진다. Mobile Actions 데이터셋의 함수 중 데모 함수로 남은 것은 일정 만들기 하나뿐이다.
 _Avoid_: 도구 목록, API
+
+**프롬프트 계약 (Prompt Contract)**:
+데모 함수와 그 스키마를 고정한 것. 항상 최신 하나만 있다. Mobile Actions나 BFCL처럼 외부 데이터셋으로 평가할 때는 계약이 아니라 그 데이터셋의 도구 목록을 쓴다.
+_Avoid_: tool schema, 함수 목록, 계약 v1/v2
+
+**일정 (Calendar Event)**:
+시각이 정해진 약속. CalendarApp이 다룬다. 지시에 시각이 있으면 일정이다.
+_Avoid_: 이벤트(할 일과 섞어 쓰는 뜻으로)
+
+**할 일 (Task)**:
+마감 날짜만 있거나 날짜가 없는 해야 할 일. TodoApp이 다루며 완료할 수 있다. 지시에 "일정"이나 "할 일"이 명시되면 그 말을 따른다.
+_Avoid_: todo, 일정(마감의 뜻으로)
 
 **함수 실행 (Function Execution)**:
 도구 호출을 받아 기기에서 해당 AppFunction을 실제로 실행하는 것.
@@ -45,5 +57,5 @@ _Avoid_: 도구 호출(실행의 뜻으로)
 _Avoid_: 정답률, success
 
 **데모 테스트셋 (Demo Test Set)**:
-데모 함수에 대한 지시 약 100개로 이루어진 평가용 묶음. 합성 데이터에서 학습에 쓰지 않도록 떼어 둔 예시와 여러 앱을 거치는 시나리오로 구성된다.
+데모 함수에 대한 지시 약 100개로 이루어진 평가용 묶음. 한 번의 호출로 끝나는 지시, 조회 결과를 받아 다음 호출을 이어가는 여러 턴 지시, 여러 앱을 거치는 시나리오로 구성된다.
 _Avoid_: 자체 평가셋, custom set

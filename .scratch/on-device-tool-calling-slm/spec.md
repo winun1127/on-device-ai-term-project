@@ -2,6 +2,8 @@ Status: ready-for-agent
 
 # 스펙: 온디바이스 Tool Calling 에이전트용 경량 언어 모델
 
+> 2026-11-27: 데모 함수 구성은 ADR-0004로 바뀌었다(DemoApp → CalendarApp/TodoApp CRUD, 프롬프트 계약 교체, Mobile Actions는 자체 도구로 평가). 아래의 "데모 함수 10개", "데모 앱" 관련 스토리는 그 이전 기준이다.
+
 ## Problem Statement
 
 On-device AI 강의 term project(개인, 2026-12-02 제출)로, Galaxy S24 Ultra 안에서 동작하는 tool calling 에이전트를 만들어야 한다. 이 과제의 핵심은 작은 모델을 그대로 가져다 쓰는 것이 아니다. 큰 모델에 수업에서 배운 경량화 기법(iterative pruning + fine-tuning, knowledge distillation, quantization)을 직접 적용해 작은 모델로 만들고, 그 과정에서 성능이 얼마나 유지되는지를 수치로 보여주는 것이다.

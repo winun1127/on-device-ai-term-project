@@ -8,7 +8,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** wontfix (ADR-0004로 대체: DemoApp은 16 CalendarApp, 17 TodoApp으로 바뀌고 12에서 삭제)
 
 - [x] 데모 앱이 빌드되어 S24 Ultra에 설치되고, `adb shell cmd app_function list-app-functions`에 7개 함수가 보인다.
 - [x] 노출된 함수의 이름, 인자 이름, 타입이 03의 golden tool 정의와 일치한다.
