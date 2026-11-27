@@ -14,6 +14,7 @@ dependencies = [
 
 [project.scripts]
 toolcall-eval = "toolcall_eval.cli:main"
+toolcall-size-table = "toolcall_eval.size_table:main"
 
 [tool.uv.sources]
 toolcall-slm = { path = "../compression", editable = true }
