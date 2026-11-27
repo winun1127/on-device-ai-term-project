@@ -92,7 +92,8 @@ def device_state(serial: str) -> dict:
         "model": sh("getprop ro.product.model"),
         "soc": sh("getprop ro.soc.model"),
         "build": sh("getprop ro.build.display.id"),
-        "battery_temp_c": int(sh("dumpsys battery | grep -m1 temperature | tr -dc 0-9") or 0) / 10,
+        # awk reads to the end: an early exit breaks dumpsys's pipe and it prints an error into the output.
+        "battery_temp_c": int(sh("dumpsys battery | awk '/temperature:/ && !t {t=$2} END {print t}'") or 0) / 10,
         "thermal_status": sh("dumpsys thermalservice | grep -m1 'Thermal Status'"),
     }
 
@@ -169,7 +170,7 @@ def main(argv=None) -> None:
     ap.add_argument("--variant", required=True, help="model variant, e.g. r3-qat-int4; results go to <variant>-device-<backend>")
     ap.add_argument("--backend", default="gpu", choices=["cpu", "gpu"])
     ap.add_argument("--limit", type=int, default=100, help="first N rows of the Mobile Actions eval split")
-    ap.add_argument("--pc-variant", default=None, help="PC result dir in results/ to compare with on the same rows")
+    ap.add_argument("--pc-variant", default=None, help="PC result dir in evaluation/results/ to compare with on the same rows")
     ap.add_argument("--max-output-tokens", type=int, default=512, help="same as the PC eval's --max-new-tokens")
     ap.add_argument("--serial", default=os.environ.get("SERIAL", "127.0.0.1:38721"))
     ap.add_argument("--bin-dir", type=Path, default=Path.home() / "models/term-project/tools/litert_lm_android_arm64")
@@ -179,7 +180,9 @@ def main(argv=None) -> None:
 
     s = args.serial
     name = f"{args.variant}-device-{args.backend}"
-    dev_model = f"{DEV_DIR}/{args.variant}.litertlm"
+    # Exports are all called model.litertlm: name the phone copy after the export dir (export-<name>/), as ticket 13 does.
+    stem = args.model.parent.name.removeprefix("export-") if args.model.name == "model.litertlm" else args.model.stem
+    dev_model = f"{DEV_DIR}/{stem}.litertlm"
     run_dir = f"{DEV_DIR}/eval/{name}"
     adb(s, "shell", f"mkdir -p {DEV_DIR}")
     adb(s, "push", "--sync", f"{args.bin_dir}/.", f"{DEV_DIR}/", timeout=600)
@@ -222,7 +225,7 @@ def main(argv=None) -> None:
         }
     )
     if args.pc_variant:
-        pc_path = args.out_dir / args.pc_variant / f"{EVAL_SET}.predictions.jsonl"
+        pc_path = DEFAULT_OUT_DIR / args.pc_variant / f"{EVAL_SET}.predictions.jsonl"
         pc = [json.loads(line) for line in pc_path.read_text(encoding="utf-8").splitlines()]
         result["pc_comparison"] = {"pc_variant": args.pc_variant, **compare_with_pc(predictions, pc)}
 

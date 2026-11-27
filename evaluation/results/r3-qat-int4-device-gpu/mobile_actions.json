@@ -1,0 +1,102 @@
+{
+  "variant": "r3-qat-int4-device-gpu",
+  "eval_set": "mobile_actions",
+  "n": 100,
+  "correct": 89,
+  "accuracy": 0.89,
+  "per_function": {
+    "create_calendar_event": {
+      "n": 36,
+      "correct": 29,
+      "accuracy": 0.8055555555555556
+    },
+    "create_contact": {
+      "n": 18,
+      "correct": 16,
+      "accuracy": 0.8888888888888888
+    },
+    "open_wifi_settings": {
+      "n": 13,
+      "correct": 13,
+      "accuracy": 1.0
+    },
+    "send_email": {
+      "n": 18,
+      "correct": 18,
+      "accuracy": 1.0
+    },
+    "show_map": {
+      "n": 22,
+      "correct": 18,
+      "accuracy": 0.8181818181818182
+    },
+    "turn_off_flashlight": {
+      "n": 11,
+      "correct": 11,
+      "accuracy": 1.0
+    },
+    "turn_on_flashlight": {
+      "n": 12,
+      "correct": 10,
+      "accuracy": 0.8333333333333334
+    }
+  },
+  "per_num_calls": {
+    "1": {
+      "n": 70,
+      "correct": 63,
+      "accuracy": 0.9
+    },
+    "2": {
+      "n": 30,
+      "correct": 26,
+      "accuracy": 0.8666666666666667
+    }
+  },
+  "data_sha256": "e6a3b4aa0a631c4b29d3426a653e9a586386e9248fb80aa39b48c43c2895ee47",
+  "model": "/home/cha/models/term-project/export-r3-qat-int4/model.litertlm",
+  "model_sha256": "1eadbe77e497ff9d129b1625df521372583db46b790f5f60941da206a444b815",
+  "limit": 100,
+  "generation": {
+    "greedy": true,
+    "max_new_tokens": 512,
+    "backend": "litert-lm-cli",
+    "device": "gpu",
+    "command": "litert_lm_advanced_main --backend=gpu --model_path=/data/local/tmp/litertlm/r3-qat-int4.litertlm --use_session=true --async=false --sampler_top_k=1 --max_output_tokens=512 --input_prompt_file=<row>.txt"
+  },
+  "device": {
+    "serial": "127.0.0.1:38721",
+    "before": {
+      "time": "2026-11-27T13:41:01",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery_temp_c": 35.4,
+      "thermal_status": "Thermal Status: 0"
+    },
+    "after": {
+      "time": "2026-11-27T14:19:20",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery_temp_c": 35.6,
+      "thermal_status": "Thermal Status: 1"
+    },
+    "cli_failures": {}
+  },
+  "runtime_sec": 2297.1,
+  "timestamp": "2026-11-27T05:19:21+00:00",
+  "pc_comparison": {
+    "pc_variant": "r3-qat-int4",
+    "n": 100,
+    "pc_correct": 89,
+    "pc_accuracy": 0.89,
+    "device_correct": 89,
+    "device_accuracy": 0.89,
+    "accuracy_diff_device_minus_pc": 0.0,
+    "identical_outputs": 100,
+    "only_pc_correct": [],
+    "only_device_correct": [],
+    "different_outputs": []
+  }
+}
