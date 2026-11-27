@@ -7,7 +7,10 @@ import pytest
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, Qwen3Config, Qwen3ForCausalLM
 
+from safetensors.torch import load_file
+
 from toolcall_slm import prompt_contract as pc
+from toolcall_slm.fake_quant import quantize_dequantize
 from toolcall_slm.kd import main
 
 BASE = "Qwen/Qwen3-4B"
@@ -79,3 +82,37 @@ def test_kd_output_keeps_the_student_shape_and_reloads(kd_run):
     assert model.num_parameters() == base.num_parameters()
     logits = model(torch.tensor([[1, 2, 3]])).logits
     assert torch.isfinite(logits).all()
+
+
+@pytest.fixture(scope="module")
+def qat_run(kd_run, tmp_path_factory):
+    out, student = kd_run
+    root = out.parent
+    qat_out = tmp_path_factory.mktemp("qat") / "out"
+    main([
+        "--model", str(student), "--teacher", str(root / "teacher"), "--data", str(root / "train.jsonl"),
+        "--out", str(qat_out), "--epochs", "8", "--batch-size", "2", "--lr", "3e-3", "--warmup-ratio", "0",
+        "--seed", "0", "--device", "cpu", "--qat", "dynamic_wi4b32_afp32",
+    ])
+    return qat_out, out
+
+
+def test_qat_kd_trains_through_the_fake_quantized_student(qat_run):
+    qat_out, plain_out = qat_run
+    record = json.loads((qat_out / "train_record.json").read_text())
+    plain = json.loads((plain_out / "train_record.json").read_text())
+    assert record["qat"] == {"recipe": "dynamic_wi4b32_afp32", "estimator": "straight-through"}
+    losses = [step["loss"] for step in record["log"]]
+    assert len(losses) == 16
+    assert sum(losses[-4:]) / 4 < 0.85 * sum(losses[:4]) / 4
+    assert losses[0] != plain["log"][0]["loss"]  # same data and init, so only the fake-quant differs
+
+
+def test_qat_kd_saves_latent_floating_point_weights(qat_run):
+    qat_out, _ = qat_run
+    state = load_file(qat_out / "model.safetensors")
+    assert {v.dtype for v in state.values()} == {torch.bfloat16}
+    w = state["model.layers.0.mlp.up_proj.weight"]
+    assert not torch.equal(w, quantize_dequantize(w, "dynamic_wi4b32_afp32"))  # not pre-rounded
+    model = AutoModelForCausalLM.from_pretrained(qat_out)
+    assert torch.isfinite(model(torch.tensor([[1, 2, 3]])).logits).all()

@@ -4,6 +4,7 @@ Full-parameter training of the student on response (completion) tokens with
   loss = kl_weight * KL(teacher || student, T) * T^2 + ce_weight * CE(student, gold).
 The teacher runs on the fly (no stored soft targets), frozen, in bf16 on GPU (fp32 on CPU).
 Same loop, batching and multi-GPU (torchrun, FSDP2) as the SFT stage; each rank holds a full teacher copy.
+`--qat RECIPE` turns the run into QAT: the student forwards with converter-matching fake-quant (see fake_quant.py).
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import torch
 import torch.nn.functional as F
 from transformers import AutoModelForCausalLM
 
+from toolcall_slm.fake_quant import RECIPES, enable_qat
 from toolcall_slm.sft import add_train_args, config_from_args
 from toolcall_slm.training import IGNORE, ce_loss_sum, response_logits, train
 
@@ -54,9 +56,13 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--kl-weight", type=float, default=0.5)
     p.add_argument("--ce-weight", type=float, default=0.5)
     p.add_argument("--temperature", type=float, default=1.0)
+    p.add_argument("--qat", choices=sorted(RECIPES), default=None,
+                   help="QAT: the student forwards with weights fake-quantized like this converter recipe "
+                        "(straight-through estimator); the saved checkpoint keeps the latent bf16 weights")
     p.set_defaults(epochs=1.0)
     args = p.parse_args(argv)
     loss_fn = KDLoss(args.teacher, args.kl_weight, args.ce_weight, args.temperature)
+    qat = {"qat": {"recipe": args.qat, "estimator": "straight-through"}} if args.qat else {}
     # The run record goes to OUT/train_record.json; returning it would make the console script exit 1.
     train(
         stage="kd",
@@ -69,7 +75,8 @@ def main(argv: list[str] | None = None) -> None:
         device=args.device,
         extra_record={"kd": {"teacher": args.teacher, "kl_weight": args.kl_weight,
                              "ce_weight": args.ce_weight, "temperature": args.temperature,
-                             "teacher_dtype": "bf16 on GPU, fp32 on CPU"}},
+                             "teacher_dtype": "bf16 on GPU, fp32 on CPU"}} | qat,
+        prepare_model=(lambda model: enable_qat(model, args.qat)) if args.qat else None,
     )
 
 

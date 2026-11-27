@@ -79,6 +79,19 @@ def test_cli_applies_a_registered_fake_quant_scheme(tiny_model, tmp_path, monkey
     assert result["fake_quant"] == "test-scheme"
 
 
+@pytest.mark.parametrize("recipe", ["dynamic_wi8_afp32", "dynamic_wi4b32_afp32"])
+def test_converter_recipes_are_registered_as_fake_quant_schemes(recipe):
+    from toolcall_slm.fake_quant import quantize_dequantize
+
+    torch.manual_seed(0)
+    model = Qwen3ForCausalLM(Qwen3Config(
+        vocab_size=1000, hidden_size=64, intermediate_size=128, num_hidden_layers=1,
+        num_attention_heads=4, num_key_value_heads=2, head_dim=16, tie_word_embeddings=True))
+    w = model.model.layers[0].mlp.down_proj.weight.detach().clone()
+    model_module.FAKE_QUANT[recipe](model)
+    assert torch.equal(model.model.layers[0].mlp.down_proj.weight, quantize_dequantize(w, recipe))
+
+
 def test_cli_rejects_an_unknown_fake_quant_scheme(tiny_model, tmp_path):
     with pytest.raises(SystemExit):
         run_cli(tiny_model, tmp_path, "--fake-quant", "int4-not-implemented")
