@@ -62,6 +62,19 @@ def device_state(serial: str) -> dict:
     }
 
 
+def cool_down(serial: str, cool_to: float, max_min: float) -> dict:
+    """Wait until the phone is cool, so every configuration starts from the same thermal state."""
+    start = time.time()
+    while True:
+        state = device_state(serial)
+        temp = int(state["battery"].get("temperature", "999")) / 10
+        cool = temp <= cool_to and state["thermal_status"].endswith(": 0")
+        waited = (time.time() - start) / 60
+        if cool or waited >= max_min:
+            return {"battery_c": temp, "thermal_status": state["thermal_status"], "waited_min": round(waited, 1), "reached": cool}
+        time.sleep(60)
+
+
 def write_summary_table(out: Path) -> None:
     rows = [json.loads(p.read_text()) for p in sorted(out.glob("*.json"))]
     lines = [
@@ -89,6 +102,8 @@ def main() -> None:
     ap.add_argument("--bin-dir", type=Path, default=Path.home() / "models/term-project/tools/litert_lm_android_arm64")
     ap.add_argument("--tokenizer", default=str(Path.home() / "models/term-project/tuned-base"))
     ap.add_argument("--out", type=Path, default=HERE.parent / "runs" / "device")
+    ap.add_argument("--cool-to", type=float, default=33.0, help="wait for battery temp <= this (C) and thermal status 0")
+    ap.add_argument("--cool-max-min", type=float, default=30.0, help="give up waiting after this many minutes")
     args = ap.parse_args()
 
     (args.out / "logs").mkdir(parents=True, exist_ok=True)
@@ -119,6 +134,7 @@ def main() -> None:
             "--report_peak_memory_footprint=true",
         ]
         cmd = f"cd {DEV_DIR} && LD_LIBRARY_PATH={DEV_DIR} ./litert_lm_advanced_main " + " ".join(flags)
+        cooled = cool_down(args.serial, args.cool_to, args.cool_max_min)
         before = device_state(args.serial)
         print(f"== {args.name} {backend}: {args.runs} runs", flush=True)
         # Run detached with the log on the device, so a dropped wireless adb neither kills nor loses the run.
@@ -156,6 +172,7 @@ def main() -> None:
                 "runs": "one engine load, then N fresh sessions (prefill + decode each); medians over N",
                 "peak_ram": "process peak RSS (getrusage), includes the model load",
                 "command": cmd,
+                "cool_down": cooled,
                 "device_before": before,
                 "device_after": after,
             },
