@@ -143,14 +143,16 @@ Agent: start a new thread. If it got stuck, force-stop it and run step 3 again.
 
 ## On-device eval (demo test set)
 
-Runs each eval prompt with the LiteRT-LM CLI on the phone (same raw prompt and greedy decoding as the app)
-and compares with the PC fake-quant result on the same rows:
+Runs each eval prompt with the LiteRT-LM CLI on the phone's GPU (same raw prompt and greedy decoding as the app)
+and compares with the PC fake-quant result on the same rows. The CLI runs with `--benchmark`, so the same run
+also records each row's latency, throughput, TTFT, prefill/decode speed and peak RAM. It first waits until the
+phone is cool (battery <= 33 C, thermal status 0); stop the agent app before running.
 
 ```bash
 cd evaluation
 uv run python -m toolcall_eval.device --model ~/models/term-project/export-r2-kd-int4/model.litertlm \
-    --variant r2-kd-int4 --backend gpu --stride 10 --pc-variant r2-kd-int4
-# -> results/r2-kd-int4-device-gpu/demo_test.json (+ .predictions.jsonl), with a pc_comparison block
+    --variant r2-kd-int4 --stride 10 --pc-variant r2-kd-int4
+# -> results/r2-kd-int4-device-gpu/demo_test.json (+ .predictions.jsonl), with perf and pc_comparison blocks
 # --stride 10 runs every 10th row (102 rows, all kinds, ~17 s/row); without it all 1015 rows (~5 h).
 ```
 Needs the CLI binaries in `~/models/term-project/tools/litert_lm_android_arm64/` (pushed to

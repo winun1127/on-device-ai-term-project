@@ -2,33 +2,48 @@
 
     cd evaluation
     uv run python -m toolcall_eval.device --model ~/models/term-project/export-<variant>/model.litertlm \\
-        --variant <variant> --backend gpu --pc-variant <variant>
+        --variant <variant> --pc-variant <variant>
 
-Each row's prompt (the same Python rendering as the PC eval) is run on the phone with
+Each row's prompt (the same Python rendering as the PC eval) is run on the phone's GPU with
 `litert_lm_advanced_main --use_session=true` (raw prompt, no template added, greedy), the way the
-agent's LiteRtLmModelRunner calls the model. All rows run in one detached shell loop on the phone,
+agent's LiteRtLmModelRunner calls the model. The CLI also runs with `--benchmark`, so every row gets
+its speed and memory (`perf`, see row_perf) besides the score. The phone is cooled before the run starts.
+All rows run in one detached shell loop on the phone,
 so a dropped wireless adb doesn't kill the run; rerunning the same command resumes (finished rows
 are skipped). Scoring is the PC harness's (`run_eval`), so the result files have the PC format:
 
-    results/<variant>-device-<backend>/demo_test.json (+ .predictions.jsonl)
+    results/<variant>-device-gpu/demo_test.json (+ .predictions.jsonl)
 
-plus `device` (conditions) and, with --pc-variant, `pc_comparison` (see compare_with_pc).
+plus `device` (conditions), `perf` (summary over the rows, see summarize_perf) and, with --pc-variant,
+`pc_comparison` (see compare_with_pc). Each prediction line also has the row's `perf`.
 """
 
 import argparse
 import hashlib
 import json
 import os
+import re
+import statistics
 import subprocess
 import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from toolcall_slm import device_bench
+
 OUTPUT_MARKER = "output: "
 DEV_DIR = "/data/local/tmp/litertlm"
 CLI = "litert_lm_advanced_main"
+BACKEND = "gpu"
 EVAL_SET = "demo_test"
+_INIT_TOTAL = re.compile(r"Init Total: ([\d.]+) ms")
+_PREFILL_DURATION = re.compile(r"Prefill Turn 1: Processed \d+ tokens in ([\d.]+)s duration")
+_DECODE_DURATION = re.compile(r"Decode Turn 1: Processed \d+ tokens in ([\d.]+)s duration")
+PERF_KEYS = [
+    "latency_s", "cold_latency_s", "throughput_tok_s", "ttft_s", "prefill_tok_s", "decode_tok_s",
+    "prefill_tokens", "decode_tokens", "init_s", "peak_ram_mb", "battery_c",
+]
 
 
 def parse_cli_stdout(stdout: str) -> str:
@@ -39,6 +54,60 @@ def parse_cli_stdout(stdout: str) -> str:
     """
     _, sep, text = ("\n" + stdout).partition("\n" + OUTPUT_MARKER)
     return text.removesuffix("\n") if sep else ""
+
+
+def row_perf(log: str) -> dict | None:
+    """Speed and memory of one row from the CLI's `--benchmark` log (stderr); None when the log has no BenchmarkInfo.
+
+    - latency_s: TTFT + decode time, i.e. from the prompt to the end of the answer, without the model load
+      (the app loads the model once)
+    - cold_latency_s: model load (Init Total) + latency_s, the first answer after the app starts
+    - throughput_tok_s: (prefill + decode tokens) / (prefill + decode time)
+    - peak_ram_mb: process peak RSS, model load included (on GPU the weights in GPU memory are not all in it)
+    """
+    runs = device_bench.parse_log(log)
+    if len(runs) != 1:
+        return None
+    r = runs[0]
+    init_s = float(_INIT_TOTAL.search(log).group(1)) / 1000
+    prefill_s = float(_PREFILL_DURATION.search(log).group(1))
+    decode_s = float(_DECODE_DURATION.search(log).group(1))
+    latency_s = r["ttft_s"] + decode_s
+    return {
+        "latency_s": round(latency_s, 3),
+        "cold_latency_s": round(init_s + latency_s, 3),
+        "throughput_tok_s": round((r["prefill_tokens"] + r["decode_tokens"]) / (prefill_s + decode_s), 2),
+        "ttft_s": r["ttft_s"],
+        "prefill_tokens": r["prefill_tokens"],
+        "prefill_s": round(prefill_s, 3),
+        "prefill_tok_s": r["prefill_tok_s"],
+        "decode_tokens": r["decode_tokens"],
+        "decode_s": round(decode_s, 3),
+        "decode_tok_s": r["decode_tok_s"],
+        "init_s": round(init_s, 3),
+        "peak_ram_mb": r["peak_ram_mb"],
+    }
+
+
+def parse_row_condition(text: str) -> dict:
+    """The phone's state just before a row: battery temperature (dumpsys tenths of C) and thermal status, one per line."""
+    temp, _, thermal = text.strip().partition("\n")
+    return {"battery_c": int(temp) / 10 if temp.strip().isdigit() else None, "thermal_status": thermal.strip() or None}
+
+
+def summarize_perf(perfs: list[dict | None]) -> dict:
+    """Median, p90 and max of each PERF_KEYS metric over the rows that have a perf."""
+    rows = [p for p in perfs if p]
+    summary: dict = {"n": len(rows), "median": {}, "p90": {}, "max": {}}
+    for key in PERF_KEYS:
+        values = [p[key] for p in rows if p.get(key) is not None]
+        if not values:
+            continue
+        summary["median"][key] = round(statistics.median(values), 3)
+        p90 = statistics.quantiles(values, n=10, method="inclusive")[-1] if len(values) > 1 else values[0]
+        summary["p90"][key] = round(p90, 3)
+        summary["max"][key] = max(values)
+    return summary
 
 
 def compare_with_pc(device_predictions: list[dict], pc_predictions: list[dict]) -> dict:
@@ -111,16 +180,32 @@ def select_rows(rows: list, stride: int = 1, limit: int | None = None) -> list:
     return rows[::stride][:limit]
 
 
-def phone_run_dir(name: str, data_sha256: str, stride: int, limit: int | None) -> str:
-    """The phone directory of one run. The loop resumes by row index, so it is keyed by the data and the row selection."""
-    tag = f"{data_sha256[:8]}-s{stride}" + (f"-l{limit}" if limit is not None else "")
+def phone_run_dir(name: str, data_sha256: str, stride: int, limit: int | None, run_key: str) -> str:
+    """The phone directory of one run. The loop resumes by row index, so it is keyed by the data, the row selection
+    and `run_key` (a hash of the model and CLI flags: rows run with other flags, e.g. without --benchmark, are not reused)."""
+    tag = f"{data_sha256[:8]}-s{stride}" + (f"-l{limit}" if limit is not None else "") + f"-{run_key[:8]}"
     return f"{DEV_DIR}/eval/{name}-{tag}"
 
 
-def phone_generator(serial: str, run_dir: str, flags: str, poll_sec: float, failures: dict):
+def cool_down(serial: str, cool_to: float, max_min: float) -> dict:
+    """Wait until the battery is at most `cool_to` C and the thermal status is 0, so every run starts from the same state."""
+    start = time.monotonic()
+    while True:
+        state = device_state(serial)
+        cool = state["battery_temp_c"] <= cool_to and state["thermal_status"].endswith(": 0")
+        waited = (time.monotonic() - start) / 60
+        if cool or waited >= max_min:
+            return {"battery_c": state["battery_temp_c"], "thermal_status": state["thermal_status"],
+                    "waited_min": round(waited, 1), "reached": cool}
+        print(f"{datetime.now():%H:%M:%S} cooling: {state['battery_temp_c']} C, {state['thermal_status']}", flush=True)
+        time.sleep(60)
+
+
+def phone_generator(serial: str, run_dir: str, flags: str, poll_sec: float, failures: dict, perfs: dict):
     """A harness `Generate` that runs every prompt on the phone (one CLI process per prompt).
 
     Rows whose CLI run exited non-zero are recorded in `failures` (index -> exit code, stderr tail).
+    Every row's `row_perf` plus the battery temperature and thermal status just before it go to `perfs` (index -> dict or None).
     """
 
     def generate(prompts: list[str]) -> list[str]:
@@ -138,6 +223,9 @@ def phone_generator(serial: str, run_dir: str, flags: str, poll_sec: float, fail
                 f"cd {DEV_DIR}\nexport LD_LIBRARY_PATH={DEV_DIR}\n"
                 f"for i in $(seq -f %04g 0 {len(prompts) - 1}); do\n"
                 f"  [ -e {run_dir}/out/$i.done ] && continue\n"
+                # awk reads to the end: an early exit breaks dumpsys's pipe (see device_state).
+                f"  dumpsys battery | awk '/temperature:/ && !t {{t=$2}} END {{print t}}' > {run_dir}/out/$i.cond\n"
+                f"  dumpsys thermalservice | grep -m1 'Thermal Status' >> {run_dir}/out/$i.cond\n"
                 f"  ./{CLI} {flags} --input_prompt_file={run_dir}/prompts/$i.txt"
                 f" > {run_dir}/out/$i.out 2> {run_dir}/out/$i.err\n"
                 f"  echo $? > {run_dir}/out/$i.done\n"
@@ -161,10 +249,14 @@ def phone_generator(serial: str, run_dir: str, flags: str, poll_sec: float, fail
             raw_dir = Path(raw)
             adb(serial, "pull", f"{run_dir}/out/.", str(raw_dir), timeout=600)
             for i in range(len(prompts)):
-                out, done, err = (raw_dir / f"{i:04d}.{ext}" for ext in ("out", "done", "err"))
+                out, done, err, cond = (raw_dir / f"{i:04d}.{ext}" for ext in ("out", "done", "err", "cond"))
                 code = done.read_text().strip() if done.exists() else "missing"
                 if code != "0":
                     failures[i] = {"exit": code, "stderr_tail": err.read_text()[-2000:] if err.exists() else ""}
+                perf = row_perf(err.read_text(encoding="utf-8", errors="replace")) if err.exists() else None
+                if perf is not None and cond.exists():
+                    perf.update(parse_row_condition(cond.read_text()))
+                perfs[i] = perf
                 outputs.append(parse_cli_stdout(out.read_text(encoding="utf-8") if out.exists() else ""))
         return outputs
 
@@ -178,8 +270,7 @@ def main(argv=None) -> None:
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", type=Path, required=True, help="local .litertlm (pushed unless the phone's copy has the same sha256)")
-    ap.add_argument("--variant", required=True, help="model variant, e.g. r3-qat-int4; results go to <variant>-device-<backend>")
-    ap.add_argument("--backend", default="gpu", choices=["cpu", "gpu"])
+    ap.add_argument("--variant", required=True, help="model variant, e.g. r2-kd-int4; results go to <variant>-device-gpu")
     ap.add_argument("--stride", type=int, default=1, help="every Nth row of the demo test set (rows are grouped by kind)")
     ap.add_argument("--limit", type=int, default=None, help="only the first N (selected) rows (default: all)")
     ap.add_argument("--pc-variant", default=None, help="PC result dir in evaluation/results/ to compare with on the same rows")
@@ -188,15 +279,16 @@ def main(argv=None) -> None:
     ap.add_argument("--bin-dir", type=Path, default=Path.home() / "models/term-project/tools/litert_lm_android_arm64")
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--poll-sec", type=float, default=30)
+    ap.add_argument("--cool-to", type=float, default=33.0, help="before the run, wait for battery temp <= this (C) and thermal status 0")
+    ap.add_argument("--cool-max-min", type=float, default=30.0, help="give up waiting after this many minutes")
     args = ap.parse_args(argv)
 
     s = args.serial
-    name = f"{args.variant}-device-{args.backend}"
+    name = f"{args.variant}-device-{BACKEND}"
     # Exports are all called model.litertlm: name the phone copy after the export dir (export-<name>/), as ticket 13 does.
     stem = args.model.parent.name.removeprefix("export-") if args.model.name == "model.litertlm" else args.model.stem
     dev_model = f"{DEV_DIR}/{stem}.litertlm"
     data_sha256 = hashlib.sha256(EXACT_SET_FILES[EVAL_SET].read_bytes()).hexdigest()
-    run_dir = phone_run_dir(name, data_sha256, args.stride, args.limit)
     adb(s, "shell", f"mkdir -p {DEV_DIR}")
     adb(s, "push", "--sync", f"{args.bin_dir}/.", f"{DEV_DIR}/", timeout=600)
     adb(s, "shell", f"chmod +x {DEV_DIR}/{CLI}")
@@ -207,16 +299,23 @@ def main(argv=None) -> None:
         print(f"pushing {args.model} -> {dev_model}", flush=True)
         adb(s, "push", str(args.model), dev_model, timeout=3600)
     flags = (
-        f"--backend={args.backend} --model_path={dev_model} --use_session=true --async=false"
+        f"--backend={BACKEND} --model_path={dev_model} --use_session=true --async=false"
         f" --sampler_top_k=1 --max_output_tokens={args.max_output_tokens}"
+        " --benchmark=true --num_iterations=1 --report_peak_memory_footprint=true"
     )
+    run_key = hashlib.sha256(f"{model_sha256} {flags}".encode()).hexdigest()
+    run_dir = phone_run_dir(name, data_sha256, args.stride, args.limit, run_key)
 
     examples = select_rows(load_eval_set(EVAL_SET), args.stride, args.limit)
     failures: dict = {}
+    perfs: dict = {}
+    cooled = cool_down(s, args.cool_to, args.cool_max_min)
     before = device_state(s)
     start = time.monotonic()
-    result, predictions = run_eval(examples, phone_generator(s, run_dir, flags, args.poll_sec, failures), name, EVAL_SET)
+    result, predictions = run_eval(examples, phone_generator(s, run_dir, flags, args.poll_sec, failures, perfs), name, EVAL_SET)
     runtime = time.monotonic() - start
+    for i, p in enumerate(predictions):
+        p["perf"] = perfs.get(i)
     result.update(
         {
             "data_sha256": data_sha256,
@@ -228,15 +327,17 @@ def main(argv=None) -> None:
                 "greedy": True,
                 "max_new_tokens": args.max_output_tokens,
                 "backend": "litert-lm-cli",
-                "device": args.backend,
+                "device": BACKEND,
                 "command": f"{CLI} {flags} --input_prompt_file=<row>.txt",
             },
             "device": {
                 "serial": s,
+                "cool_down": cooled,
                 "before": before,
                 "after": device_state(s),
                 "cli_failures": {examples[i].id: f for i, f in failures.items()},
             },
+            "perf": summarize_perf([p["perf"] for p in predictions]),
             "runtime_sec": round(runtime, 1),
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
@@ -253,6 +354,10 @@ def main(argv=None) -> None:
         for p in predictions:
             f.write(json.dumps(p, ensure_ascii=False) + "\n")
     print(f"{name} {EVAL_SET}[::{args.stride}][:{args.limit}]: {result['correct']}/{result['n']} = {result['accuracy']:.4f} ({runtime:.0f}s)")
+    m = result["perf"]["median"]
+    if m:
+        print(f"perf median over {result['perf']['n']} rows: latency {m['latency_s']:.2f}s, throughput {m['throughput_tok_s']:.1f} tok/s, "
+              f"TTFT {m['ttft_s']:.2f}s, decode {m['decode_tok_s']:.1f} tok/s, peak RAM {m['peak_ram_mb']:.0f} MB")
     if "pc_comparison" in result:
         c = result["pc_comparison"]
         print(f"PC {args.pc_variant} same rows: {c['pc_correct']}/{c['n']}; diff {c['accuracy_diff_device_minus_pc']:+.3f}; "
