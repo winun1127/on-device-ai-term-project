@@ -16,6 +16,7 @@ import argparse
 import json
 import os
 import subprocess
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -30,14 +31,19 @@ USER_TURN = "Search ChatApp contacts for Alice, then message her that I am runni
 NOW = "2026-11-27T10:00:00"
 
 
-def adb(serial: str, *args: str, check: bool = True) -> str:
+def adb(serial: str, *args: str, check: bool = True, timeout: float | None = None) -> str:
     adb_bin = os.environ.get("ADB", str(Path.home() / ".local/bin/adb"))
-    out = subprocess.run([adb_bin, "-s", serial, *args], capture_output=True, text=True, check=check)
+    try:
+        out = subprocess.run([adb_bin, "-s", serial, *args], capture_output=True, text=True, check=check, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if check:
+            raise
+        return ""
     return out.stdout + out.stderr
 
 
 def device_state(serial: str) -> dict:
-    sh = lambda cmd: adb(serial, "shell", cmd).strip()  # noqa: E731
+    sh = lambda cmd: adb(serial, "shell", cmd, check=False, timeout=60).strip()  # noqa: E731
     battery = {}
     for line in sh("dumpsys battery").splitlines():
         key, _, value = line.strip().partition(": ")
@@ -115,9 +121,15 @@ def main() -> None:
         cmd = f"cd {DEV_DIR} && LD_LIBRARY_PATH={DEV_DIR} ./litert_lm_advanced_main " + " ".join(flags)
         before = device_state(args.serial)
         print(f"== {args.name} {backend}: {args.runs} runs", flush=True)
-        log = adb(args.serial, "shell", cmd, check=False)
+        # Run detached with the log on the device, so a dropped wireless adb neither kills nor loses the run.
+        dev_log = f"{DEV_DIR}/{args.name}.{backend}.log"
+        adb(args.serial, "shell", f"rm -f {dev_log}.done; nohup sh -c '({cmd}) > {dev_log} 2>&1; touch {dev_log}.done' >/dev/null 2>&1 &")
+        while "done" not in adb(args.serial, "shell", f"ls {dev_log}.done && echo done", check=False, timeout=60):
+            time.sleep(30)
         after = device_state(args.serial)
-        (args.out / "logs" / f"{args.name}.{backend}.log").write_text(log)
+        pc_log = args.out / "logs" / f"{args.name}.{backend}.log"
+        adb(args.serial, "pull", dev_log, str(pc_log))
+        log = pc_log.read_text()
 
         runs = device_bench.parse_log(log)
         if len(runs) != args.runs:
