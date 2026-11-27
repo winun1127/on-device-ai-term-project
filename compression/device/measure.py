@@ -123,8 +123,11 @@ def main() -> None:
         print(f"== {args.name} {backend}: {args.runs} runs", flush=True)
         # Run detached with the log on the device, so a dropped wireless adb neither kills nor loses the run.
         dev_log = f"{DEV_DIR}/{args.name}.{backend}.log"
+        busy = adb(args.serial, "shell", "pidof litert_lm_advanced_main litert_lm_main", check=False).strip()
+        if busy:
+            raise SystemExit(f"another LiteRT-LM CLI is running on the device (pids {busy}); timings would be off")
         adb(args.serial, "shell", f"rm -f {dev_log}.done; nohup sh -c '({cmd}) > {dev_log} 2>&1; touch {dev_log}.done' >/dev/null 2>&1 &")
-        while "done" not in adb(args.serial, "shell", f"ls {dev_log}.done && echo done", check=False, timeout=60):
+        while "BENCH_FINISHED" not in adb(args.serial, "shell", f"test -e {dev_log}.done && echo BENCH_FINISHED", check=False, timeout=60):
             time.sleep(30)
         after = device_state(args.serial)
         pc_log = args.out / "logs" / f"{args.name}.{backend}.log"
