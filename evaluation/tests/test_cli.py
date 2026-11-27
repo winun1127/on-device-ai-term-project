@@ -39,7 +39,6 @@ def run_cli(tiny_model, out_dir, *extra):
             "--variant", "tiny",
             "--model", str(tiny_model),
             "--set", "demo_test",
-            "--set", "bfcl_multiple",
             "--limit", "3",
             "--max-new-tokens", "4",
             "--batch-size", "2",
@@ -53,19 +52,16 @@ def run_cli(tiny_model, out_dir, *extra):
 def test_cli_writes_one_result_file_per_eval_set(tiny_model, tmp_path):
     run_cli(tiny_model, tmp_path)
 
-    for eval_set in ["demo_test", "bfcl_multiple"]:
-        result = json.loads((tmp_path / "tiny" / f"{eval_set}.json").read_text())
-        assert result["variant"] == "tiny"
-        assert result["eval_set"] == eval_set
-        assert result["n"] == 3
-        assert 0.0 <= result["accuracy"] <= 1.0
-        assert {"per_function", "per_num_calls", "model", "generation", "versions", "runtime_sec"} <= result.keys()
-        assert result["generation"]["greedy"] is True
-        assert result["fake_quant"] is None
-        predictions = (tmp_path / "tiny" / f"{eval_set}.predictions.jsonl").read_text().splitlines()
-        assert len(predictions) == 3
-    bfcl = json.loads((tmp_path / "tiny" / "bfcl_multiple.json").read_text())
-    assert bfcl["versions"]["bfcl_eval"] == "2026.3.23"
+    result = json.loads((tmp_path / "tiny" / "demo_test.json").read_text())
+    assert result["variant"] == "tiny"
+    assert result["eval_set"] == "demo_test"
+    assert result["n"] == 3
+    assert 0.0 <= result["accuracy"] <= 1.0
+    assert {"per_function", "per_num_calls", "model", "generation", "versions", "runtime_sec", "data_sha256"} <= result.keys()
+    assert result["generation"]["greedy"] is True
+    assert result["fake_quant"] is None
+    predictions = (tmp_path / "tiny" / "demo_test.predictions.jsonl").read_text().splitlines()
+    assert len(predictions) == 3
 
 
 def test_cli_applies_a_registered_fake_quant_scheme(tiny_model, tmp_path, monkeypatch):

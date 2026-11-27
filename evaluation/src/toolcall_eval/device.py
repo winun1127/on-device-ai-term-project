@@ -1,4 +1,4 @@
-"""Run the Mobile Actions eval on the phone with a .litertlm and compare it with a PC result.
+"""Run the demo test set on the phone with a .litertlm and compare it with a PC result.
 
     cd evaluation
     uv run python -m toolcall_eval.device --model ~/models/term-project/export-r3-qat-int4/model.litertlm \\
@@ -10,7 +10,7 @@ agent's LiteRtLmModelRunner calls the model. All rows run in one detached shell 
 so a dropped wireless adb doesn't kill the run; rerunning the same command resumes (finished rows
 are skipped). Scoring is the PC harness's (`run_eval`), so the result files have the PC format:
 
-    results/<variant>-device-<backend>/mobile_actions.json (+ .predictions.jsonl)
+    results/<variant>-device-<backend>/demo_test.json (+ .predictions.jsonl)
 
 plus `device` (conditions) and, with --pc-variant, `pc_comparison` (see compare_with_pc).
 """
@@ -28,7 +28,7 @@ from pathlib import Path
 OUTPUT_MARKER = "output: "
 DEV_DIR = "/data/local/tmp/litertlm"
 CLI = "litert_lm_advanced_main"
-EVAL_SET = "mobile_actions"
+EVAL_SET = "demo_test"
 
 
 def parse_cli_stdout(stdout: str) -> str:
@@ -169,7 +169,7 @@ def main(argv=None) -> None:
     ap.add_argument("--model", type=Path, required=True, help="local .litertlm (pushed when the phone's copy has another size)")
     ap.add_argument("--variant", required=True, help="model variant, e.g. r3-qat-int4; results go to <variant>-device-<backend>")
     ap.add_argument("--backend", default="gpu", choices=["cpu", "gpu"])
-    ap.add_argument("--limit", type=int, default=100, help="first N rows of the Mobile Actions eval split")
+    ap.add_argument("--limit", type=int, default=100, help="first N rows of the demo test set")
     ap.add_argument("--pc-variant", default=None, help="PC result dir in evaluation/results/ to compare with on the same rows")
     ap.add_argument("--max-output-tokens", type=int, default=512, help="same as the PC eval's --max-new-tokens")
     ap.add_argument("--serial", default=os.environ.get("SERIAL", "127.0.0.1:38721"))

@@ -1,19 +1,18 @@
 """Evaluate one variant (HF checkpoint) on one or more eval sets and write result files.
 
-    uv run toolcall-eval --variant base --model Qwen/Qwen3-4B --revision <sha> --set mobile_actions
+    uv run toolcall-eval --variant base --model Qwen/Qwen3-4B --revision <sha> --set demo_test
 
 Writes <out-dir>/<variant>/<eval_set>.json (summary) and <eval_set>.predictions.jsonl (raw outputs).
 """
 
 import argparse
 import hashlib
-import importlib.metadata
 import json
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from toolcall_eval.eval_sets import BFCL_CATEGORIES, EVAL_SETS, EVAL_SUBSETS, EXACT_SET_FILES, load_eval_set
+from toolcall_eval.eval_sets import EVAL_SETS, EVAL_SUBSETS, EXACT_SET_FILES, load_eval_set
 from toolcall_eval.harness import run_eval
 
 DEFAULT_OUT_DIR = Path(__file__).resolve().parents[2] / "results"
@@ -64,13 +63,9 @@ def main(argv=None):
         runtime = time.monotonic() - start
 
         versions = {"torch": torch.__version__, "transformers": transformers.__version__}
-        if eval_set in BFCL_CATEGORIES:
-            versions["bfcl_eval"] = importlib.metadata.version("bfcl-eval")
-            result["bfcl_category"] = BFCL_CATEGORIES[eval_set]
-        else:
-            result["data_sha256"] = _sha256(EXACT_SET_FILES[eval_set])
         result.update(
             {
+                "data_sha256": _sha256(EXACT_SET_FILES[eval_set]),
                 "model": args.model,
                 "revision": args.revision,
                 "fake_quant": args.fake_quant,

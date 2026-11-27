@@ -5,9 +5,6 @@ description = "Evaluation harness for the on-device tool calling SLM variants"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "toolcall-slm",
-    "bfcl-eval==2026.3.23",
-    # bfcl-eval's ast_checker imports qwen_agent, which needs soundfile but doesn't declare it.
-    "soundfile",
     "torch>=2.6",
     "transformers==5.24.1",
 ]
