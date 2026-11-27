@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CalendarApp</string>
+    <string name="app_function_app_description">Calendar: create, list, change and delete calendar events (appointments at a set time).</string>
+    <string name="app_function_app_display_description">Calendar</string>
+</resources>
