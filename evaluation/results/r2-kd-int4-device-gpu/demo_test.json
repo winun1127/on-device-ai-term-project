@@ -207,30 +207,78 @@
     "max_new_tokens": 512,
     "backend": "litert-lm-cli",
     "device": "gpu",
-    "command": "litert_lm_advanced_main --backend=gpu --model_path=/data/local/tmp/litertlm/r2-kd-int4.litertlm --use_session=true --async=false --sampler_top_k=1 --max_output_tokens=512 --input_prompt_file=<row>.txt"
+    "command": "litert_lm_advanced_main --backend=gpu --model_path=/data/local/tmp/litertlm/r2-kd-int4.litertlm --use_session=true --async=false --sampler_top_k=1 --max_output_tokens=512 --benchmark=true --num_iterations=1 --report_peak_memory_footprint=true --input_prompt_file=<row>.txt"
   },
   "device": {
     "serial": "127.0.0.1:38721",
+    "cool_down": {
+      "battery_c": 30.4,
+      "thermal_status": "Thermal Status: 0",
+      "waited_min": 0.0,
+      "reached": true
+    },
     "before": {
-      "time": "2026-11-28T00:50:46",
+      "time": "2026-11-28T02:08:17",
       "model": "SM-S928N",
       "soc": "SM8650",
       "build": "CP2A.260605.016.S928NKSS6EZJ1",
-      "battery_temp_c": 35.4,
+      "battery_temp_c": 30.4,
       "thermal_status": "Thermal Status: 0"
     },
     "after": {
-      "time": "2026-11-28T01:31:05",
+      "time": "2026-11-28T02:48:39",
       "model": "SM-S928N",
       "soc": "SM8650",
       "build": "CP2A.260605.016.S928NKSS6EZJ1",
-      "battery_temp_c": 41.6,
-      "thermal_status": "Thermal Status: 3"
+      "battery_temp_c": 40.4,
+      "thermal_status": "Thermal Status: 2"
     },
     "cli_failures": {}
   },
-  "runtime_sec": 2418.6,
-  "timestamp": "2026-11-27T16:31:06+00:00",
+  "perf": {
+    "n": 102,
+    "median": {
+      "latency_s": 16.288,
+      "cold_latency_s": 21.675,
+      "throughput_tok_s": 107.95,
+      "ttft_s": 13.3,
+      "prefill_tok_s": 127.1,
+      "decode_tok_s": 13.205,
+      "prefill_tokens": 1698.0,
+      "decode_tokens": 41.5,
+      "init_s": 5.359,
+      "peak_ram_mb": 1255.5,
+      "battery_c": 41.7
+    },
+    "p90": {
+      "latency_s": 19.268,
+      "cold_latency_s": 24.676,
+      "throughput_tok_s": 122.743,
+      "ttft_s": 15.059,
+      "prefill_tok_s": 144.357,
+      "decode_tok_s": 14.358,
+      "prefill_tokens": 1794.6,
+      "decode_tokens": 62.8,
+      "init_s": 5.501,
+      "peak_ram_mb": 1255.74,
+      "battery_c": 42.0
+    },
+    "max": {
+      "latency_s": 21.532,
+      "cold_latency_s": 26.969,
+      "throughput_tok_s": 142.07,
+      "ttft_s": 16.88,
+      "prefill_tok_s": 182.33,
+      "decode_tok_s": 15.61,
+      "prefill_tokens": 1879,
+      "decode_tokens": 87,
+      "init_s": 5.904,
+      "peak_ram_mb": 1256.56,
+      "battery_c": 42.1
+    }
+  },
+  "runtime_sec": 2421.7,
+  "timestamp": "2026-11-27T17:48:39+00:00",
   "pc_comparison": {
     "pc_variant": "r2-kd-int4",
     "n": 102,
