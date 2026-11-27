@@ -13,7 +13,7 @@ import csv
 import json
 from pathlib import Path
 
-SETS = ["mobile_actions", "demo_test", "bfcl_simple", "bfcl_multiple"]
+SETS = ["demo_test"]
 COLUMNS = ["variant", "round", "stage", "num_layers", "mlp_width", "params", "params_ratio", *SETS,
            "quant", "litertlm_bytes"]
 

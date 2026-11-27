@@ -3,7 +3,7 @@ import json
 
 from toolcall_eval.size_table import build_size_table, main
 
-SETS = ["mobile_actions", "demo_test", "bfcl_simple", "bfcl_multiple"]
+SETS = ["demo_test"]
 
 
 def write_result(results, variant, eval_set, correct, n):
@@ -25,8 +25,7 @@ def write_prune_report(runs, variant, layers, width, params_before, params_after
 def make_tree(tmp_path):
     results, runs = tmp_path / "results", tmp_path / "runs"
     for v in ["base", "tuned-base", "r1-pruned", "r1-kd"]:
-        for i, s in enumerate(SETS):
-            write_result(results, v, s, correct=i + 1, n=10)
+        write_result(results, v, "demo_test", correct=4, n=10)
     write_prune_report(runs, "r1-pruned", 33, 8128, params_before=4000, params_after=3300)
     return results, runs
 
@@ -42,7 +41,7 @@ def test_rows_cover_unpruned_and_pruned_variants_in_pipeline_order(tmp_path):
     assert (tuned["round"], tuned["stage"], tuned["params"]) == (0, "sft", 4000)
     assert (pruned["round"], pruned["stage"], pruned["params"], pruned["num_layers"], pruned["mlp_width"]) == (1, "pruned", 3300, 33, 8128)
     assert (kd["round"], kd["stage"], kd["params"], kd["num_layers"]) == (1, "kd", 3300, 33)
-    assert kd["mobile_actions"] == 0.1 and kd["bfcl_multiple"] == 0.4
+    assert kd["demo_test"] == 0.4
     assert kd["params_ratio"] == 0.825
 
 
@@ -61,6 +60,8 @@ def test_cli_writes_csv_with_every_round_found(tmp_path):
     assert [r["variant"] for r in rows] == ["base", "tuned-base", "r1-pruned", "r1-kd", "r2-pruned", "r2-kd"]
     assert rows[-1]["params"] == "2800" and rows[-1]["params_ratio"] == "0.7" and rows[-1]["mlp_width"] == "6496"
     assert rows[-1]["demo_test"] == "0.5"
+    assert list(rows[0]) == ["variant", "round", "stage", "num_layers", "mlp_width", "params", "params_ratio",
+                             "demo_test", "quant", "litertlm_bytes"]
 
 
 def write_export_record(runs, variant, src, recipe, litertlm_bytes):
@@ -80,7 +81,7 @@ def test_quantized_exports_get_rows_with_their_recipe_and_file_size(tmp_path):
     assert [r["variant"] for r in rows] == ["base", "tuned-base", "r1-pruned", "r1-kd", "r1-kd-int4"]
     q = rows[-1]
     assert (q["round"], q["stage"], q["num_layers"], q["mlp_width"], q["params"]) == (1, "kd", 33, 8128, 3300)
-    assert (q["quant"], q["litertlm_bytes"], q["mobile_actions"]) == ("dynamic_wi4b32_afp32", 1234, 0.2)
+    assert (q["quant"], q["litertlm_bytes"], q["demo_test"]) == ("dynamic_wi4b32_afp32", 1234, 0.2)
     assert (rows[3]["quant"], rows[3]["litertlm_bytes"]) == ("", "")
 
 

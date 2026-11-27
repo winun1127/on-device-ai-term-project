@@ -38,7 +38,7 @@ def summarize(
         if ex.kind is not None:
             per_kind[ex.kind][0] += 1
             per_kind[ex.kind][1] += ok
-        if getattr(ex, "category", None) is not None:
+        if ex.category is not None:
             per_category[ex.category][0] += 1
             per_category[ex.category][1] += ok
         for name, functions in (subsets or {}).items():
