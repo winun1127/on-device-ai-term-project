@@ -1,14 +1,19 @@
-"""Template-based demo test set for the CalendarApp/TodoApp/ChatApp prompt contract.
+"""Template-based training data and demo test set for the CalendarApp/TodoApp/ChatApp prompt contract.
 
 A scenario is one user instruction and the conversation the agent has about
-it. Each model turn of a scenario becomes one row, like a Mobile Actions row:
-{id, split, now, messages, prompt, completion, tool_calls} plus `scenario`,
-`kind`, `category` and `step`. `messages` is the history before the model turn
-and `tool_calls` the ground truth for that turn ([] for a plain text answer).
-`category` is one of:
+it. Each model turn of a scenario becomes one row:
+{id, split, scenario, kind, category, step, now, messages, prompt, completion, tool_calls}.
+`messages` is the history before the model turn and `tool_calls` the ground
+truth for that turn ([] for a plain text answer). `prompt` + `completion` is the
+Qwen3 chat template text of the conversation, ready for SFT. `category` is one of:
 - single:     the instruction needs one call (create, list, search);
 - multi_turn: a list/search call, then a call with an ID from its result;
 - cross_app:  the instruction uses two or three apps.
+
+The two splits (ADR-0005) share no instruction template and no name, title or
+message body: every such list below is a {"train": [...], "demo_test": [...]}
+dict, so the demo test set measures phrasings and values the model has not seen.
+The golden case values and ChatApp's own contacts are test-only.
 
 The flow follows the apps and the agent:
 - list_calendar_events / list_tasks return the JSON of a list of
@@ -22,7 +27,9 @@ The flow follows the apps and the agent:
   dependent call, so a PendingIntent never cuts the flow short.
 
 Instructions never leave it open whether a calendar event or a task is meant
-(GLOSSARY: an event has a time; a task has only a due date).
+(GLOSSARY: an event has a time; a task has only a due date; an explicit
+"calendar" or "to-do" in the instruction decides). The boundary_* kinds teach
+exactly that rule.
 """
 
 import random
@@ -30,7 +37,9 @@ from datetime import date, datetime, timedelta
 
 from toolcall_slm import prompt_contract as pc
 
-# Upstream ChatApp RecipientsRepository (android/appfunctions 8340c0c).
+SPLITS = ("train", "demo_test")
+
+# Upstream ChatApp RecipientsRepository (android/appfunctions 8340c0c): test-only.
 UPSTREAM_RECIPIENTS = [
     ("1", "Alice Smith", "alice@example.com"),
     ("2", "Bob Johnson", "bob@example.com"),
@@ -41,94 +50,262 @@ UPSTREAM_RECIPIENTS = [
 ]
 UPSTREAM_GROUPS = [("g1", "Work Friends"), ("g2", "Family")]
 
-FIRST_NAMES = [
-    "Alice", "Bob", "Charlie", "David", "Eve", "Frank", "Grace", "Henry", "Isabel", "Jack",
-    "Karen", "Liam", "Mia", "Noah", "Olivia", "Paul", "Quinn", "Rachel", "Sam", "Tina",
-    "Umar", "Victor", "Wendy", "Xavier", "Yuna", "Zoe", "Minjun", "Seoyeon", "Jiho", "Hana",
-]
-LAST_NAMES = [
-    "Smith", "Johnson", "Brown", "Wilson", "Davis", "Miller", "Kim", "Lee", "Park", "Choi",
-    "Garcia", "Martinez", "Nguyen", "Chen", "Patel", "Taylor", "Anderson", "Thomas", "Moore", "Clark",
-]
-GROUP_NAMES = ["Book Club", "Soccer Team", "Project Alpha", "Roommates", "Study Group", "Hiking Crew"]
+FIRST_NAMES = {
+    "train": [
+        "Grace", "Henry", "Isabel", "Jack", "Karen", "Liam", "Mia", "Noah", "Olivia", "Paul", "Quinn",
+        "Rachel", "Sam", "Tina", "Umar", "Victor", "Minjun", "Seoyeon", "Wendy", "Xavier", "Yuna", "Zoe",
+    ],
+    "demo_test": ["Alice", "Bob", "Charlie", "David", "Eve", "Frank", "Jiho", "Hana", "Oscar", "Leah"],
+}
+LAST_NAMES = {
+    "train": [
+        "Kim", "Lee", "Park", "Choi", "Garcia", "Martinez", "Nguyen", "Chen", "Patel", "Taylor",
+        "Anderson", "Thomas", "Moore", "Clark",
+    ],
+    "demo_test": ["Smith", "Johnson", "Brown", "Wilson", "Davis", "Miller", "Jung", "Lopez"],
+}
+GROUP_NAMES = {
+    "train": ["Book Club", "Soccer Team", "Project Alpha", "Roommates", "Chess Club", "Hiking Crew"],
+    "demo_test": ["Work Friends", "Family", "Study Group", "Running Club"],
+}
 TIMES = [  # (spoken, hour, minute)
     ("9 AM", 9, 0), ("10:30 AM", 10, 30), ("noon", 12, 0), ("1 PM", 13, 0), ("2 PM", 14, 0),
     ("2:30 PM", 14, 30), ("3 PM", 15, 0), ("4 PM", 16, 0), ("5:30 PM", 17, 30), ("7:30 PM", 19, 30),
 ]
 # First-person statements: usable both quoted and after "that".
-STATEMENTS = [
-    "I'm running late", "I'll be there in 10 minutes", "I'm on my way", "I just landed",
-    "I'll call you after the meeting", "I'm stuck in traffic", "I finished the report",
-    "I'll bring the snacks", "I can't make it today", "the meeting moved to {time}",
-    "dinner is at {time}", "I'll pick you up at {time}", "the package arrived",
-]
+STATEMENTS = {
+    "train": [
+        "I'm running late", "I'll be there in 10 minutes", "I'm on my way", "I just landed",
+        "I'll call you after the meeting", "I'm stuck in traffic", "I finished the report",
+        "I'll bring the snacks", "the meeting moved to {time}", "dinner is at {time}",
+    ],
+    "demo_test": [
+        "I can't make it today", "I'll pick you up at {time}", "the package arrived",
+        "I left my keys at your place", "the train is delayed",
+    ],
+}
 # Questions and other bodies: only quoted or after a colon.
-QUESTIONS = [
-    "Are you free for lunch?", "Can you call me back?", "Did you get my email?",
-    "Want to grab coffee at {time}?", "Where should we meet?", "Happy birthday!",
-    "Thanks for your help today!",
-]
-QUOTED_SEND_TEMPLATES = [
-    'Text {who} "{body}"',
-    'Send a message to {who} saying "{body}"',
-    "Send {who} a message on ChatApp: {body}",
-    "Message {who}: {body}",
-    'On ChatApp, tell {who} "{body}"',
-    'Can you send "{body}" to {who}?',
-]
-THAT_SEND_TEMPLATES = ["Tell {who} that {body}", "Let {who} know that {body}", "Text {who} on ChatApp that {body}"]
+QUESTIONS = {
+    "train": ["Are you free for lunch?", "Can you call me back?", "Did you get my email?", "Want to grab coffee at {time}?", "Happy birthday!"],
+    "demo_test": ["Where should we meet?", "Thanks for your help today!", "Do you need anything from the store?"],
+}
+QUOTED_SEND_TEMPLATES = {
+    "train": [
+        'Text {who} "{body}"',
+        'Send a message to {who} saying "{body}"',
+        "Send {who} a message on ChatApp: {body}",
+        "Message {who}: {body}",
+        'On ChatApp, tell {who} "{body}"',
+        'Can you send "{body}" to {who}?',
+        'Write to {who} on ChatApp: "{body}"',
+    ],
+    "demo_test": ['Shoot {who} a message: "{body}"', "Drop {who} a line on ChatApp: {body}", 'Ping {who} with "{body}"'],
+}
+THAT_SEND_TEMPLATES = {
+    "train": [
+        "Tell {who} that {body}", "Let {who} know that {body}", "Text {who} on ChatApp that {body}",
+        "Message {who} that {body}", "Send {who} a note that {body}", "Remind {who} on ChatApp that {body}",
+    ],
+    "demo_test": ["Inform {who} that {body}", "Give {who} a heads-up that {body}"],
+}
 SENT_ANSWERS = ["I sent your message to {name}.", "Done. Your message was sent to {name}.", "Message sent to {name}."]
-CALL_TEMPLATES = ["Call {who}", "Call {who} on ChatApp", "Start a voice call with {who}", "Give {who} a call"]
-SEARCH_TEMPLATES = [
-    "Find {who} in my ChatApp contacts", "Search ChatApp for {who}", "Look up {who} on ChatApp",
-    "Is {who} in my ChatApp contacts?",
-]
+CALL_TEMPLATES = {
+    "train": [
+        "Call {who}", "Call {who} on ChatApp", "Start a voice call with {who}", "Give {who} a call",
+        "Phone {who} on ChatApp", "Can you call {who}?",
+    ],
+    "demo_test": ["Ring {who}", "Get {who} on the phone", "Place a ChatApp call to {who}"],
+}
+SEARCH_TEMPLATES = {
+    "train": [
+        "Find {who} in my ChatApp contacts", "Search ChatApp for {who}", "Look up {who} on ChatApp",
+        "Is {who} in my ChatApp contacts?", "Search my contacts for {who}", "Do I have {who} on ChatApp?",
+    ],
+    "demo_test": ["Check whether {who} is on ChatApp", "Pull up {who} in ChatApp", "Can you find {who} on ChatApp?"],
+}
 
-# Calendar events: (title, how the user refers to it). The first two are the golden case events.
-EVENTS = [
-    ("Meeting with Mina", "my meeting with Mina"), ("Dentist", "my dentist appointment"),
-    ("Team Sync", "the team sync"), ("Project Review", "the project review"),
-    ("Lunch with Mom", "lunch with Mom"), ("Yoga Class", "my yoga class"),
-    ("Budget Meeting", "the budget meeting"), ("Car Service", "the car service appointment"),
-    ("Study Session", "the study session"), ("Haircut", "my haircut"), ("Piano Lesson", "my piano lesson"),
-]
-NEW_EVENT_TITLES = ["Design Review", "Weekly Planning", "Coffee with Jiho", "Client Call", "Gym Session"]
-EVENT_TEMPLATES = [
-    'Schedule "{title}" {day} at {time}',
-    "Put {title} on my calendar {day} at {time}",
-    "Create a calendar event called {title} {day} at {time}",
-    "Add {title} to my calendar {day} at {time}",
-]
-MOVE_EVENT_TEMPLATES = ["Push {ref} {day} to {time}", "Move {ref} {day} to {time}", "Reschedule {ref} {day} to {time}"]
-RENAME_EVENT_TEMPLATES = ['Rename {ref} {day} to "{new}"', 'Change the title of {ref} {day} to "{new}"']
-DELETE_EVENT_TEMPLATES = ["Cancel {ref} {day}", "Delete {ref} {day} from my calendar", "Remove {ref} {day} from my calendar"]
-LIST_EVENT_TEMPLATES = ["What's on my calendar {day}?", "Do I have anything scheduled {day}?", "What events do I have {day}?"]
+# Calendar events: (title, how the user refers to it). The golden case events are test-only.
+EVENTS = {
+    "train": [
+        ("Team Sync", "the team sync"), ("Project Review", "the project review"),
+        ("Lunch with Mom", "lunch with Mom"), ("Yoga Class", "my yoga class"),
+        ("Budget Meeting", "the budget meeting"), ("Car Service", "the car service appointment"),
+        ("Study Session", "the study session"), ("Haircut", "my haircut"), ("Piano Lesson", "my piano lesson"),
+        ("Board Meeting", "the board meeting"), ("Doctor Appointment", "my doctor appointment"),
+        ("Dinner with Grandma", "dinner with Grandma"), ("Tennis Lesson", "my tennis lesson"),
+        ("Job Interview", "the job interview"), ("Vet Appointment", "the vet appointment"),
+        ("Parent-Teacher Conference", "the parent-teacher conference"),
+    ],
+    "demo_test": [
+        ("Meeting with Mina", "my meeting with Mina"), ("Dentist", "my dentist appointment"),
+        ("Guitar Lesson", "my guitar lesson"), ("Eye Exam", "my eye exam"), ("Sprint Planning", "the sprint planning"),
+        ("Brunch with Dad", "brunch with Dad"), ("Quarterly Review", "the quarterly review"),
+        ("Swim Practice", "swim practice"),
+    ],
+}
+NEW_EVENT_TITLES = {
+    "train": ["Design Review", "Weekly Planning", "Client Call", "Gym Session", "Code Review", "All-Hands Meeting", "Coffee Chat"],
+    "demo_test": ["Coffee with Jiho", "Product Demo", "Strategy Session", "Team Dinner"],
+}
+# {day} is an adverb ("tomorrow", "on December 5").
+EVENT_TEMPLATES = {
+    "train": [
+        'Schedule "{title}" {day} at {time}',
+        "Put {title} on my calendar {day} at {time}",
+        "Create a calendar event called {title} {day} at {time}",
+        "Add {title} to my calendar {day} at {time}",
+        'Book "{title}" on my calendar for {time} {day}',
+        'Can you add a calendar event "{title}" {day} at {time}?',
+        "Set up a calendar event for {title} at {time} {day}",
+    ],
+    "demo_test": [
+        'I need "{title}" on my calendar {day} at {time}',
+        "Block {time} {day} on my calendar for {title}",
+        'Make a calendar entry "{title}" at {time} {day}',
+    ],
+}
+MOVE_EVENT_TEMPLATES = {
+    "train": [
+        "Push {ref} {day} to {time}", "Move {ref} {day} to {time}", "Reschedule {ref} {day} to {time}",
+        "Change {ref} {day} to {time}", "Can you move {ref} {day} to {time}?", "Shift {ref} {day} to {time}",
+    ],
+    "demo_test": ["Let's do {ref} {day} at {time} instead", "Bump {ref} {day} to {time}", "Could you push back {ref} {day} to {time}?"],
+}
+RENAME_EVENT_TEMPLATES = {
+    "train": [
+        'Rename {ref} {day} to "{new}"', 'Change the title of {ref} {day} to "{new}"', 'Retitle {ref} {day} as "{new}"',
+        'Update the name of {ref} {day} to "{new}"', 'Can you rename {ref} {day} to "{new}"?', 'Give {ref} {day} the title "{new}"',
+    ],
+    "demo_test": ['Relabel {ref} {day} as "{new}"', 'Edit {ref} {day} so the title is "{new}"', 'Switch the title of {ref} {day} to "{new}"'],
+}
+DELETE_EVENT_TEMPLATES = {
+    "train": [
+        "Cancel {ref} {day}", "Delete {ref} {day} from my calendar", "Remove {ref} {day} from my calendar",
+        "Take {ref} {day} off my calendar", "Clear {ref} {day} from my calendar", "Can you cancel {ref} {day}?",
+    ],
+    "demo_test": ["Scrap {ref} {day}", "Strike {ref} {day} from my calendar", "Get rid of {ref} {day} on my calendar"],
+}
+LIST_EVENT_TEMPLATES = {
+    "train": [
+        "What's on my calendar {day}?", "Do I have anything scheduled {day}?", "What events do I have {day}?",
+        "Show me my calendar {day}", "What does my calendar look like {day}?", "List my calendar events {day}",
+    ],
+    "demo_test": ["Any appointments on my calendar {day}?", "Tell me what's on my calendar {day}", "Read me my calendar events {day}"],
+}
 
-# To-do tasks: (title, gerund, "done" statement). The first three are the golden case tasks.
-TASKS = [
-    ("Buy milk", "buying milk", "I bought the milk"),
-    ("Pay rent", "paying the rent", "I paid the rent"),
-    ("Call the plumber", "calling the plumber", "I called the plumber"),
-    ("Renew passport", "renewing my passport", "I renewed my passport"),
-    ("Return library books", "returning the library books", "I returned the library books"),
-    ("Water the plants", "watering the plants", "I watered the plants"),
-    ("Submit expense report", "submitting the expense report", "I submitted the expense report"),
-    ("Pick up dry cleaning", "picking up the dry cleaning", "I picked up the dry cleaning"),
-    ("Book flight tickets", "booking the flight tickets", "I booked the flight tickets"),
-    ("Take out the trash", "taking out the trash", "I took out the trash"),
-]
-NEW_TASK_TITLES = ["Buy snacks", "Print boarding pass", "Send thank-you cards", "Fix the bike", "Order a cake"]
-CREATE_TASK_TEMPLATES = [
-    'Add "{title}" to my to-do list',
-    'Add a task "{title}" due {due}',
-    'Put "{title}" on my to-do list for {due}',
-    "Add {title} to my to-do list, due {due}",
-]
-MOVE_TASK_TEMPLATES = ["Move {gerund} to {due}", "Change the due date for {gerund} to {due}", "Push {gerund} on my to-do list to {due}"]
-RENAME_TASK_TEMPLATES = ['Rename the task "{title}" to "{new}"', 'Change my to-do "{title}" to "{new}"']
-COMPLETE_TASK_TEMPLATES = ["{done}.", "{done}, check it off my to-do list.", "Mark {gerund} as done", "Check off {gerund} on my to-do list"]
-DELETE_TASK_TEMPLATES = ["Remove {gerund} from my to-do list", "Drop {gerund} from my to-do list", "Delete the task for {gerund}"]
-LIST_TASK_TEMPLATES = ["What's on my to-do list?", "Show me my tasks", "What do I still need to do?", "List my open to-do items"]
+# To-do tasks: (title, gerund, "done" statement). The golden case tasks are test-only.
+TASKS = {
+    "train": [
+        ("Renew passport", "renewing my passport", "I renewed my passport"),
+        ("Return library books", "returning the library books", "I returned the library books"),
+        ("Water the plants", "watering the plants", "I watered the plants"),
+        ("Submit expense report", "submitting the expense report", "I submitted the expense report"),
+        ("Pick up dry cleaning", "picking up the dry cleaning", "I picked up the dry cleaning"),
+        ("Book flight tickets", "booking the flight tickets", "I booked the flight tickets"),
+        ("Take out the trash", "taking out the trash", "I took out the trash"),
+        ("Clean the garage", "cleaning the garage", "I cleaned the garage"),
+        ("Wash the car", "washing the car", "I washed the car"),
+        ("Buy groceries", "buying groceries", "I bought the groceries"),
+        ("Send the invoice", "sending the invoice", "I sent the invoice"),
+        ("Change the air filter", "changing the air filter", "I changed the air filter"),
+        ("Back up the laptop", "backing up the laptop", "I backed up the laptop"),
+        ("Vacuum the living room", "vacuuming the living room", "I vacuumed the living room"),
+    ],
+    "demo_test": [
+        ("Buy milk", "buying milk", "I bought the milk"),
+        ("Pay rent", "paying the rent", "I paid the rent"),
+        ("Call the plumber", "calling the plumber", "I called the plumber"),
+        ("Mail the package", "mailing the package", "I mailed the package"),
+        ("Pay the phone bill", "paying the phone bill", "I paid the phone bill"),
+        ("Buy a birthday gift", "buying a birthday gift", "I bought the birthday gift"),
+        ("Refill prescription", "refilling my prescription", "I refilled my prescription"),
+    ],
+}
+NEW_TASK_TITLES = {
+    "train": ["Buy snacks", "Print boarding pass", "Send thank-you cards", "Fix the bike", "Order a cake", "Defrost the freezer", "Clean the fridge"],
+    "demo_test": ["Recycle old batteries", "Update my resume", "Buy printer ink", "Charge the camera"],
+}
+# {due} is a spoken date ("tomorrow", "December 5"); templates without it make a task with no due date.
+CREATE_TASK_TEMPLATES = {
+    "train": [
+        'Add "{title}" to my to-do list',
+        'Add a task "{title}" due {due}',
+        'Put "{title}" on my to-do list for {due}',
+        "Add {title} to my to-do list, due {due}",
+        'Create a task called "{title}"',
+        "New to-do: {title}",
+        'Add a to-do "{title}" for {due}',
+    ],
+    "demo_test": [
+        'Put "{title}" on my task list',
+        'I need a to-do for "{title}", due {due}',
+        'Make a task "{title}" with a due date of {due}',
+    ],
+}
+MOVE_TASK_TEMPLATES = {
+    "train": [
+        "Move {gerund} to {due}", "Change the due date for {gerund} to {due}", "Push {gerund} on my to-do list to {due}",
+        "Make {gerund} due {due}", "Set the due date of {gerund} to {due}", "Move the deadline for {gerund} to {due}",
+    ],
+    "demo_test": ["Can {gerund} be due {due} instead?", "Bump the due date for {gerund} to {due}", "Update the due date for {gerund} to {due}"],
+}
+RENAME_TASK_TEMPLATES = {
+    "train": [
+        'Rename the task "{title}" to "{new}"', 'Change my to-do "{title}" to "{new}"', 'Retitle the task "{title}" as "{new}"',
+        'Update the to-do "{title}" so it says "{new}"', 'Can you rename my task "{title}" to "{new}"?',
+        'Change the name of the task "{title}" to "{new}"',
+    ],
+    "demo_test": ['Edit the to-do "{title}" to read "{new}"', 'Relabel my task "{title}" as "{new}"', 'Switch the to-do "{title}" to "{new}"'],
+}
+COMPLETE_TASK_TEMPLATES = {
+    "train": [
+        "{done}.", "{done}, check it off my to-do list.", "Mark {gerund} as done", "Check off {gerund} on my to-do list",
+        "Cross {gerund} off my to-do list", "Mark the task for {gerund} as complete", "{done}, mark it done.",
+    ],
+    "demo_test": ["Tick off {gerund} on my to-do list", "Finished {gerund}, please mark it complete", "{done} today, so check it off."],
+}
+DELETE_TASK_TEMPLATES = {
+    "train": [
+        "Remove {gerund} from my to-do list", "Drop {gerund} from my to-do list", "Delete the task for {gerund}",
+        "Take {gerund} off my to-do list", "Clear {gerund} from my to-do list", "Forget about {gerund}, delete it from my to-do list",
+    ],
+    "demo_test": ["Erase {gerund} from my to-do list", "Get rid of the task for {gerund}", "Scratch {gerund} off my to-do list"],
+}
+LIST_TASK_TEMPLATES = {
+    "train": [
+        "What's on my to-do list?", "Show me my tasks", "What do I still need to do?", "List my open to-do items",
+        "Show my to-do list", "Which tasks are still open?",
+    ],
+    "demo_test": ["Read me my to-do list", "What tasks haven't I finished yet?", "Anything left on my to-do list?"],
+}
+# Read the to-do list, then put a task on the calendar: by its due date ({due}) or by name ({gerund}).
+TASK_TO_EVENT_TEMPLATES = {
+    "train": [
+        "Check my to-do list and put the task due {due} on my calendar {day} at {time}",
+        "Find {gerund} on my to-do list and block {time} {day} for it on my calendar",
+        "Look at my to-do list and schedule the task due {due} for {time} {day}",
+        "Take {gerund} from my to-do list and put it on my calendar {day} at {time}",
+        "Go through my to-do list and add a calendar event at {time} {day} for the one due {due}",
+        "Make time for {gerund} from my to-do list: put it on my calendar {day} at {time}",
+    ],
+    "demo_test": [
+        "See which task is due {due} on my to-do list and book it on my calendar {day} at {time}",
+        "Turn {gerund} from my to-do list into a calendar event {day} at {time}",
+        "Schedule {gerund} from my to-do list on my calendar {day} at {time}",
+    ],
+}
+# No "calendar" or "to-do" word: a time of day ({when} = "tomorrow at 3 PM") makes it a calendar
+# event, a date alone ({when} = "by tomorrow") a task.
+BOUNDARY_TEMPLATES = {
+    "train": [
+        'Add "{title}" {when}', 'Put down "{title}" {when}', 'Save "{title}" {when}', 'Note down "{title}" {when}',
+        "Don't let me forget \"{title}\" {when}", 'Remind me about "{title}" {when}',
+    ],
+    "demo_test": ['Make a note of "{title}" {when}', 'Jot down "{title}" {when}', 'Log "{title}" {when}'],
+}
+EVENT_WHEN = ["{day} at {time}", "at {time} {day}"]
+TASK_WHEN = ["for {due}", "by {due}", "due {due}"]
+
 MONTHS = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",
@@ -137,11 +314,18 @@ STAMP = "%Y-%m-%dT%H:%M:%S"
 
 
 def _lower_first(text: str) -> str:
+    if text.startswith(("I ", "I'")):
+        return text
     return text[0].lower() + text[1:]
 
 
 def _upper_first(text: str) -> str:
     return text[0].upper() + text[1:]
+
+
+def _clause_templates(templates: list[str]) -> list[str]:
+    """Templates that can be joined with another instruction: no question, no colon."""
+    return [t for t in templates if not t.endswith("?") and ":" not in t]
 
 
 def _hex_id(rng: random.Random, used: set) -> str:
@@ -168,12 +352,20 @@ def _at(d: date, hour: int, minute: int) -> str:
     return datetime(d.year, d.month, d.day, hour, minute).strftime(STAMP)
 
 
+def _event_titles(s: str) -> list[str]:
+    return [e[0] for e in EVENTS[s]] + NEW_EVENT_TITLES[s]
+
+
+def _task_titles(s: str) -> list[str]:
+    return [t[0] for t in TASKS[s]] + NEW_TASK_TITLES[s]
+
+
 # --- Tool results -------------------------------------------------------------------------
 
 
-def _events_on(rng: random.Random, d: date, target: tuple | None = None) -> list[dict]:
+def _events_on(rng: random.Random, s: str, d: date, target: tuple | None = None) -> list[dict]:
     """2-4 events on day `d` with distinct titles and times, sorted by time; `target` among them."""
-    pool = [e for e in EVENTS if e != target]
+    pool = [e for e in EVENTS[s] if e != target]
     picked = rng.sample(pool, rng.randint(1, 3)) + ([target] if target else [rng.choice(pool)])
     times = rng.sample(TIMES, len(picked))
     used: set = set()
@@ -188,12 +380,12 @@ def _public(items: list[dict]) -> list[dict]:
     return [{k: v for k, v in item.items() if not k.startswith("_")} for item in items]
 
 
-def _open_tasks(rng: random.Random, now: datetime, target: tuple, exclusive_due: date | None = None) -> list[dict]:
+def _open_tasks(rng: random.Random, s: str, now: datetime, target: tuple, exclusive_due: date | None = None) -> list[dict]:
     """3-5 open tasks with mixed due dates (at least one without); `target` among them.
 
     `exclusive_due`: the target is due that day and no other task is.
     """
-    picked = rng.sample([t for t in TASKS if t != target], rng.randint(2, 4)) + [target]
+    picked = rng.sample([t for t in TASKS[s] if t != target], rng.randint(2, 4)) + [target]
     rng.shuffle(picked)
     used: set = set()
     tasks = []
@@ -235,11 +427,11 @@ def _who(rng: random.Random, contact: dict) -> str:
     return rng.choice([contact["first"], contact["contactDisplayName"]])
 
 
-def _pick_individual(rng: random.Random) -> dict:
-    if rng.random() < 0.3:
+def _pick_individual(rng: random.Random, s: str) -> dict:
+    if s == "demo_test" and rng.random() < 0.3:
         id_, name, email = rng.choice(UPSTREAM_RECIPIENTS)
     else:
-        first, last = rng.choice(FIRST_NAMES), rng.choice(LAST_NAMES)
+        first, last = rng.choice(FIRST_NAMES[s]), rng.choice(LAST_NAMES[s])
         name = f"{first} {last}"
         id_ = str(rng.randint(8, 999))
         email = f"{first}.{last}".lower() + "@example.com"
@@ -252,11 +444,9 @@ def _pick_individual(rng: random.Random) -> dict:
     }
 
 
-def _pick_group(rng: random.Random) -> dict:
-    if rng.random() < 0.3:
-        id_, name = rng.choice(UPSTREAM_GROUPS)
-    else:
-        name, id_ = rng.choice(GROUP_NAMES), f"g{rng.randint(3, 99)}"
+def _pick_group(rng: random.Random, s: str) -> dict:
+    name = rng.choice(GROUP_NAMES[s])
+    id_ = dict((n, i) for i, n in UPSTREAM_GROUPS).get(name) or f"g{rng.randint(3, 99)}"
     return {"contactDisplayName": name, "contactType": "GROUP", "endpointValue": id_, "endpointDisplayName": name}
 
 
@@ -269,7 +459,7 @@ def _search_call(query: str, contact: dict) -> dict:
     return {"name": "searchContacts", "arguments": {"query": query, "contactType": contact["contactType"]}}
 
 
-def _message(rng: random.Random, who: str, clause: bool = False) -> tuple[str, str]:
+def _message(rng: random.Random, s: str, who: str, clause: bool = False) -> tuple[str, str]:
     """(instruction, messageBody) for sending a message to `who`.
 
     `clause`: the instruction will be joined with another one, so skip
@@ -277,12 +467,13 @@ def _message(rng: random.Random, who: str, clause: bool = False) -> tuple[str, s
     """
     fill = lambda text: text.replace("{time}", rng.choice(TIMES)[0])  # noqa: E731
     if clause or rng.random() < 0.5:
-        body = fill(rng.choice(STATEMENTS))
+        body = fill(rng.choice(STATEMENTS[s]))
+        quoted = [t for t in QUOTED_SEND_TEMPLATES[s] if t.endswith('"')]
         if clause and rng.random() < 0.5:
-            return f'text {who} "{_upper_first(body)}"', _upper_first(body)
-        return rng.choice(THAT_SEND_TEMPLATES).format(who=who, body=body), body
-    body = _upper_first(fill(rng.choice(STATEMENTS + QUESTIONS)))
-    return rng.choice(QUOTED_SEND_TEMPLATES).format(who=who, body=body), body
+            return rng.choice(quoted).format(who=who, body=_upper_first(body)), _upper_first(body)
+        return rng.choice(THAT_SEND_TEMPLATES[s]).format(who=who, body=body), body
+    body = _upper_first(fill(rng.choice(STATEMENTS[s] + QUESTIONS[s])))
+    return rng.choice(QUOTED_SEND_TEMPLATES[s]).format(who=who, body=body), body
 
 
 def _send(contact: dict, body: str) -> dict:
@@ -294,21 +485,19 @@ def _make_call_call(contact: dict) -> dict:
 
 
 # --- Scenarios ----------------------------------------------------------------------------
-# Each returns (instruction, turns); a turn is (model turn, tool results or None).
-# The model turn is a list of calls or a text answer; tool results are one string per call.
+# Each takes (rng, now, split) and returns (instruction, turns); a turn is (model turn, tool
+# results or None). The model turn is a list of calls or a text answer; tool results are one
+# string per call. `clause=True` parts pick templates that can be joined with another instruction.
 
 
-def _create_calendar_event(rng, now):
-    title = rng.choice([e[0] for e in EVENTS] + NEW_EVENT_TITLES)
+def _event_call(rng, now, title: str, template: str) -> tuple[str, dict]:
     d, spoken = _day(rng, now)
     t, h, m = rng.choice(TIMES)
-    text = rng.choice(EVENT_TEMPLATES).format(title=title, day=_on(spoken), time=t)
-    return text, [([{"name": "create_calendar_event", "arguments": {"title": title, "datetime": _at(d, h, m)}}], None)]
+    text = template.format(title=title, day=_on(spoken), time=t)
+    return text, {"name": "create_calendar_event", "arguments": {"title": title, "datetime": _at(d, h, m)}}
 
 
-def _create_task_parts(rng, now):
-    title = rng.choice([t[0] for t in TASKS] + NEW_TASK_TITLES)
-    template = rng.choice(CREATE_TASK_TEMPLATES)
+def _task_call(rng, now, title: str, template: str) -> tuple[str, dict]:
     args = {"title": title}
     if "{due}" in template:
         d, spoken = _day(rng, now)
@@ -317,119 +506,162 @@ def _create_task_parts(rng, now):
     return template.format(title=title), {"name": "create_task", "arguments": args}
 
 
-def _create_task(rng, now):
-    text, call = _create_task_parts(rng, now)
+def _create_event_parts(rng, now, s, clause=False):
+    templates = _clause_templates(EVENT_TEMPLATES[s]) if clause else EVENT_TEMPLATES[s]
+    return _event_call(rng, now, rng.choice(_event_titles(s)), rng.choice(templates))
+
+
+def _create_task_parts(rng, now, s, clause=False):
+    templates = _clause_templates(CREATE_TASK_TEMPLATES[s]) if clause else CREATE_TASK_TEMPLATES[s]
+    return _task_call(rng, now, rng.choice(_task_titles(s)), rng.choice(templates))
+
+
+def _create_calendar_event(rng, now, s):
+    text, call = _create_event_parts(rng, now, s)
     return text, [([call], None)]
 
 
-def _list_calendar_events(rng, now):
+def _create_task(rng, now, s):
+    text, call = _create_task_parts(rng, now, s)
+    return text, [([call], None)]
+
+
+def _boundary_explicit(rng, now, s):
+    """"calendar" or "to-do" in the instruction decides, against what the title sounds like."""
+    if rng.random() < 0.5:
+        templates = [t for t in EVENT_TEMPLATES[s] if "calendar" in t]
+        text, call = _event_call(rng, now, rng.choice(_task_titles(s)), rng.choice(templates))
+    else:
+        templates = [t for t in CREATE_TASK_TEMPLATES[s] if "to-do" in t or "task" in t]
+        text, call = _task_call(rng, now, rng.choice(_event_titles(s)), rng.choice(templates))
+    return text, [([call], None)]
+
+
+def _boundary_time(rng, now, s):
+    """No app word: a time of day makes a calendar event, a date alone a task."""
+    title = rng.choice(_event_titles(s) + _task_titles(s))
+    template = rng.choice(BOUNDARY_TEMPLATES[s])
     d, spoken = _day(rng, now)
-    events = _events_on(rng, d)
+    if rng.random() < 0.5:
+        t, h, m = rng.choice(TIMES)
+        when = rng.choice(EVENT_WHEN).format(day=_on(spoken), time=t)
+        call = {"name": "create_calendar_event", "arguments": {"title": title, "datetime": _at(d, h, m)}}
+    else:
+        when = rng.choice(TASK_WHEN).format(due=spoken)
+        call = {"name": "create_task", "arguments": {"title": title, "due_date": d.isoformat()}}
+    return template.format(title=title, when=when), [([call], None)]
+
+
+def _list_calendar_events(rng, now, s):
+    d, spoken = _day(rng, now)
+    events = _events_on(rng, s, d)
     items = [f"{e['title']} at {e['_spoken']}" for e in events]
     listing = items[0] if len(items) == 1 else ", ".join(items[:-1]) + f" and {items[-1]}"
     n = len(events)
     answer = f"You have {n} event{'s' if n > 1 else ''} {_on(spoken)}: {listing}."
-    text = rng.choice(LIST_EVENT_TEMPLATES).format(day=_on(spoken))
+    text = rng.choice(LIST_EVENT_TEMPLATES[s]).format(day=_on(spoken))
     return text, [([_list_events_call(d)], [pc.to_json(_public(events))]), (answer, None)]
 
 
-def _list_tasks(rng, now):
-    tasks = _open_tasks(rng, now, rng.choice(TASKS))
+def _list_tasks(rng, now, s):
+    tasks = _open_tasks(rng, s, now, rng.choice(TASKS[s]))
     answer = f"You have {len(tasks)} open tasks: " + ", ".join(t["title"] for t in tasks) + "."
-    return rng.choice(LIST_TASK_TEMPLATES), [([LIST_TASKS], [pc.to_json(_public(tasks))]), (answer, None)]
+    return rng.choice(LIST_TASK_TEMPLATES[s]), [([LIST_TASKS], [pc.to_json(_public(tasks))]), (answer, None)]
 
 
-def _search_contact(rng, now):
+def _search_contact(rng, now, s):
     if rng.random() < 0.3:
-        contact = _pick_group(rng)
+        contact = _pick_group(rng, s)
         who = contact["contactDisplayName"]
-        instruction = rng.choice(SEARCH_TEMPLATES).format(who=f"the {who} group")
+        instruction = rng.choice(SEARCH_TEMPLATES[s]).format(who=f"the {who} group")
         answer = f"I found the group {who} on ChatApp."
     else:
-        contact = _pick_individual(rng)
+        contact = _pick_individual(rng, s)
         who = _who(rng, contact)
-        instruction = rng.choice(SEARCH_TEMPLATES).format(who=who)
+        instruction = rng.choice(SEARCH_TEMPLATES[s]).format(who=who)
         answer = f"I found {contact['contactDisplayName']} ({contact['endpointDisplayName']}) on ChatApp."
     return instruction, [([_search_call(who, contact)], [_search_result(contact)]), (answer, None)]
 
 
-def _event_target(rng, now):
+def _event_target(rng, now, s):
     """(day, spoken day, events on that day, the event the user means)."""
     d, spoken = _day(rng, now)
-    target = rng.choice(EVENTS)
-    events = _events_on(rng, d, target)
+    target = rng.choice(EVENTS[s])
+    events = _events_on(rng, s, d, target)
     return d, spoken, events, _find(events, target[0])
 
 
-def _update_event_parts(rng, now):
-    d, spoken, events, event = _event_target(rng, now)
+def _update_event_parts(rng, now, s, clause=False):
+    d, spoken, events, event = _event_target(rng, now, s)
+    pick = (lambda ts: rng.choice(_clause_templates(ts))) if clause else rng.choice
     if rng.random() < 0.7:
         t, h, m = rng.choice([x for x in TIMES if _at(d, x[1], x[2]) != event["datetime"]])
-        text = rng.choice(MOVE_EVENT_TEMPLATES).format(ref=event["_ref"], day=_on(spoken), time=t)
+        text = pick(MOVE_EVENT_TEMPLATES[s]).format(ref=event["_ref"], day=_on(spoken), time=t)
         args = {"event_id": event["event_id"], "datetime": _at(d, h, m)}
     else:
-        new = rng.choice(NEW_EVENT_TITLES)
-        text = rng.choice(RENAME_EVENT_TEMPLATES).format(ref=event["_ref"], day=_on(spoken), new=new)
+        new = rng.choice(NEW_EVENT_TITLES[s])
+        text = pick(RENAME_EVENT_TEMPLATES[s]).format(ref=event["_ref"], day=_on(spoken), new=new)
         args = {"event_id": event["event_id"], "title": new}
     return text, d, events, {"name": "update_calendar_event", "arguments": args}
 
 
-def _update_calendar_event(rng, now):
-    text, d, events, call = _update_event_parts(rng, now)
+def _update_calendar_event(rng, now, s):
+    text, d, events, call = _update_event_parts(rng, now, s)
     return text, [([_list_events_call(d)], [pc.to_json(_public(events))]), ([call], None)]
 
 
-def _delete_event_parts(rng, now):
-    d, spoken, events, event = _event_target(rng, now)
-    text = rng.choice(DELETE_EVENT_TEMPLATES).format(ref=event["_ref"], day=_on(spoken))
+def _delete_event_parts(rng, now, s, clause=False):
+    d, spoken, events, event = _event_target(rng, now, s)
+    templates = _clause_templates(DELETE_EVENT_TEMPLATES[s]) if clause else DELETE_EVENT_TEMPLATES[s]
+    text = rng.choice(templates).format(ref=event["_ref"], day=_on(spoken))
     return text, d, events, {"name": "delete_calendar_event", "arguments": {"event_id": event["event_id"]}}
 
 
-def _delete_calendar_event(rng, now):
-    text, d, events, call = _delete_event_parts(rng, now)
+def _delete_calendar_event(rng, now, s):
+    text, d, events, call = _delete_event_parts(rng, now, s)
     return text, [([_list_events_call(d)], [pc.to_json(_public(events))]), ([call], None)]
 
 
-def _task_target(rng, now):
-    target = rng.choice(TASKS)
-    tasks = _open_tasks(rng, now, target)
+def _task_target(rng, now, s):
+    target = rng.choice(TASKS[s])
+    tasks = _open_tasks(rng, s, now, target)
     return tasks, _find(tasks, target[0])
 
 
-def _update_task(rng, now):
-    tasks, task = _task_target(rng, now)
+def _update_task(rng, now, s):
+    tasks, task = _task_target(rng, now, s)
     if rng.random() < 0.7:
         while True:
             d, spoken = _day(rng, now)
             if d.isoformat() != task["due_date"]:
                 break
-        text = rng.choice(MOVE_TASK_TEMPLATES).format(gerund=task["_gerund"], due=spoken)
+        text = rng.choice(MOVE_TASK_TEMPLATES[s]).format(gerund=task["_gerund"], due=spoken)
         args = {"task_id": task["task_id"], "due_date": d.isoformat()}
     else:
-        new = rng.choice(NEW_TASK_TITLES)
-        text = rng.choice(RENAME_TASK_TEMPLATES).format(title=task["title"], new=new)
+        new = rng.choice(NEW_TASK_TITLES[s])
+        text = rng.choice(RENAME_TASK_TEMPLATES[s]).format(title=task["title"], new=new)
         args = {"task_id": task["task_id"], "title": new}
     return text, [([LIST_TASKS], [pc.to_json(_public(tasks))]), ([{"name": "update_task", "arguments": args}], None)]
 
 
-def _complete_task(rng, now):
-    tasks, task = _task_target(rng, now)
-    text = rng.choice(COMPLETE_TASK_TEMPLATES).format(gerund=task["_gerund"], done=task["_done"])
+def _complete_task(rng, now, s):
+    tasks, task = _task_target(rng, now, s)
+    text = rng.choice(COMPLETE_TASK_TEMPLATES[s]).format(gerund=task["_gerund"], done=task["_done"])
     call = {"name": "complete_task", "arguments": {"task_id": task["task_id"]}}
     return text, [([LIST_TASKS], [pc.to_json(_public(tasks))]), ([call], None)]
 
 
-def _delete_task(rng, now):
-    tasks, task = _task_target(rng, now)
-    text = rng.choice(DELETE_TASK_TEMPLATES).format(gerund=task["_gerund"])
+def _delete_task(rng, now, s):
+    tasks, task = _task_target(rng, now, s)
+    text = rng.choice(DELETE_TASK_TEMPLATES[s]).format(gerund=task["_gerund"])
     call = {"name": "delete_task", "arguments": {"task_id": task["task_id"]}}
     return text, [([LIST_TASKS], [pc.to_json(_public(tasks))]), ([call], None)]
 
 
-def _send_message(rng, now):
-    contact = _pick_group(rng) if rng.random() < 0.25 else _pick_individual(rng)
+def _send_message(rng, now, s):
+    contact = _pick_group(rng, s) if rng.random() < 0.25 else _pick_individual(rng, s)
     who = _who(rng, contact)
-    instruction, body = _message(rng, f"the {who} group" if contact["contactType"] == "GROUP" else who)
+    instruction, body = _message(rng, s, f"the {who} group" if contact["contactType"] == "GROUP" else who)
     name = contact["contactDisplayName"]
     return instruction, [
         ([_search_call(who, contact)], [_search_result(contact)]),
@@ -438,10 +670,10 @@ def _send_message(rng, now):
     ]
 
 
-def _make_call(rng, now):
-    contact = _pick_individual(rng)
+def _make_call(rng, now, s):
+    contact = _pick_individual(rng, s)
     who = _who(rng, contact)
-    return rng.choice(CALL_TEMPLATES).format(who=who), [
+    return rng.choice(CALL_TEMPLATES[s]).format(who=who), [
         ([_search_call(who, contact)], [_search_result(contact)]),
         ([_make_call_call(contact)], None),  # PendingIntent: the agent turn ends here.
     ]
@@ -453,105 +685,105 @@ def _join(rng, first: str, second: str) -> str:
     return f"{_upper_first(a)} and {_lower_first(b)}"
 
 
-def _cross_task_to_event(rng, now):
+def _cross_task_to_event(rng, now, s):
     """Read the to-do list, then put one of the tasks on the calendar."""
-    target = rng.choice(TASKS)
+    target = rng.choice(TASKS[s])
     t, h, m = rng.choice(TIMES)
-    if rng.random() < 0.5:
+    template = rng.choice(TASK_TO_EVENT_TEMPLATES[s])
+    if "{due}" in template:
         d, spoken = _day(rng, now, far=False)
-        tasks = _open_tasks(rng, now, target, exclusive_due=d)
-        text = f"Check my to-do list and put the task due {spoken} on my calendar {_on(spoken)} at {t}"
+        tasks = _open_tasks(rng, s, now, target, exclusive_due=d)
     else:
         d, spoken = _day(rng, now)
-        tasks = _open_tasks(rng, now, target)
-        text = f"Find {target[1]} on my to-do list and block {t} {_on(spoken)} for it on my calendar"
+        tasks = _open_tasks(rng, s, now, target)
+    text = template.format(due=spoken, day=_on(spoken), time=t, gerund=target[1])
     call = {"name": "create_calendar_event", "arguments": {"title": target[0], "datetime": _at(d, h, m)}}
     return text, [([LIST_TASKS], [pc.to_json(_public(tasks))]), ([call], None)]
 
 
-def _cross_message_and_task(rng, now):
-    contact = _pick_individual(rng)
+def _cross_message_and_task(rng, now, s):
+    contact = _pick_individual(rng, s)
     who = _who(rng, contact)
-    message, body = _message(rng, who, clause=True)
-    task_text, task_call = _create_task_parts(rng, now)
+    message, body = _message(rng, s, who, clause=True)
+    task_text, task_call = _create_task_parts(rng, now, s, clause=True)
     return _join(rng, message, task_text), [
         ([_search_call(who, contact)], [_search_result(contact)]),
         ([_send(contact, body), task_call], None),
     ]
 
 
-def _cross_event_and_message(rng, now, parts) -> tuple[str, list]:
+def _cross_reschedule_and_message(rng, now, s):
     """Change an event and message someone: list + search, then both actions."""
-    contact = _pick_individual(rng)
+    contact = _pick_individual(rng, s)
     who = _who(rng, contact)
-    event_text, d, events, event_call = parts(rng, now)
-    message, body = _message(rng, who, clause=True)
-    search = _search_call(who, contact)
+    event_text, d, events, event_call = _update_event_parts(rng, now, s, clause=True)
+    message, body = _message(rng, s, who, clause=True)
     return _join(rng, event_text, message), [
-        ([_list_events_call(d), search], [pc.to_json(_public(events)), _search_result(contact)]),
+        ([_list_events_call(d), _search_call(who, contact)], [pc.to_json(_public(events)), _search_result(contact)]),
         ([event_call, _send(contact, body)], None),
     ]
 
 
-def _cross_reschedule_and_message(rng, now):
-    return _cross_event_and_message(rng, now, _update_event_parts)
-
-
-def _cross_cancel_and_call(rng, now):
-    contact = _pick_individual(rng)
+def _cross_cancel_and_call(rng, now, s):
+    contact = _pick_individual(rng, s)
     who = _who(rng, contact)
-    event_text, d, events, event_call = _delete_event_parts(rng, now)
-    call_text = rng.choice(CALL_TEMPLATES).format(who=who)
+    event_text, d, events, event_call = _delete_event_parts(rng, now, s, clause=True)
+    call_text = rng.choice(_clause_templates(CALL_TEMPLATES[s])).format(who=who)
     return _join(rng, event_text, call_text), [
         ([_list_events_call(d), _search_call(who, contact)], [pc.to_json(_public(events)), _search_result(contact)]),
         ([event_call, _make_call_call(contact)], None),
     ]
 
 
-def _cross_complete_and_message(rng, now):
-    contact = _pick_individual(rng)
+def _cross_complete_and_message(rng, now, s):
+    contact = _pick_individual(rng, s)
     who = _who(rng, contact)
-    tasks, task = _task_target(rng, now)
-    message, body = _message(rng, who, clause=True)
+    tasks, task = _task_target(rng, now, s)
+    message, body = _message(rng, s, who, clause=True)
+    template = rng.choice([t for t in _clause_templates(COMPLETE_TASK_TEMPLATES[s]) if "{done}" not in t])
     task_call = {"name": "complete_task", "arguments": {"task_id": task["task_id"]}}
-    return _join(rng, f"mark {task['_gerund']} as done", message), [
+    return _join(rng, template.format(gerund=task["_gerund"]), message), [
         ([LIST_TASKS, _search_call(who, contact)], [pc.to_json(_public(tasks)), _search_result(contact)]),
         ([task_call, _send(contact, body)], None),
     ]
 
 
-def _cross_event_and_task(rng, now):
+def _cross_event_and_task(rng, now, s):
     """A calendar event and a task in one instruction: both in one turn."""
-    event_text, event_turns = _create_calendar_event(rng, now)
-    task_text, task_call = _create_task_parts(rng, now)
-    return _join(rng, event_text, task_text), [(event_turns[0][0] + [task_call], None)]
+    event_text, event_call = _create_event_parts(rng, now, s, clause=True)
+    task_text, task_call = _create_task_parts(rng, now, s, clause=True)
+    return _join(rng, event_text, task_text), [([event_call, task_call], None)]
 
 
-# kind -> (category, number of scenarios, generator).
+# kind -> (category, number of demo test scenarios, generator). Train has TRAIN_SCALE times as many.
 SCENARIO_KINDS = {
-    "create_calendar_event": ("single", 5, _create_calendar_event),
-    "create_task": ("single", 5, _create_task),
-    "list_calendar_events": ("single", 3, _list_calendar_events),
-    "list_tasks": ("single", 3, _list_tasks),
-    "search_contact": ("single", 3, _search_contact),
-    "update_calendar_event": ("multi_turn", 4, _update_calendar_event),
-    "delete_calendar_event": ("multi_turn", 4, _delete_calendar_event),
-    "update_task": ("multi_turn", 4, _update_task),
-    "complete_task": ("multi_turn", 4, _complete_task),
-    "delete_task": ("multi_turn", 4, _delete_task),
-    "send_message": ("multi_turn", 3, _send_message),
-    "make_call": ("multi_turn", 3, _make_call),
-    "cross_task_to_event": ("cross_app", 3, _cross_task_to_event),
-    "cross_message_and_task": ("cross_app", 3, _cross_message_and_task),
-    "cross_reschedule_and_message": ("cross_app", 3, _cross_reschedule_and_message),
-    "cross_cancel_and_call": ("cross_app", 2, _cross_cancel_and_call),
-    "cross_complete_and_message": ("cross_app", 2, _cross_complete_and_message),
-    "cross_event_and_task": ("cross_app", 3, _cross_event_and_task),
+    "create_calendar_event": ("single", 12, _create_calendar_event),
+    "create_task": ("single", 12, _create_task),
+    "boundary_explicit": ("single", 10, _boundary_explicit),
+    "boundary_time": ("single", 12, _boundary_time),
+    "list_calendar_events": ("single", 6, _list_calendar_events),
+    "list_tasks": ("single", 6, _list_tasks),
+    "search_contact": ("single", 6, _search_contact),
+    "update_calendar_event": ("multi_turn", 10, _update_calendar_event),
+    "delete_calendar_event": ("multi_turn", 8, _delete_calendar_event),
+    "update_task": ("multi_turn", 10, _update_task),
+    "complete_task": ("multi_turn", 10, _complete_task),
+    "delete_task": ("multi_turn", 8, _delete_task),
+    "send_message": ("multi_turn", 8, _send_message),
+    "make_call": ("multi_turn", 6, _make_call),
+    "cross_task_to_event": ("cross_app", 8, _cross_task_to_event),
+    "cross_message_and_task": ("cross_app", 8, _cross_message_and_task),
+    "cross_reschedule_and_message": ("cross_app", 8, _cross_reschedule_and_message),
+    "cross_cancel_and_call": ("cross_app", 6, _cross_cancel_and_call),
+    "cross_complete_and_message": ("cross_app", 6, _cross_complete_and_message),
+    "cross_event_and_task": ("cross_app", 8, _cross_event_and_task),
 }
+TRAIN_SCALE = 35
+MAX_TRIES = 20  # attempts at an instruction not seen yet; list requests have few distinct ones
 
 
-# The demo functions the final model was not trained on (ADR-0004): CalendarApp and TodoApp
-# without create_calendar_event, which comes from Mobile Actions.
+# The "new function" subset of the demo test set (ADR-0004, kept by ADR-0005): CalendarApp and
+# TodoApp without create_calendar_event, the functions the first attempt was not trained on.
 NEW_FUNCTIONS = {
     "list_calendar_events", "update_calendar_event", "delete_calendar_event",
     "create_task", "list_tasks", "update_task", "complete_task", "delete_task",
@@ -627,23 +859,26 @@ def _rows_for(scenario_id: str, kind: str, category: str, now: datetime, instruc
     return rows
 
 
-def generate(seed: int, tools: list[dict] | None = None) -> list[dict]:
-    """The demo test set rows; same seed, same rows. Instructions are unique."""
+def generate(split: str, seed: int, tools: list[dict] | None = None) -> list[dict]:
+    """The rows of one split ("train" or "demo_test"); same split and seed, same rows."""
+    if split not in SPLITS:
+        raise ValueError(f"unknown split: {split!r}")
     if tools is None:
         tools = pc.load_tools()
     rng = random.Random(seed)
+    scale, prefix = (TRAIN_SCALE, "train") if split == "train" else (1, "demo")
     rows: list[dict] = []
     seen = set()
     n = 0
     for kind, (category, count, make) in SCENARIO_KINDS.items():
-        for _ in range(count):
-            while True:
+        for _ in range(count * scale):
+            for _ in range(MAX_TRIES):
                 now = _random_now(rng)
-                instruction, turns = make(rng, now)
+                instruction, turns = make(rng, now, split)
                 if instruction not in seen:
                     break
             seen.add(instruction)
-            for row in _rows_for(f"demo-{n:03d}", kind, category, now, instruction, turns, tools):
-                rows.append({"split": "demo_test", **row})
+            for row in _rows_for(f"{prefix}-{n:04d}", kind, category, now, instruction, turns, tools):
+                rows.append({"split": split, **row})
             n += 1
     return rows

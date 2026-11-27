@@ -9,7 +9,7 @@ The output is a standard Qwen3 checkpoint (only scalar `intermediate_size` and
 `num_hidden_layers` change) plus `prune_report.json` with the importance values.
 
   uv run python -m toolcall_slm.prune SRC OUT --num-layers 33 --intermediate-size 8128 \
-      --calib-data data/final/train.jsonl
+      --calib-data data/synthetic/train.jsonl
 """
 
 import argparse

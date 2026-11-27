@@ -1,6 +1,6 @@
 """Eval sets: each example is a rendered prompt plus a way to score the model's output.
 
-- demo_test: synthetic CalendarApp/TodoApp/ChatApp rows (ticket 18), demo function tools, exact match;
+- demo_test: synthetic CalendarApp/TodoApp/ChatApp rows (tickets 18, 21), demo function tools, exact match;
              also scored on the rows that use a function the final model was not trained on.
 
 It reads the jsonl file that compression/scripts generates (git-ignored).
