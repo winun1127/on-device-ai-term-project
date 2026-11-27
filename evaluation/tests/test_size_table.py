@@ -61,3 +61,36 @@ def test_cli_writes_csv_with_every_round_found(tmp_path):
     assert [r["variant"] for r in rows] == ["base", "tuned-base", "r1-pruned", "r1-kd", "r2-pruned", "r2-kd"]
     assert rows[-1]["params"] == "2800" and rows[-1]["params_ratio"] == "0.7" and rows[-1]["mlp_width"] == "6496"
     assert rows[-1]["demo_test"] == "0.5"
+
+
+def write_export_record(runs, variant, src, recipe, litertlm_bytes):
+    (runs / f"{variant}.export_record.json").write_text(json.dumps({
+        "variant": variant, "src": src, "recipe": recipe, "litertlm_bytes": litertlm_bytes,
+    }))
+
+
+def test_quantized_exports_get_rows_with_their_recipe_and_file_size(tmp_path):
+    results, runs = make_tree(tmp_path)
+    for s in SETS:
+        write_result(results, "r1-kd-int4", s, correct=2, n=10)
+    write_export_record(runs, "r1-kd-int4", src="r1-kd", recipe="dynamic_wi4b32_afp32", litertlm_bytes=1234)
+
+    rows = build_size_table(results, runs)
+
+    assert [r["variant"] for r in rows] == ["base", "tuned-base", "r1-pruned", "r1-kd", "r1-kd-int4"]
+    q = rows[-1]
+    assert (q["round"], q["stage"], q["num_layers"], q["mlp_width"], q["params"]) == (1, "kd", 33, 8128, 3300)
+    assert (q["quant"], q["litertlm_bytes"], q["mobile_actions"]) == ("dynamic_wi4b32_afp32", 1234, 0.2)
+    assert (rows[3]["quant"], rows[3]["litertlm_bytes"]) == ("", "")
+
+
+def test_a_qat_rerun_of_a_round_gets_a_row_after_that_rounds_kd(tmp_path):
+    results, runs = make_tree(tmp_path)
+    for s in SETS:
+        write_result(results, "r1-qat", s, correct=3, n=10)
+    (runs / "r1-qat.train_record.json").write_text(json.dumps({"stage": "kd", "qat": {"recipe": "dynamic_wi4b32_afp32"}}))
+
+    rows = build_size_table(results, runs)
+
+    assert [r["variant"] for r in rows] == ["base", "tuned-base", "r1-pruned", "r1-kd", "r1-qat"]
+    assert (rows[-1]["round"], rows[-1]["stage"], rows[-1]["params"], rows[-1]["quant"]) == (1, "qat", 3300, "")
