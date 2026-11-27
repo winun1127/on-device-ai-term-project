@@ -63,3 +63,12 @@ def test_summary_is_the_median_of_the_iterations():
         "peak_ram_mb": 200.0,
         "peak_accelerator_mb": None,
     }
+
+
+def test_app_state_reports_stopped_when_pidof_prints_nothing():
+    assert db.app_state("") == "stopped"
+    assert db.app_state("  \n") == "stopped"
+
+
+def test_app_state_reports_running_pids():
+    assert db.app_state("12345 678\n") == "running (pids 12345 678)"

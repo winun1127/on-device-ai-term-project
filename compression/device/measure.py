@@ -26,6 +26,7 @@ from toolcall_slm import device_bench
 from toolcall_slm.prompt_contract import render_prompt
 
 HERE = Path(__file__).resolve().parent
+AGENT_APP = "com.example.appfunctions.agent"  # demo agent app; holds memory if left running
 DEV_DIR = "/data/local/tmp/litertlm"
 USER_TURN = "Search ChatApp contacts for Alice, then message her that I am running late."
 NOW = "2026-11-27T10:00:00"
@@ -59,6 +60,7 @@ def device_state(serial: str) -> dict:
         "thermal_status": sh("dumpsys thermalservice | grep -m1 'Thermal Status'"),
         "screen": sh("dumpsys power | grep 'mWakefulness='"),
         "mem_available": sh("grep MemAvailable /proc/meminfo"),
+        "agent_app": device_bench.app_state(sh(f"pidof {AGENT_APP}")),
     }
 
 

@@ -47,3 +47,9 @@ def summarize(runs: list[dict]) -> dict:
         values = [r[key] for r in runs if r[key] is not None]
         summary[key] = statistics.median(values) if values else None
     return summary
+
+
+def app_state(pidof_output: str) -> str:
+    """Turn `pidof <package>` output into a recorded condition: "stopped" or "running (pids ...)"."""
+    pids = pidof_output.split()
+    return f"running (pids {' '.join(pids)})" if pids else "stopped"
