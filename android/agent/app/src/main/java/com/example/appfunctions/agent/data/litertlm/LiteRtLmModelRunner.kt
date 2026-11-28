@@ -94,7 +94,9 @@ class LiteRtLmModelRunner
         private companion object {
             const val TAG = "LiteRtLmModelRunner"
             const val MODEL_DIR = "models"
-            // The contract's system prompt is ~1.1k tokens, plus the turns; the official Qwen3 exports allow a 32k cache.
+            // The contract's system message is ~1.5k tokens, plus the turns. The engine caps this at the export's
+            // cache length (2048 for the final model, so a thread fits about 3 short tool round trips; past it
+            // generation fails), and the official Qwen3 exports allow a 32k cache.
             const val MAX_NUM_TOKENS = 8192
             val BACKENDS = listOf("CPU", "GPU")
         }

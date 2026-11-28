@@ -1,0 +1,34 @@
+{
+ "variant": "r2-kd-int4-p1024-c2048",
+ "src": "r2-kd",
+ "src_path": "~/models/term-project/r2-kd",
+ "recipe": "dynamic_wi4b32_afp32",
+ "command": "litert-torch export_hf ~/models/term-project/r2-kd ~/models/term-project/export-r2-kd-int4-p1024-c2048 --quantization_recipe=dynamic_wi4b32_afp32 --prefill_lengths=128,512,1024 --cache_length=2048",
+ "defaults": {
+  "bundle_litert_lm": true,
+  "use_jinja_template": true
+ },
+ "out": "~/models/term-project/export-r2-kd-int4-p1024-c2048/model.litertlm",
+ "litertlm_bytes": 1121899808,
+ "sha256": "8f982795af63b57671f76cee2f1634d529215d0f934a0ecd9a751740943a965b",
+ "wall_time_sec": 546.5,
+ "peak_rss_gib": 26.26,
+ "device": "cpu (CUDA_VISIBLE_DEVICES empty)",
+ "versions": {
+  "litert-torch": "0.10.0",
+  "litert-lm-builder": "0.18.1",
+  "ai-edge-quantizer": "0.10.1",
+  "ai-edge-litert": "2.3.0",
+  "litert-converter": "0.5.0",
+  "tensorflow": "2.21.0",
+  "torch": "2.14.1",
+  "transformers": "5.24.1"
+ },
+ "timestamp": "2026-11-28T02:48:19+09:00",
+ "prefill_lengths": [
+  128,
+  512,
+  1024
+ ],
+ "cache_length": 2048
+}

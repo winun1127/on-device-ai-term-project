@@ -13,5 +13,5 @@ ADR-0005 시도에서는 양자화를 QAT로 하지 않고 변환기 recipe(`dyn
 
 - 변환기 int4 PTQ의 손실이 작다. r2-kd는 bf16 90.5%, int4 89.6%다(데모 테스트셋 1015행).
 - QAT는 오히려 손해였다. r2-qat-int4는 85.9%다. r2-kd-int4와 행 단위로 비교하면 87행 대 50행이다(McNemar p ≈ 0.002). r3에서도 r3-kd 80.8%, r3-qat 79.9%로 이득이 없었다.
-- 최종 모델은 `r2-kd-int4`다(ticket 24). QAT 변형과 결과는 `archive/adr-0005-qat/`에 있다(`evaluation/results/README.md`). r2-kd에서 이어 하던 QAT 학습(`r2-kd-qat`)은 201/317 스텝에서 중지했고, 로그만 같은 아카이브에 있다.
+- 최종 모델은 `r2-kd-int4`다(ticket 24). 기기에는 같은 recipe에 prefill 128/512/1024, cache 2048로 export한 `r2-kd-int4-p1024-c2048`을 올린다. 기본값(prefill 128, cache 4096)보다 TTFT가 절반 가까이 짧고 RSS는 330 MB 작으며, 기기 정확도는 같다. QAT 변형과 결과는 `archive/adr-0005-qat/`에 있다(`evaluation/results/README.md`). r2-kd에서 이어 하던 QAT 학습(`r2-kd-qat`)은 201/317 스텝에서 중지했고, 로그만 같은 아카이브에 있다.
 - fake-quant 코드(`fake_quant.py`, KD `--qat`, 평가 `--fake-quant`)는 남긴다. PC에서 int4 정확도를 재는 데 계속 쓴다.

@@ -2,8 +2,8 @@
 
 How to run the demo from a clean PC shell: connect the phone over wireless adb, install the three apps,
 put the final model on the phone, launch the agent with `run_privileged.sh`, run the scenarios, and reset
-between runs. Final model: `~/models/term-project/export-r2-kd-int4/model.litertlm` (ticket 24, 25 layers, int4,
-1.12 GB), on the phone as `r2-kd-int4.litertlm`. The first attempt's model is
+between runs. Final model: `~/models/term-project/export-r2-kd-int4-p1024-c2048/model.litertlm` (ticket 24, 25 layers,
+int4, 1.12 GB, prefill 128/512/1024, cache 2048), on the phone as `r2-kd-int4-p1024-c2048.litertlm`. The first attempt's model is
 `~/models/term-project/archive/adr-0003/export-r3-qat-int4/model.litertlm` (ticket 10).
 
 All commands run from the repo root on the PC.
@@ -68,13 +68,14 @@ Model: the agent lists `*.litertlm` in its own external files dir. The dir must 
 dir made by adb is invisible to it) and the file must be world-readable.
 
 ```bash
-M=~/models/term-project/export-r2-kd-int4/model.litertlm
+M=~/models/term-project/export-r2-kd-int4-p1024-c2048/model.litertlm
+F=r2-kd-int4-p1024-c2048.litertlm
 DIR=/sdcard/Android/data/com.example.appfunctions.agent/files/models
 $A shell ls -d $DIR || $A shell am start -W -n com.example.appfunctions.agent/.MainActivity   # creates it
 # A copy on the phone is much faster than a 1.1 GB push over Tailscale, if the CLI dir already has it:
-$A shell cp /data/local/tmp/litertlm/r2-kd-int4.litertlm $DIR/ || $A push $M $DIR/r2-kd-int4.litertlm
-$A shell chmod 666 $DIR/r2-kd-int4.litertlm
-$A shell sha256sum $DIR/r2-kd-int4.litertlm; sha256sum $M      # must match (ae71c35d3536...)
+$A shell cp /data/local/tmp/litertlm/$F $DIR/ || $A push $M $DIR/$F
+$A shell chmod 666 $DIR/$F
+$A shell sha256sum $DIR/$F; sha256sum $M      # must match (8f982795af63...)
 ```
 
 **Google Maps**: on this phone Google Maps had never been opened, so `show_map` first lands on its first-run
@@ -92,12 +93,14 @@ it, and starts it through `ShellIdentityInstrumentation`; the `am instrument` pr
 On the phone, once per install (settings persist):
 - **Settings** tab: **Progressive tool disclosure OFF**. With it on, the orchestrator passes only discovery
   tools, no demo function maps, and every call fails.
-- **Agent Demo** tab: model dropdown -> `r2-kd-int4.litertlm [GPU]` (`[CPU]` works too, but slower).
+- **Agent Demo** tab: model dropdown -> `r2-kd-int4-p1024-c2048.litertlm [GPU]` (`[CPU]` works too, but slower).
   The model list is read when Agent Demo loads: restart the agent after pushing a model.
 
 ## 4. Run the scenarios
 
-- Each scenario in a **new thread** (`+` top right), so earlier turns are not in the prompt.
+- Each scenario in a **new thread** (`+` top right), so earlier turns are not in the prompt. The model's
+  cache is 2048 tokens and the system message alone is ~1.5k, so a thread holds about 3 short tool round
+  trips; past that the turn fails with "Maximum kv-cache size reached" or "Input token ids are too long".
 - **No `@App` prefix**: a prefix passes only that app's functions, so cross-app calls fail.
 - Functions that return a PendingIntent (calendar, email, contact, map, Wi-Fi, ChatApp `makeCall`) end the
   turn with "I can perform this action for you..." and a **"Yes, go ahead"** button; tap it to open the
@@ -143,17 +146,31 @@ Agent: start a new thread. If it got stuck, force-stop it and run step 3 again.
 
 ## On-device eval (demo test set)
 
-Runs each eval prompt with the LiteRT-LM CLI on the phone's GPU (same raw prompt and greedy decoding as the app)
-and compares with the PC fake-quant result on the same rows. The CLI runs with `--benchmark`, so the same run
-also records each row's latency, throughput, TTFT, prefill/decode speed and peak RAM. It first waits until the
-phone is cool (battery <= 33 C, thermal status 0); stop the agent app before running.
+Runs each eval prompt on the phone's GPU the way the agent app runs the model (the instrumented test
+`DeviceEvalTest`: one engine load, a new LiteRT-LM session per row, raw prompt, greedy, streamed) and compares
+with the PC fake-quant result on the same rows. The same run records each row's TTFT (time to the first streamed
+chunk), latency (to the end of the answer), throughput, decode speed and the app process RSS, plus the engine
+load time. It stops the agent app and first waits until the phone is cool (battery <= 33 C, thermal status 0).
+
+The agent app and its test APK must be installed (once, and after changing the test):
+
+```bash
+cd android/agent
+JAVA_HOME=~/opt/jdk21 ./gradlew assembleStandardDebug assembleStandardDebugAndroidTest
+adb install -r app/build/outputs/apk/standard/debug/app-standard-debug.apk
+adb install -r app/build/outputs/apk/androidTest/standard/debug/app-standard-debug-androidTest.apk
+```
 
 ```bash
 cd evaluation
-uv run python -m toolcall_eval.device --model ~/models/term-project/export-r2-kd-int4/model.litertlm \
-    --variant r2-kd-int4 --stride 10 --pc-variant r2-kd-int4
-# -> results/r2-kd-int4-device-gpu/demo_test.json (+ .predictions.jsonl), with perf and pc_comparison blocks
-# --stride 10 runs every 10th row (102 rows, all kinds, ~17 s/row); without it all 1015 rows (~5 h).
+uv run python -m toolcall_eval.device --model ~/models/term-project/export-r2-kd-int4-p1024-c2048/model.litertlm \
+    --variant r2-kd-int4-p1024-c2048 --stride 10 --pc-variant r2-kd-int4 --max-num-tokens 2048
+# -> results/r2-kd-int4-p1024-c2048-device-gpu/demo_test.json (+ .predictions.jsonl), with perf and pc_comparison blocks
+# --stride 10 runs every 10th row (102 rows, all kinds, ~7 s/row); without it all 1015 rows.
+# --max-num-tokens: the engine's token limit (default 4096); the export's cache length caps it anyway.
 ```
-Needs the CLI binaries in `~/models/term-project/tools/litert_lm_android_arm64/` (pushed to
-`/data/local/tmp/litertlm/`). The loop runs detached on the phone; rerunning the command resumes.
+The model and prompts go to the app's external files dir; the test runs detached and writes its results to the
+app's internal storage (read with `run-as`), so a dropped adb doesn't stop it and rerunning the command resumes.
+
+Before 2026-11-28 the on-device eval ran the LiteRT-LM CLI (`litert_lm_advanced_main`) per row. Its outputs are
+the same, but its TTFT was about twice the app's on the same prompts, so CLI timings are not reported.
