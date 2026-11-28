@@ -1,28 +1,28 @@
-"""Run the demo test set on the phone with a .litertlm and compare it with a PC result.
+"""Run the demo test set on the phone with a .litertlm, the way the app runs it, and compare it with a PC result.
 
     cd evaluation
     uv run python -m toolcall_eval.device --model ~/models/term-project/export-<variant>/model.litertlm \\
-        --variant <variant> --pc-variant <variant>
+        --variant <variant> --pc-variant <variant> --stride 10
 
-Each row's prompt (the same Python rendering as the PC eval) is run on the phone's GPU with
-`litert_lm_advanced_main --use_session=true` (raw prompt, no template added, greedy), the way the
-agent's LiteRtLmModelRunner calls the model. The CLI also runs with `--benchmark`, so every row gets
-its speed and memory (`perf`, see row_perf) besides the score. The phone is cooled before the run starts.
-All rows run in one detached shell loop on the phone,
-so a dropped wireless adb doesn't kill the run; rerunning the same command resumes (finished rows
-are skipped). Scoring is the PC harness's (`run_eval`), so the result files have the PC format:
+Each row's prompt (the same Python rendering as the PC eval) is run on the phone's GPU by the agent app's
+instrumented test `DeviceEvalTest` (android/agent): one engine load, then a new LiteRT-LM session per row with the
+raw prompt, greedy, streamed, the way the app's LiteRtLmModelRunner calls the model. So the timings are the ones a
+user of the app waits for. The agent app and its test APK must be installed (see docs/demo.md).
+
+The test runs detached on the phone and appends one line per row to the app's internal storage, so a dropped
+wireless adb doesn't kill the run; rerunning the same command resumes. The phone is cooled before the run starts.
+Scoring is the PC harness's (`run_eval`), so the result files have the PC format:
 
     results/<variant>-device-gpu/demo_test.json (+ .predictions.jsonl)
 
 plus `device` (conditions), `perf` (summary over the rows, see summarize_perf) and, with --pc-variant,
-`pc_comparison` (see compare_with_pc). Each prediction line also has the row's `perf`.
+`pc_comparison` (see compare_with_pc). Each prediction line also has the row's `perf` (see row_perf).
 """
 
 import argparse
 import hashlib
 import json
 import os
-import re
 import statistics
 import subprocess
 import tempfile
@@ -30,69 +30,47 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from toolcall_slm import device_bench
-
-OUTPUT_MARKER = "output: "
-DEV_DIR = "/data/local/tmp/litertlm"
-CLI = "litert_lm_advanced_main"
+APP = "com.example.appfunctions.agent"
+RUNNER = f"{APP}.test/androidx.test.runner.AndroidJUnitRunner"
+TEST_CLASS = f"{APP}.data.litertlm.DeviceEvalTest"
+APP_FILES = f"/sdcard/Android/data/{APP}/files"  # the app's external files dir: models and prompts
 BACKEND = "gpu"
 EVAL_SET = "demo_test"
-_INIT_TOTAL = re.compile(r"Init Total: ([\d.]+) ms")
-_PREFILL_DURATION = re.compile(r"Prefill Turn 1: Processed \d+ tokens in ([\d.]+)s duration")
-_DECODE_DURATION = re.compile(r"Decode Turn 1: Processed \d+ tokens in ([\d.]+)s duration")
 PERF_KEYS = [
     "latency_s", "cold_latency_s", "throughput_tok_s", "ttft_s", "prefill_tok_s", "decode_tok_s",
-    "prefill_tokens", "decode_tokens", "init_s", "peak_ram_mb", "battery_c",
+    "prefill_tokens", "decode_tokens", "rss_mb", "peak_rss_mb", "battery_c",
 ]
 
 
-def parse_cli_stdout(stdout: str) -> str:
-    """The model text from `litert_lm_advanced_main` stdout: everything after the first line that starts with `output: `.
+def row_perf(line: dict, prompt_tokens: int, output_tokens: int, load_s: float) -> dict | None:
+    """Speed and memory of one row from its DeviceEvalTest line; None when the row failed or streamed nothing.
 
-    The CLI writes `output: <text>` followed by one newline; GPU delegate INFO lines may come before it.
-    Empty string when the marker is missing (the run crashed before decoding).
+    - ttft_s: prompt in -> first streamed chunk; latency_s: prompt in -> end of the answer (no model load, the app
+      loads the model once); cold_latency_s: model load + latency_s, the first answer after the app starts
+    - prefill_tok_s = prompt tokens / ttft_s; decode_tok_s = (output tokens - 1) / (latency_s - ttft_s);
+      throughput_tok_s = (prompt + output tokens) / latency_s. Token counts are the PC tokenizer's.
+    - rss_mb / peak_rss_mb: the app process's VmRSS / VmHWM after the row (engine loaded; on GPU the weights in GPU
+      memory are not all in it)
     """
-    _, sep, text = ("\n" + stdout).partition("\n" + OUTPUT_MARKER)
-    return text.removesuffix("\n") if sep else ""
-
-
-def row_perf(log: str) -> dict | None:
-    """Speed and memory of one row from the CLI's `--benchmark` log (stderr); None when the log has no BenchmarkInfo.
-
-    - latency_s: TTFT + decode time, i.e. from the prompt to the end of the answer, without the model load
-      (the app loads the model once)
-    - cold_latency_s: model load (Init Total) + latency_s, the first answer after the app starts
-    - throughput_tok_s: (prefill + decode tokens) / (prefill + decode time)
-    - peak_ram_mb: process peak RSS, model load included (on GPU the weights in GPU memory are not all in it)
-    """
-    runs = device_bench.parse_log(log)
-    if len(runs) != 1:
+    if line.get("error") or line["ttft_ms"] < 0:
         return None
-    r = runs[0]
-    init_s = float(_INIT_TOTAL.search(log).group(1)) / 1000
-    prefill_s = float(_PREFILL_DURATION.search(log).group(1))
-    decode_s = float(_DECODE_DURATION.search(log).group(1))
-    latency_s = r["ttft_s"] + decode_s
+    ttft_s, latency_s = line["ttft_ms"] / 1000, line["latency_ms"] / 1000
+    decode_s = latency_s - ttft_s
     return {
         "latency_s": round(latency_s, 3),
-        "cold_latency_s": round(init_s + latency_s, 3),
-        "throughput_tok_s": round((r["prefill_tokens"] + r["decode_tokens"]) / (prefill_s + decode_s), 2),
-        "ttft_s": r["ttft_s"],
-        "prefill_tokens": r["prefill_tokens"],
-        "prefill_s": round(prefill_s, 3),
-        "prefill_tok_s": r["prefill_tok_s"],
-        "decode_tokens": r["decode_tokens"],
+        "cold_latency_s": round(load_s + latency_s, 3),
+        "throughput_tok_s": round((prompt_tokens + output_tokens) / latency_s, 2),
+        "ttft_s": round(ttft_s, 3),
+        "prefill_tokens": prompt_tokens,
+        "prefill_tok_s": round(prompt_tokens / ttft_s, 2),
+        "decode_tokens": output_tokens,
         "decode_s": round(decode_s, 3),
-        "decode_tok_s": r["decode_tok_s"],
-        "init_s": round(init_s, 3),
-        "peak_ram_mb": r["peak_ram_mb"],
+        "decode_tok_s": round((output_tokens - 1) / decode_s, 2) if output_tokens > 1 and decode_s > 0 else None,
+        "rss_mb": round(line["rss"]["vm_rss_mb"], 1),
+        "peak_rss_mb": round(line["rss"]["vm_hwm_mb"], 1),
+        "battery_c": line["before"]["battery_c"],
+        "thermal_status": line["before"]["thermal_status"],
     }
-
-
-def parse_row_condition(text: str) -> dict:
-    """The phone's state just before a row: battery temperature (dumpsys tenths of C) and thermal status, one per line."""
-    temp, _, thermal = text.strip().partition("\n")
-    return {"battery_c": int(temp) / 10 if temp.strip().isdigit() else None, "thermal_status": thermal.strip() or None}
 
 
 def summarize_perf(perfs: list[dict | None]) -> dict:
@@ -167,26 +145,6 @@ def device_state(serial: str) -> dict:
     }
 
 
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 24), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def select_rows(rows: list, stride: int = 1, limit: int | None = None) -> list:
-    """Every `stride`-th row from the first (the rows are grouped by kind, so a stride spreads over all kinds), then the first `limit`."""
-    return rows[::stride][:limit]
-
-
-def phone_run_dir(name: str, data_sha256: str, stride: int, limit: int | None, run_key: str) -> str:
-    """The phone directory of one run. The loop resumes by row index, so it is keyed by the data, the row selection
-    and `run_key` (a hash of the model and CLI flags: rows run with other flags, e.g. without --benchmark, are not reused)."""
-    tag = f"{data_sha256[:8]}-s{stride}" + (f"-l{limit}" if limit is not None else "") + f"-{run_key[:8]}"
-    return f"{DEV_DIR}/eval/{name}-{tag}"
-
-
 def cool_down(serial: str, cool_to: float, max_min: float) -> dict:
     """Wait until the battery is at most `cool_to` C and the thermal status is 0, so every run starts from the same state."""
     start = time.monotonic()
@@ -201,69 +159,87 @@ def cool_down(serial: str, cool_to: float, max_min: float) -> dict:
         time.sleep(60)
 
 
-def phone_generator(serial: str, run_dir: str, flags: str, poll_sec: float, failures: dict, perfs: dict):
-    """A harness `Generate` that runs every prompt on the phone (one CLI process per prompt).
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 24), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
-    Rows whose CLI run exited non-zero are recorded in `failures` (index -> exit code, stderr tail).
-    Every row's `row_perf` plus the battery temperature and thermal status just before it go to `perfs` (index -> dict or None).
+
+def select_rows(rows: list, stride: int = 1, limit: int | None = None) -> list:
+    """Every `stride`-th row from the first (the rows are grouped by kind, so a stride spreads over all kinds), then the first `limit`."""
+    return rows[::stride][:limit]
+
+
+def run_name(name: str, data_sha256: str, stride: int, limit: int | None, run_key: str) -> str:
+    """The phone-side name of one run. The test resumes by row, so it is keyed by the data, the row selection
+    and `run_key` (a hash of the model and engine settings: rows run with another model are not reused)."""
+    return f"{name}-{data_sha256[:8]}-s{stride}" + (f"-l{limit}" if limit is not None else "") + f"-{run_key[:8]}"
+
+
+def read_results(text: str) -> dict[str, dict]:
+    """DeviceEvalTest's results.jsonl -> row name -> line (a half-written last line is ignored)."""
+    lines = {}
+    for raw in text.splitlines():
+        try:
+            line = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        lines[line["row"]] = line
+    return lines
+
+
+def app_generator(serial: str, run: str, model_file: str, max_num_tokens: int, poll_sec: float, lines: dict, meta: dict):
+    """A harness `Generate` that runs every prompt with DeviceEvalTest on the phone.
+
+    The rows' DeviceEvalTest lines go to `lines` (index -> line) and the engine load to `meta["load"]`.
     """
+    sh = lambda cmd, **kw: adb(serial, "shell", cmd, check=False, **kw)  # noqa: E731
+    out_dir = f"files/device-eval/{run}"
+    read = lambda name: sh(f"run-as {APP} cat {out_dir}/{name}", timeout=120)  # noqa: E731
 
     def generate(prompts: list[str]) -> list[str]:
-        busy = adb(serial, "shell", f"pidof {CLI} litert_lm_main", check=False).strip()
-        if busy:
-            raise SystemExit(f"a LiteRT-LM CLI is already running on the phone (pids {busy}); not starting")
-        adb(serial, "shell", f"mkdir -p {run_dir}/prompts {run_dir}/out")
+        names = [f"{i:04d}" for i in range(len(prompts))]
+        prompt_dir = f"{APP_FILES}/device-eval/{run}/prompts"
         with tempfile.TemporaryDirectory() as tmp:
-            pdir = Path(tmp) / "prompts"
-            pdir.mkdir()
-            for i, prompt in enumerate(prompts):
-                (pdir / f"{i:04d}.txt").write_text(prompt, encoding="utf-8")
-            script = Path(tmp) / "run.sh"
-            script.write_text(
-                f"cd {DEV_DIR}\nexport LD_LIBRARY_PATH={DEV_DIR}\n"
-                f"for i in $(seq -f %04g 0 {len(prompts) - 1}); do\n"
-                f"  [ -e {run_dir}/out/$i.done ] && continue\n"
-                # awk reads to the end: an early exit breaks dumpsys's pipe (see device_state).
-                f"  dumpsys battery | awk '/temperature:/ && !t {{t=$2}} END {{print t}}' > {run_dir}/out/$i.cond\n"
-                f"  dumpsys thermalservice | grep -m1 'Thermal Status' >> {run_dir}/out/$i.cond\n"
-                f"  ./{CLI} {flags} --input_prompt_file={run_dir}/prompts/$i.txt"
-                f" > {run_dir}/out/$i.out 2> {run_dir}/out/$i.err\n"
-                f"  echo $? > {run_dir}/out/$i.done\n"
-                f"done\ntouch {run_dir}/ALL_DONE\n"
-            )
-            adb(serial, "push", f"{pdir}/.", f"{run_dir}/prompts/", timeout=600)
-            adb(serial, "push", str(script), f"{run_dir}/run.sh")
-        # mkdir lock: a replayed adb command (seen over the forwarder) exits at once instead of starting a 2nd loop.
-        lock = f"{run_dir}/lock"
-        adb(serial, "shell", f"rm -rf {lock} {run_dir}/ALL_DONE")
-        adb(serial, "shell", f"nohup sh -c 'mkdir {lock} 2>/dev/null || exit 0; sh {run_dir}/run.sh; rmdir {lock}' >/dev/null 2>&1 &")
+            for name, prompt in zip(names, prompts):
+                (Path(tmp) / f"{name}.txt").write_text(prompt, encoding="utf-8")
+            sh(f"mkdir -p {prompt_dir}")
+            adb(serial, "push", f"{tmp}/.", f"{prompt_dir}/", timeout=600)
+        # Dirs made by adb (owner shell) are not readable by the app unless opened up.
+        sh(f"chmod -R 777 {APP_FILES}/device-eval")
+        instrument = (
+            f"am instrument -e class {TEST_CLASS} -e model {model_file} -e run {run}"
+            f" -e max_num_tokens {max_num_tokens} {RUNNER}"
+        )
+        launches = 0
         while True:
-            done = adb(serial, "shell", f"ls {run_dir}/out | grep -c 'done$'; test -e {run_dir}/ALL_DONE && echo ALL_DONE",
-                       check=False, timeout=60)
-            print(f"{datetime.now():%H:%M:%S} {(done.split() or ['?'])[0]}/{len(prompts)} done", flush=True)
-            if "ALL_DONE" in done:
+            results = read_results(read("results.jsonl"))
+            print(f"{datetime.now():%H:%M:%S} {len(results)}/{len(prompts)} done", flush=True)
+            if len(results) >= len(prompts):
                 break
+            if not sh(f"pidof {APP}").strip():
+                if launches >= 3:
+                    raise SystemExit(f"DeviceEvalTest stopped {launches} times at {len(results)}/{len(prompts)} rows; "
+                                     f"see `adb logcat -s DeviceEval TestRunner AndroidRuntime`")
+                # Detached (no -w): the run survives a dropped adb. A rerun skips the rows already written.
+                sh(f"nohup {instrument} >/dev/null 2>&1 &")
+                launches += 1
             time.sleep(poll_sec)
+        meta["load"] = json.loads(read("load.json") or "{}")
         outputs = []
-        with tempfile.TemporaryDirectory() as raw:
-            raw_dir = Path(raw)
-            adb(serial, "pull", f"{run_dir}/out/.", str(raw_dir), timeout=600)
-            for i in range(len(prompts)):
-                out, done, err, cond = (raw_dir / f"{i:04d}.{ext}" for ext in ("out", "done", "err", "cond"))
-                code = done.read_text().strip() if done.exists() else "missing"
-                if code != "0":
-                    failures[i] = {"exit": code, "stderr_tail": err.read_text()[-2000:] if err.exists() else ""}
-                perf = row_perf(err.read_text(encoding="utf-8", errors="replace")) if err.exists() else None
-                if perf is not None and cond.exists():
-                    perf.update(parse_row_condition(cond.read_text()))
-                perfs[i] = perf
-                outputs.append(parse_cli_stdout(out.read_text(encoding="utf-8") if out.exists() else ""))
+        for i, name in enumerate(names):
+            lines[i] = results[name]
+            outputs.append(results[name]["output"])
         return outputs
 
     return generate
 
 
 def main(argv=None) -> None:
+    from transformers import AutoTokenizer
+
     from toolcall_eval.cli import DEFAULT_OUT_DIR
     from toolcall_eval.eval_sets import EXACT_SET_FILES, load_eval_set
     from toolcall_eval.harness import run_eval
@@ -274,9 +250,10 @@ def main(argv=None) -> None:
     ap.add_argument("--stride", type=int, default=1, help="every Nth row of the demo test set (rows are grouped by kind)")
     ap.add_argument("--limit", type=int, default=None, help="only the first N (selected) rows (default: all)")
     ap.add_argument("--pc-variant", default=None, help="PC result dir in evaluation/results/ to compare with on the same rows")
-    ap.add_argument("--max-output-tokens", type=int, default=512, help="same as the PC eval's --max-new-tokens")
+    ap.add_argument("--max-num-tokens", type=int, default=4096,
+                    help="engine context length; the export's cache length (litert-torch default 4096)")
+    ap.add_argument("--tokenizer", default="Qwen/Qwen3-4B", help="for the prompt/output token counts (all variants share it)")
     ap.add_argument("--serial", default=os.environ.get("SERIAL", "127.0.0.1:38721"))
-    ap.add_argument("--bin-dir", type=Path, default=Path.home() / "models/term-project/tools/litert_lm_android_arm64")
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--poll-sec", type=float, default=30)
     ap.add_argument("--cool-to", type=float, default=33.0, help="before the run, wait for battery temp <= this (C) and thermal status 0")
@@ -284,38 +261,40 @@ def main(argv=None) -> None:
     args = ap.parse_args(argv)
 
     s = args.serial
+    if RUNNER not in adb(s, "shell", "pm list instrumentation", check=False):
+        raise SystemExit("the agent app's test APK is not installed; see docs/demo.md (On-device eval)")
     name = f"{args.variant}-device-{BACKEND}"
     # Exports are all called model.litertlm: name the phone copy after the export dir (export-<name>/), as ticket 13 does.
     stem = args.model.parent.name.removeprefix("export-") if args.model.name == "model.litertlm" else args.model.stem
-    dev_model = f"{DEV_DIR}/{stem}.litertlm"
+    model_file = f"{stem}.litertlm"
+    dev_model = f"{APP_FILES}/models/{model_file}"
     data_sha256 = hashlib.sha256(EXACT_SET_FILES[EVAL_SET].read_bytes()).hexdigest()
-    adb(s, "shell", f"mkdir -p {DEV_DIR}")
-    adb(s, "push", "--sync", f"{args.bin_dir}/.", f"{DEV_DIR}/", timeout=600)
-    adb(s, "shell", f"chmod +x {DEV_DIR}/{CLI}")
-    # Same-shape exports have the same size (e.g. an old tuned-base-int4 left on the phone), so check the sha256 too.
     model_sha256 = _sha256(args.model)
-    same_size = adb(s, "shell", f"stat -c %s {dev_model} 2>/dev/null", check=False).strip() == str(args.model.stat().st_size)
-    if not same_size or adb(s, "shell", f"sha256sum {dev_model}", check=False, timeout=600).split()[:1] != [model_sha256]:
+    if adb(s, "shell", f"sha256sum {dev_model} 2>/dev/null", check=False, timeout=600).split()[:1] != [model_sha256]:
         print(f"pushing {args.model} -> {dev_model}", flush=True)
+        adb(s, "shell", f"mkdir -p {APP_FILES}/models")
         adb(s, "push", str(args.model), dev_model, timeout=3600)
-    flags = (
-        f"--backend={BACKEND} --model_path={dev_model} --use_session=true --async=false"
-        f" --sampler_top_k=1 --max_output_tokens={args.max_output_tokens}"
-        " --benchmark=true --num_iterations=1 --report_peak_memory_footprint=true"
-    )
-    run_key = hashlib.sha256(f"{model_sha256} {flags}".encode()).hexdigest()
-    run_dir = phone_run_dir(name, data_sha256, args.stride, args.limit, run_key)
+    adb(s, "shell", f"chmod 666 {dev_model}")
+    run = run_name(name, data_sha256, args.stride, args.limit,
+                   hashlib.sha256(f"{model_sha256} {args.max_num_tokens}".encode()).hexdigest())
 
     examples = select_rows(load_eval_set(EVAL_SET), args.stride, args.limit)
-    failures: dict = {}
-    perfs: dict = {}
+    lines: dict = {}
+    meta: dict = {}
+    adb(s, "shell", f"am force-stop {APP}")  # the agent app would hold a second engine
     cooled = cool_down(s, args.cool_to, args.cool_max_min)
     before = device_state(s)
     start = time.monotonic()
-    result, predictions = run_eval(examples, phone_generator(s, run_dir, flags, args.poll_sec, failures, perfs), name, EVAL_SET)
+    generate = app_generator(s, run, model_file, args.max_num_tokens, args.poll_sec, lines, meta)
+    result, predictions = run_eval(examples, generate, name, EVAL_SET)
     runtime = time.monotonic() - start
-    for i, p in enumerate(predictions):
-        p["perf"] = perfs.get(i)
+
+    tok = AutoTokenizer.from_pretrained(args.tokenizer)
+    count = lambda text: len(tok(text, add_special_tokens=False)["input_ids"])  # noqa: E731
+    load_s = meta["load"].get("load_ms", 0) / 1000
+    for i, (ex, p) in enumerate(zip(examples, predictions)):
+        p["perf"] = row_perf(lines[i], count(ex.prompt), count(p["output"]), load_s)
+    failures = {examples[i].id: line["error"] for i, line in lines.items() if line.get("error")}
     result.update(
         {
             "data_sha256": data_sha256,
@@ -325,17 +304,20 @@ def main(argv=None) -> None:
             "limit": args.limit,
             "generation": {
                 "greedy": True,
-                "max_new_tokens": args.max_output_tokens,
-                "backend": "litert-lm-cli",
+                "backend": "litert-lm kotlin (agent app path, DeviceEvalTest)",
                 "device": BACKEND,
-                "command": f"{CLI} {flags} --input_prompt_file=<row>.txt",
+                "max_num_tokens": args.max_num_tokens,
+                "streamed": True,
             },
             "device": {
                 "serial": s,
+                "run": run,
                 "cool_down": cooled,
                 "before": before,
                 "after": device_state(s),
-                "cli_failures": {examples[i].id: f for i, f in failures.items()},
+                "engine_load_s": load_s,
+                "rss_after_load_mb": meta["load"].get("rss", {}).get("vm_rss_mb"),
+                "failures": failures,
             },
             "perf": summarize_perf([p["perf"] for p in predictions]),
             "runtime_sec": round(runtime, 1),
@@ -356,8 +338,9 @@ def main(argv=None) -> None:
     print(f"{name} {EVAL_SET}[::{args.stride}][:{args.limit}]: {result['correct']}/{result['n']} = {result['accuracy']:.4f} ({runtime:.0f}s)")
     m = result["perf"]["median"]
     if m:
-        print(f"perf median over {result['perf']['n']} rows: latency {m['latency_s']:.2f}s, throughput {m['throughput_tok_s']:.1f} tok/s, "
-              f"TTFT {m['ttft_s']:.2f}s, decode {m['decode_tok_s']:.1f} tok/s, peak RAM {m['peak_ram_mb']:.0f} MB")
+        print(f"perf median over {result['perf']['n']} rows: latency {m['latency_s']:.2f}s, TTFT {m['ttft_s']:.2f}s, "
+              f"throughput {m['throughput_tok_s']:.1f} tok/s, decode {m.get('decode_tok_s', 0):.1f} tok/s, "
+              f"RSS {m['rss_mb']:.0f} MB; engine load {load_s:.1f}s")
     if "pc_comparison" in result:
         c = result["pc_comparison"]
         print(f"PC {args.pc_variant} same rows: {c['pc_correct']}/{c['n']}; diff {c['accuracy_diff_device_minus_pc']:+.3f}; "
