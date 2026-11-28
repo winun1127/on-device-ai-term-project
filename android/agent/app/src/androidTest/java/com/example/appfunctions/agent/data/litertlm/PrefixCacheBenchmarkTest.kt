@@ -7,10 +7,13 @@ import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.InputData
+import com.google.ai.edge.litertlm.ResponseCallback
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.Session
 import com.google.ai.edge.litertlm.SessionConfig
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.json.JSONObject
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -106,6 +109,67 @@ class PrefixCacheBenchmarkTest {
                     .put("cached", org.json.JSONArray(runs))
                 Log.i(TAG, row.toString())
                 out.appendText(row.toString() + "\n")
+            }
+        }
+    }
+
+    /**
+     * The app's own path (one engine load, a new session per prompt, streamed generation): TTFT is the time to the
+     * first non-empty streamed chunk, latency the time to onDone. Same prompts and model as above.
+     */
+    @Test
+    fun streamingTtft() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val args = InstrumentationRegistry.getArguments()
+        val root = context.getExternalFilesDir(null)!!
+        val model = File(root, "models/${args.getString("model", "model.litertlm")}")
+        val prompts = File(root, "prefix-bench").listFiles { f -> f.extension == "txt" }.orEmpty().sortedBy { it.name }
+        assumeTrue("missing ${model.path}", model.isFile)
+        assumeTrue("no prompts in prefix-bench/", prompts.isNotEmpty())
+
+        val engine = Engine(
+            EngineConfig(
+                modelPath = model.path,
+                backend = Backend.GPU(),
+                maxNumTokens = args.getString("max_num_tokens", "2048").toInt(),
+                cacheDir = context.cacheDir.path,
+            ),
+        )
+        val loadMs = timed { engine.initialize() }
+        engine.use {
+            for (file in prompts) {
+                val session = newSession(engine)
+                val done = CountDownLatch(1)
+                val output = StringBuilder()
+                var firstMs = -1L
+                var error: Throwable? = null
+                val start = System.nanoTime()
+                session.generateContentStream(
+                    listOf(InputData.Text(file.readText())),
+                    object : ResponseCallback {
+                        override fun onNext(response: String) {
+                            if (firstMs < 0 && response.isNotEmpty()) firstMs = (System.nanoTime() - start) / 1_000_000
+                            output.append(response)
+                        }
+                        override fun onDone() = done.countDown()
+                        override fun onError(throwable: Throwable) {
+                            error = throwable
+                            done.countDown()
+                        }
+                    },
+                )
+                done.await(5, TimeUnit.MINUTES)
+                val totalMs = (System.nanoTime() - start) / 1_000_000
+                session.close()
+                val row = JSONObject()
+                    .put("mode", "stream")
+                    .put("prompt", file.name)
+                    .put("load_ms", loadMs)
+                    .put("ttft_ms", firstMs)
+                    .put("latency_ms", totalMs)
+                    .put("error", error?.toString())
+                    .put("output", output.toString())
+                Log.i(TAG, row.toString())
             }
         }
     }
