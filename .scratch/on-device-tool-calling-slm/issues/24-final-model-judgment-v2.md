@@ -75,3 +75,37 @@
 - export만 해 두고 아직 평가하지 않은 것: `r1-kd-int4`, `tuned-base-int4`, `r2-qat-int4`(기기). 기록은 세션 scratchpad에 있었고, PC 결과가 생기면 `compression/runs/`에 넣는다.
 
 **QAT 변형 아카이브 (2026-11-28, 사용자 결정)**: 변환기 int4 PTQ의 손실이 작아서(r2-kd → r2-kd-int4 −0.9pt) QAT 변형을 아카이브했다. 대상은 `r2-qat`, `r3-qat`, 그 int4 export, 평가·기기 결과, 학습·export 기록이고, 지우지 않고 `archive/adr-0005-qat/` 아래로 옮겼다(`evaluation/results/`, `compression/runs/`, `~/models/term-project/` 각각). 경로 표는 `evaluation/results/README.md`에 있다. `size_vs_accuracy.csv`는 이제 9행이고 QAT 행이 없다. 위 수치는 아카이브 전 기록 그대로다.
+
+**기기 평가를 앱 경로로 바꾸고 export 설정을 바꿈 (2026-11-28)**
+
+- 기기 평가가 CLI 대신 agent 앱의 instrumented test `DeviceEvalTest`로 돈다. 엔진 로드 1번, 행마다 새 세션, raw prompt, greedy, 스트리밍으로, 앱과 같은 방식이다. 정확도와 함께 행마다 TTFT, latency(TTFT + 디코드, 로드 제외), cold-start latency(로드 포함), throughput((prompt + 출력 토큰) / latency), prefill·decode 속도, RSS를 기록한다. CLI는 같은 프롬프트에서 TTFT가 앱의 약 2배여서 그 시간 수치는 쓰지 않는다.
+- 기기에 올리는 export를 `export-r2-kd-int4-p1024-c2048`로 바꿨다. recipe는 같고 `--prefill_lengths=128,512,1024 --cache_length=2048`이다. 기록은 `compression/runs/r2-kd-int4-p1024-c2048.export_record.json`이다. 102행(stride 10), GPU, 중앙값 기준:
+
+| export | 정확도 | latency | TTFT | throughput | decode | RSS |
+|---|---|---|---|---|---|---|
+| r2-kd-int4 (prefill 128, cache 4096) | 95/102 | 10.71 s | 8.32 s | 162 tok/s | 14.5 tok/s | 1485 MB |
+| r2-kd-int4-p1024-c2048 | 95/102 | 6.22 s | 4.43 s | 273 tok/s | 16.5 tok/s | 1157 MB |
+
+  두 export 모두 PC r2-kd-int4와 정확도가 같다(출력 동일 99/102, 100/102).
+- 제약: 엔진의 `maxNumTokens`를 더 크게 줘도 export의 cache 2048에서 막힌다. system message만 약 1.5k 토큰이라, 한 스레드에 짧은 도구 왕복 3번 정도가 들어간다. 넘으면 "Maximum kv-cache size reached"나 "Input token ids are too long"으로 실패한다. 데모 테스트셋의 최장 프롬프트 1,879 토큰과 최장 출력 86 토큰은 들어간다.
+- 결과: `evaluation/results/r2-kd-int4-p1024-c2048-device-gpu/`. `evaluation/results/r2-kd-int4-device-gpu/`는 앱 경로로 다시 잰 결과로 바뀌었다.
+
+**14(사용자 담당)에 영향을 주는 변화 (2026-11-28)**
+
+- 폰의 최종 모델 파일 이름이 `r2-kd-int4-p1024-c2048.litertlm`이다.
+- 기기 결과 JSON이 바뀌었다. `perf`(median/p90/max)와 예측마다 `perf`가 생겼고, `device`에는 `engine_load_s`, `rss_after_load_mb`, `failures`가 있다. CLI 시절의 `command`, `cli_failures`, `peak_ram_mb`는 없다. `--backend` 옵션도 없어졌다(GPU만).
+
+**최종 모델 vs 베이스라인, 기기 (2026-11-28)**
+
+모두 같은 export 설정(int4 b32, prefill 128/512/1024, cache 2048)과 같은 102행(stride 10, GPU, 앱 경로)에서 쟀다. 값은 중앙값이다. 기록은 `compression/runs/<변형>.export_record.json`, 결과는 `evaluation/results/<변형>-device-gpu/`, 표와 그림은 `notebooks/04_device.ipynb`에 있다.
+
+| 변형 | 레이어 | 파일 | 기기 정확도 | Latency | TTFT | decode | 콜드 스타트 | RSS | 측정 중 배터리 |
+|---|---|---|---|---|---|---|---|---|---|
+| base-int4 (원본 Qwen3-4B) | 36 | 2.27 GB | 68/102 = 66.7% | 12.51 s | 8.50 s | 11.5 tok/s | 27.4 s | 1638 MB | 39.7°C |
+| tuned-base-int4 | 36 | 2.27 GB | 99/102 = 97.1% | 11.91 s | 8.52 s | 11.4 tok/s | 26.6 s | 1661 MB | 39.9°C |
+| r1-kd-int4 | 30 | 1.60 GB | 98/102 = 96.1% | 11.32 s | 8.48 s | 10.5 tok/s | 22.3 s | 1385 MB | 42.1°C |
+| **r2-kd-int4 (최종)** | 25 | 1.12 GB | 95/102 = 93.1% | 6.22 s | 4.43 s | 16.5 tok/s | 12.4 s | 1157 MB | 40.4°C |
+| r3-kd-int4 | 20 | 0.79 GB | 85/102 = 83.3% | 4.00 s | 2.84 s | 23.3 tok/s | 10.7 s | 987 MB | 37.2°C |
+
+- 모든 변형에서 기기 정확도와 PC 정확도의 차이가 2행 이내다. base, tuned-base, r1-kd는 bf16 PC 결과와, r3-kd는 int4 PC 결과와 비교했다.
+- r1-kd는 측정 중 배터리 온도가 가장 높았다(중앙값 42.1°C). 그래서 decode가 tuned-base보다도 느리게 나와, 속도 수치는 실제보다 불리하게 나왔을 수 있다.

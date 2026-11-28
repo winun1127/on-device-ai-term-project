@@ -1,0 +1,34 @@
+{
+ "variant": "tuned-base-int4-p1024-c2048",
+ "src": "tuned-base",
+ "src_path": "~/models/term-project/tuned-base",
+ "recipe": "dynamic_wi4b32_afp32",
+ "command": "litert-torch export_hf ~/models/term-project/tuned-base ~/models/term-project/export-tuned-base-int4-p1024-c2048 --quantization_recipe=dynamic_wi4b32_afp32 --prefill_lengths=128,512,1024 --cache_length=2048",
+ "defaults": {
+  "bundle_litert_lm": true,
+  "use_jinja_template": true
+ },
+ "out": "~/models/term-project/export-tuned-base-int4-p1024-c2048/model.litertlm",
+ "litertlm_bytes": 2274789392,
+ "sha256": "00529f31447c08a0af2785bf06a33af0ac6fb1fab0eb9db2db1f097a2f15fd98",
+ "wall_time_sec": 1137.9,
+ "peak_rss_gib": 49.54,
+ "device": "cpu (CUDA_VISIBLE_DEVICES empty)",
+ "versions": {
+  "litert-torch": "0.10.0",
+  "litert-lm-builder": "0.18.1",
+  "ai-edge-quantizer": "0.10.1",
+  "ai-edge-litert": "2.3.0",
+  "litert-converter": "0.5.0",
+  "tensorflow": "2.21.0",
+  "torch": "2.14.1",
+  "transformers": "5.24.1"
+ },
+ "timestamp": "2026-11-28T10:12:58+09:00",
+ "prefill_lengths": [
+  128,
+  512,
+  1024
+ ],
+ "cache_length": 2048
+}

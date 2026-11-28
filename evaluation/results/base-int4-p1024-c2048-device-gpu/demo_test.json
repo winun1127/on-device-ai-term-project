@@ -1,0 +1,747 @@
+{
+  "variant": "base-int4-p1024-c2048-device-gpu",
+  "eval_set": "demo_test",
+  "n": 102,
+  "correct": 68,
+  "accuracy": 0.6666666666666666,
+  "per_function": {
+    "(no call)": {
+      "n": 15,
+      "correct": 15,
+      "accuracy": 1.0
+    },
+    "complete_task": {
+      "n": 11,
+      "correct": 5,
+      "accuracy": 0.45454545454545453
+    },
+    "create_calendar_event": {
+      "n": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    "create_task": {
+      "n": 14,
+      "correct": 8,
+      "accuracy": 0.5714285714285714
+    },
+    "delete_calendar_event": {
+      "n": 10,
+      "correct": 9,
+      "accuracy": 0.9
+    },
+    "delete_task": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "makeCall": {
+      "n": 8,
+      "correct": 8,
+      "accuracy": 1.0
+    },
+    "searchContacts": {
+      "n": 3,
+      "correct": 2,
+      "accuracy": 0.6666666666666666
+    },
+    "sendMessage": {
+      "n": 18,
+      "correct": 3,
+      "accuracy": 0.16666666666666666
+    },
+    "update_calendar_event": {
+      "n": 13,
+      "correct": 1,
+      "accuracy": 0.07692307692307693
+    },
+    "update_task": {
+      "n": 7,
+      "correct": 5,
+      "accuracy": 0.7142857142857143
+    }
+  },
+  "per_num_calls": {
+    "0": {
+      "n": 15,
+      "correct": 15,
+      "accuracy": 1.0
+    },
+    "1": {
+      "n": 65,
+      "correct": 45,
+      "accuracy": 0.6923076923076923
+    },
+    "2": {
+      "n": 22,
+      "correct": 8,
+      "accuracy": 0.36363636363636365
+    }
+  },
+  "per_kind": {
+    "boundary_explicit": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "boundary_time": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "complete_task": {
+      "n": 7,
+      "correct": 3,
+      "accuracy": 0.42857142857142855
+    },
+    "create_calendar_event": {
+      "n": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    "create_task": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "cross_cancel_and_call": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "cross_complete_and_message": {
+      "n": 4,
+      "correct": 2,
+      "accuracy": 0.5
+    },
+    "cross_event_and_task": {
+      "n": 3,
+      "correct": 2,
+      "accuracy": 0.6666666666666666
+    },
+    "cross_message_and_task": {
+      "n": 5,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "cross_reschedule_and_message": {
+      "n": 6,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "cross_task_to_event": {
+      "n": 6,
+      "correct": 4,
+      "accuracy": 0.6666666666666666
+    },
+    "delete_calendar_event": {
+      "n": 6,
+      "correct": 5,
+      "accuracy": 0.8333333333333334
+    },
+    "delete_task": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "list_calendar_events": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "list_tasks": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "make_call": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "search_contact": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "send_message": {
+      "n": 9,
+      "correct": 6,
+      "accuracy": 0.6666666666666666
+    },
+    "update_calendar_event": {
+      "n": 7,
+      "correct": 1,
+      "accuracy": 0.14285714285714285
+    },
+    "update_task": {
+      "n": 7,
+      "correct": 5,
+      "accuracy": 0.7142857142857143
+    }
+  },
+  "per_category": {
+    "cross_app": {
+      "n": 28,
+      "correct": 12,
+      "accuracy": 0.42857142857142855
+    },
+    "multi_turn": {
+      "n": 45,
+      "correct": 28,
+      "accuracy": 0.6222222222222222
+    },
+    "single": {
+      "n": 29,
+      "correct": 28,
+      "accuracy": 0.9655172413793104
+    }
+  },
+  "data_sha256": "f1bd49af98a342cf246c2e71d6c1d8d2b95ce3e1b82c6c1c5456b90988baf3fc",
+  "model": "/home/cha/models/term-project/export-base-int4-p1024-c2048/model.litertlm",
+  "model_sha256": "65a094c01a7565841441ca903ad8d21fea0e2af3932f980b16c89a21281c3759",
+  "stride": 10,
+  "limit": null,
+  "generation": {
+    "greedy": true,
+    "backend": "litert-lm kotlin (agent app path, DeviceEvalTest)",
+    "device": "gpu",
+    "max_num_tokens": 2048,
+    "streamed": true
+  },
+  "device": {
+    "serial": "127.0.0.1:38721",
+    "run": "base-int4-p1024-c2048-device-gpu-f1bd49af-s10-18b9cc02",
+    "cool_down": {
+      "battery_c": 33.0,
+      "thermal_status": "Thermal Status: 0",
+      "waited_min": 5.1,
+      "reached": true
+    },
+    "before": {
+      "time": "2026-11-28T11:46:08",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery_temp_c": 33.0,
+      "thermal_status": "Thermal Status: 0"
+    },
+    "after": {
+      "time": "2026-11-28T12:09:24",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery_temp_c": 41.0,
+      "thermal_status": "Thermal Status: 3"
+    },
+    "engine_load_s": 14.845,
+    "rss_after_load_mb": 1367.234375,
+    "failures": {}
+  },
+  "perf": {
+    "n": 102,
+    "median": {
+      "latency_s": 12.509,
+      "cold_latency_s": 27.354,
+      "throughput_tok_s": 139.63,
+      "ttft_s": 8.499,
+      "prefill_tok_s": 199.69,
+      "decode_tok_s": 11.52,
+      "prefill_tokens": 1698.0,
+      "decode_tokens": 45.0,
+      "rss_mb": 1638.5,
+      "peak_rss_mb": 1665.1,
+      "battery_c": 39.7
+    },
+    "p90": {
+      "latency_s": 18.089,
+      "cold_latency_s": 32.934,
+      "throughput_tok_s": 163.141,
+      "ttft_s": 9.725,
+      "prefill_tok_s": 219.293,
+      "decode_tok_s": 11.89,
+      "prefill_tokens": 1794.6,
+      "decode_tokens": 94.4,
+      "rss_mb": 1640.5,
+      "peak_rss_mb": 1665.1,
+      "battery_c": 40.9
+    },
+    "max": {
+      "latency_s": 23.043,
+      "cold_latency_s": 37.888,
+      "throughput_tok_s": 180.51,
+      "ttft_s": 10.973,
+      "prefill_tok_s": 253.96,
+      "decode_tok_s": 13.52,
+      "prefill_tokens": 1879,
+      "decode_tokens": 126,
+      "rss_mb": 1660.7,
+      "peak_rss_mb": 1665.1,
+      "battery_c": 40.9
+    }
+  },
+  "runtime_sec": 1393.3,
+  "timestamp": "2026-11-28T03:09:24+00:00",
+  "pc_comparison": {
+    "pc_variant": "base",
+    "n": 102,
+    "pc_correct": 70,
+    "pc_accuracy": 0.6862745098039216,
+    "device_correct": 68,
+    "device_accuracy": 0.6666666666666666,
+    "accuracy_diff_device_minus_pc": -0.0196078431372549,
+    "identical_outputs": 54,
+    "only_pc_correct": [
+      "demo-0225-1",
+      "demo-0240-1",
+      "demo-0245-1",
+      "demo-0250-1",
+      "demo-0300-1",
+      "demo-0305-1",
+      "demo-0335-1",
+      "demo-0583-0"
+    ],
+    "only_device_correct": [
+      "demo-0270-1",
+      "demo-0340-1",
+      "demo-0385-1",
+      "demo-0436-1",
+      "demo-0461-1",
+      "demo-0531-1"
+    ],
+    "different_outputs": [
+      {
+        "id": "demo-0165-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "The following appointments are scheduled on your calendar the day after tomorrow (2026-10-29):\n\n1. **Sprint Planning** at 16:00:00\n2. **Meeting with Mina** at 17:30:00\n3. **Quarterly Review** at 19:30:00\n\nLet me know if you need further assistance!",
+        "device_output": "The following appointments are scheduled on your calendar the day after tomorrow (2026-10-29):\n\n1. **Sprint Planning** at 16:00:00\n2. **Meeting with Mina** at 17:30:00\n3. **Quarterly Review** at 19:30:00\n\nLet me know if you need further details or assistance with any of these events."
+      },
+      {
+        "id": "demo-0170-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "Here are your calendar events for September 19:\n\n1. **Brunch with Dad** - 9:00 AM\n2. **Physical Therapy** - 12:00 PM\n3. **Brunch with Dad** - 4:00 PM\n4. **Guitar Lesson** - 7:30 PM\n\nLet me know if you need further assistance!",
+        "device_output": "Here are your calendar events for September 19, 2026:\n\n1. **Brunch with Dad** at 9:00 AM (Event ID: 5cfa38b1)\n2. **Physical Therapy** at 12:00 PM (Event ID: a02ebb76)\n3. **Brunch with Dad** at 4:00 PM (Event ID: 4b1dd9fd)\n4. **Guitar Lesson** at 7:30 PM (Event ID: 4a8b77da)"
+      },
+      {
+        "id": "demo-0175-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "Tomorrow, June 7, 2026, you have the following calendar events:\n\n1. **Swim Practice** at 3:00 PM\n2. **Dentist** at 7:30 PM\n\nLet me know if you need further assistance!",
+        "device_output": "Here are your calendar events for tomorrow (2026-06-07):\n\n1. **Swim Practice** at 15:00:00\n2. **Dentist** at 19:30:00\n\nLet me know if you need further assistance!"
+      },
+      {
+        "id": "demo-0180-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "Here are your calendar events for October 24:\n\n1. **Wedding Rehearsal** at 1:00 PM\n2. **Wedding Rehearsal** at 4:00 PM\n\nLet me know if you need further assistance!",
+        "device_output": "Here are your calendar events for October 24, 2025:\n\n1. **Wedding Rehearsal** at 1:00 PM\n2. **Wedding Rehearsal** at 4:00 PM\n\nLet me know if you need further assistance!"
+      },
+      {
+        "id": "demo-0185-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "You have three tasks left on your to-do list:\n\n1. **Repair the fence** (Task ID: 8e5f37fa)\n2. **Pay the phone bill** (Task ID: 7b777bf2)\n3. **Pay rent** (Task ID: 1c622f82)\n\nLet me know if you'd like to update, complete, or delete any of these tasks.",
+        "device_output": "You have the following tasks on your to-do list:\n\n1. Repair the fence (Task ID: 8e5f37fa)\n2. Pay the phone bill (Task ID: 7b777bf2)\n3. Pay rent (Task ID: 1c622f82)\n\nNone of these tasks have a due date specified. Would you like to set a due date for any of them?"
+      },
+      {
+        "id": "demo-0190-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "The tasks you haven't finished yet are:\n\n1. **Pay rent** (Task ID: 8a34065b) - No due date specified.\n2. **Repair the fence** (Task ID: dae3c720) - No due date specified.\n3. **Refill prescription** (Task ID: 82ee1d86) - Due on **2026-05-19**.",
+        "device_output": "The tasks you haven't finished yet are:\n\n1. **Pay rent** (Task ID: 8a34065b) - Due date: Not specified\n2. **Repair the fence** (Task ID: dae3c720) - Due date: Not specified\n3. **Refill prescription** (Task ID: 82ee1d86) - Due date: 2026-05-19\n\nLet me know if you need further assistance!"
+      },
+      {
+        "id": "demo-0195-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "Your task list has the following items:\n\n1. Refill prescription (Task ID: 31f1f4f4)\n2. Pay rent (Task ID: 689a0ced)\n3. Renew car insurance (Task ID: 50d25fde) - Due on 2025-10-07\n4. Buy a birthday gift (Task ID: cb2d5097)",
+        "device_output": "The tasks still on your task list are:\n\n1. Refill prescription\n2. Pay rent\n3. Renew car insurance (due on 2025-10-07)\n4. Buy a birthday gift\n\nLet me know if you'd like to complete any of these tasks or need help with something else."
+      },
+      {
+        "id": "demo-0200-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "You have the following tasks on your to-do list:\n\n1. **Pay the phone bill** - No due date\n2. **Repair the fence** - No due date\n3. **Buy milk** - Due on 2026-07-05\n4. **Call the plumber** - Due on 2026-06-29\n5. **Pay rent** - Due on 2026-07-01\n\nLet me know if you'd like to update, complete, or delete any of these tasks.",
+        "device_output": "You have the following tasks on your to-do list:\n\n1. **Pay the phone bill** - Due date: Not specified\n2. **Repair the fence** - Due date: Not specified\n3. **Buy milk** - Due date: 2026-07-05\n4. **Call the plumber** - Due date: 2026-06-29\n5. **Pay rent** - Due date: 2026-07-01\n\nLet me know if you'd like to update any of these tasks or mark them as completed."
+      },
+      {
+        "id": "demo-0205-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "I found Frank on ChatApp. His endpoint value is 236, and his email is frank.reyes@example.com. Would you like to send a message or make a call to him?",
+        "device_output": "I found Frank on ChatApp. His contact display name is Frank Reyes, and his endpoint value is 236. You can use this endpoint value to send a message or make a call. Would you like to send a message or make a call to Frank?"
+      },
+      {
+        "id": "demo-0210-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "The \"Study Group\" group is on ChatApp. Its unique identifier is \"g73\". Let me know if you need to send a message or make a call to this group.",
+        "device_output": "The \"Study Group\" group is on ChatApp with the endpoint value \"g73\". Let me know if you would like to send a message or make a call to this group."
+      },
+      {
+        "id": "demo-0215-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "The \"Work Friends\" group is on ChatApp. Here are the details:\n\n- **Group Name**: Work Friends\n- **Type**: Group\n- **Endpoint Value**: g1\n- **Endpoint Display Name**: Work Friends\n\nLet me know if you need to send a message or make a call to this group.",
+        "device_output": "The \"Work Friends\" group is on ChatApp with the endpoint value \"g1\". Let me know if you would like to send a message or make a call to this group."
+      },
+      {
+        "id": "demo-0220-1",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "David Johnson is on ChatApp. His endpoint value is \"612\" and his email is \"david.johnson@example.com\".",
+        "device_output": "David Johnson is on ChatApp. His endpoint value is \"612\" and his display name is \"david.johnson@example.com\". Would you like to send a message or make a call to him?"
+      },
+      {
+        "id": "demo-0225-1",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"663b1799\", \"title\": \"Strategy Session\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"663b1799\", \"title\": \"Strategy Session\", \"datetime\": \"2025-12-20T14:00:00\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0240-1",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"f3f8a6ad\", \"datetime\": \"2026-02-15T12:00:00\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"delete_calendar_event\", \"arguments\": {\"event_id\": \"f3f8a6ad\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0245-1",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"a15070fe\", \"datetime\": \"2025-03-08T16:00:00\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"a15070fe\", \"title\": \"Physical Therapy\", \"datetime\": \"2025-03-08T16:00:00\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0250-1",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"8ecf3f7a\", \"datetime\": \"2026-02-02T13:00:00\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"8ecf3f7a\", \"title\": \"Eye Exam\", \"datetime\": \"2026-02-02T13:00:00\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0260-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "Here are the calendar events for today (2026-12-11):\n\n1. **Swim Practice** - 12:00 PM\n2. **Eye Exam** - 3:00 PM\n\nLet me know if you need to update, delete, or create additional events!",
+        "device_output": "The following calendar events are scheduled for today (2026-12-11):\n\n1. **Swim Practice** at 12:00:00\n2. **Eye Exam** at 15:00:00\n\nWould you like to make any changes to these events or need further assistance?"
+      },
+      {
+        "id": "demo-0270-1",
+        "pc_correct": false,
+        "device_correct": true,
+        "pc_error": "mismatch",
+        "device_error": null,
+        "pc_output": "The wedding rehearsal is scheduled for tomorrow at 10:30 AM. Let me know if you need any further assistance!",
+        "device_output": "<tool_call>\n{\"name\": \"delete_calendar_event\", \"arguments\": {\"event_id\": \"8a09025f\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0300-1",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_task\", \"arguments\": {\"task_id\": \"cd2af216\", \"due_date\": \"2025-02-03\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_task\", \"arguments\": {\"task_id\": \"cd2af216\", \"due_date\": \"2025-02-03\", \"title\": \"Refill prescription\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0305-1",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_task\", \"arguments\": {\"task_id\": \"e354f6ae\", \"due_date\": \"2025-04-22\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_task\", \"arguments\": {\"task_id\": \"e354f6ae\", \"due_date\": \"2025-04-25\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0325-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "The task \"Refill prescription\" has been checked off. Let me know if you need help with anything else!",
+        "device_output": "The task \"Refill prescription\" has been checked off as it was completed today. Let me know if you'd like to update or delete any other tasks."
+      },
+      {
+        "id": "demo-0330-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "The task \"Renew car insurance\" has been checked off. Let me know if you need any further assistance!",
+        "device_output": "The following tasks are pending:\n\n1. **Renew car insurance** - No due date\n2. **Call the plumber** - Due on 2026-07-27\n3. **Refill prescription** - No due date\n\nYou have successfully checked off \"Renew car insurance\" as completed. Let me know if you'd like to mark any other tasks as done or need further assistance."
+      },
+      {
+        "id": "demo-0335-1",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"complete_task\", \"arguments\": {\"task_id\": \"1f4801e6\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"complete_task\", \"arguments\": {\"task_id\": \"d9eb8211\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0340-1",
+        "pc_correct": false,
+        "device_correct": true,
+        "pc_error": "mismatch",
+        "device_error": null,
+        "pc_output": "The task \"Pay rent\" is due on 2025-03-28. Since you mentioned you paid the rent today, I will mark this task as completed. Would you like me to do that?",
+        "device_output": "<tool_call>\n{\"name\": \"complete_task\", \"arguments\": {\"task_id\": \"4d829f38\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0345-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "The task \"Repair the fence\" has been checked off. Here are your current tasks:\n\n1. **Repair the fence** (Completed)\n2. **Pay the phone bill** (Due: 2025-09-25)\n3. **Renew car insurance** (Not due)",
+        "device_output": "The following tasks are pending:\n\n1. **Repair the fence** (Task ID: a986778f)\n2. **Pay the phone bill** (Task ID: 7c926c46, Due Date: 2025-09-25)\n3. **Renew car insurance** (Task ID: a4f8b342)\n\nSince you have already repaired the fence, you can mark this task as complete. Would you like to complete the \"Repair the fence\" task?"
+      },
+      {
+        "id": "demo-0375-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "The task \"Renew car insurance\" is already on your to-do list and is due on 2025-12-08. If you need to update the due date or the title of this task, you can do so by using the update_task function. If you need to remove it, you can use the delete_task function. Let me know how you'd like to proceed.",
+        "device_output": "The task \"Renew car insurance\" is on your to-do list and is due on December 8, 2025. Let me know if you would like to complete it or make any changes."
+      },
+      {
+        "id": "demo-0385-1",
+        "pc_correct": false,
+        "device_correct": true,
+        "pc_error": "mismatch",
+        "device_error": null,
+        "pc_output": "<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"194\", \"messageBody\": \"I'm almost home\", \"imageUris\": []}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"194\", \"messageBody\": \"I'm almost home\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0388-2",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "The message \"Where should we meet?\" has been successfully sent to the Study Group. Let me know if you need anything else!",
+        "device_output": "The message \"Where should we meet?\" has been successfully sent to the Study Group. Let me know if you need any further assistance!"
+      },
+      {
+        "id": "demo-0402-0",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "To give Bob Johnson a heads-up that you can't make it today, I will need to create a calendar event or a task to notify him. Since this is a heads-up, it might be better to create a calendar event for today to inform Bob Johnson. Let me create a calendar event for today to notify Bob Johnson that you can't make it.\n\nI will create a calendar event for today with the title \"Cannot Make It Today\" and the date and time as the current date and time. Let me do that now.",
+        "device_output": "I need more information to proceed. Could you please specify the date you're referring to and the time you're trying to inform Bob Johnson about? Also, are you trying to create a calendar event or a task?"
+      },
+      {
+        "id": "demo-0408-2",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "I've sent the message \"I'll pick you up at noon\" to Jiho Davis. Let me know if you need anything else!",
+        "device_output": "The message \"I'll pick you up at noon\" has been successfully sent to Jiho Davis. Let me know if you need anything else!"
+      },
+      {
+        "id": "demo-0436-1",
+        "pc_correct": false,
+        "device_correct": true,
+        "pc_error": "mismatch",
+        "device_error": null,
+        "pc_output": "<tool_call>\n{\"name\": \"complete_task\", \"arguments\": {\"task_id\": \"2c0bf54f\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Buy milk\", \"datetime\": \"2026-04-16T12:00:00\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0441-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"complete_task\", \"arguments\": {\"task_id\": \"ebf7b844\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"complete_task\", \"arguments\": {\"task_id\": \"c46885e1\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0451-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"delete_task\", \"arguments\": {\"task_id\": \"fb8e42b0\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Renew car insurance\", \"datetime\": \"2026-12-31T16:00:00\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"delete_task\", \"arguments\": {\"task_id\": \"fb8e42b0\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0461-1",
+        "pc_correct": false,
+        "device_correct": true,
+        "pc_error": "mismatch",
+        "device_error": null,
+        "pc_output": "<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Pay the phone bill\", \"datetime\": \"2026-09-15T10:30:00\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Buy a birthday gift\", \"datetime\": \"2026-09-15T10:30:00\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0466-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Sort the mail\", \"due_date\": \"2026-02-23\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"958\", \"messageBody\": \"The store closes at 10:30 AM\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Stick 'Sort the mail' on my to-do list\", \"due_date\": \"2026-02-23\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0471-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Buy printer ink\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"375\", \"messageBody\": \"The package arrived\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0476-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Update my resume\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"721\", \"messageBody\": \"The train is delayed.\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Update my resume\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0481-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"228\", \"messageBody\": \"Hey Ivan, I just found out the train is delayed. Let me know if you need any help.\", \"imageUris\": []}}\n</tool_call>\n<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Pay rent\", \"due_date\": \"2026-06-04\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Pay rent\", \"due_date\": \"2026-06-04\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0491-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"1e44da98\", \"title\": \"Roadmap Review\", \"datetime\": \"2026-07-27T15:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"6\", \"messageBody\": \"Hey Frank, I left my keys at your place. Let me know if you need them. Also, I've edited the wedding rehearsal today to be called 'Roadmap Review'.\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"1e44da98\", \"title\": \"Roadmap Review\", \"datetime\": \"2026-07-27T15:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"6\", \"messageBody\": \"Hi Frank, I left my keys at your place. Please let me know if you need them. Also, the wedding rehearsal today has been edited to \\\"Roadmap Review\\\".\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0496-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"022fe37d\", \"datetime\": \"2026-12-03T13:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"260\", \"messageBody\": \"I'm sorry, but I can't make it today for my guitar lesson. It's scheduled for 1 PM tomorrow.\", \"imageUris\": []}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"06ebb89d\", \"title\": \"Guitar Lesson\", \"datetime\": \"2026-12-03T17:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"260\", \"messageBody\": \"Hi Nora, I'm sorry but I can't make it today for my guitar lesson. I'll be late for the lesson tomorrow. Let me know if you need any updates.\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0501-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"c1402fa6\", \"title\": \"Team Dinner\", \"datetime\": \"2025-11-21T16:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"2\", \"messageBody\": \"Hi Bob, I'll pick you up at 4 PM for Team Dinner.\", \"imageUris\": []}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"c1402fa6\", \"title\": \"Team Dinner\", \"datetime\": \"2025-11-21T16:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"2\", \"messageBody\": \"I'll pick you up at 4 PM for Team Dinner.\", \"imageUris\": []}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0506-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"6a4cfb4b\", \"title\": \"Product Demo\", \"datetime\": \"2025-11-12T14:30:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"1\", \"messageBody\": \"Alice, the train is delayed.\", \"imageUris\": []}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"6a4cfb4b\", \"title\": \"Product Demo\", \"datetime\": \"2025-11-12T14:30:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"1\", \"messageBody\": \"Mina, the Product Demo meeting is scheduled for tomorrow. Please note that the train is delayed.\", \"imageUris\": []}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0511-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"e1a27833\", \"title\": \"Strategy Session\", \"datetime\": \"2026-01-26T15:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"2\", \"messageBody\": \"Hi Bob, I wanted to let you know that the train is delayed. Let me know if you need to reschedule the brunch.\", \"imageUris\": []}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"e1a27833\", \"title\": \"Strategy Session\", \"datetime\": \"2026-01-26T15:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"2\", \"messageBody\": \"Hi Bob, the train is delayed. Let's reschedule our brunch to the Strategy Session. See you there!\", \"imageUris\": []}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0516-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"ee038c4b\", \"title\": \"Brunch with Dad\", \"datetime\": \"2026-07-12T09:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"57\", \"messageBody\": \"Hi Alice, I'm almost home and I'd like to have brunch with Dad tomorrow at 9 AM.\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"ee038c4b\", \"title\": \"Brunch with Dad\", \"datetime\": \"2026-07-12T09:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"57\", \"messageBody\": \"Hi Alice, I'm almost home and I'd like to have brunch with Dad tomorrow at 9 AM. Let me know if that works for you.\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0531-1",
+        "pc_correct": false,
+        "device_correct": true,
+        "pc_error": "mismatch",
+        "device_error": null,
+        "pc_output": "<tool_call>\n{\"name\": \"makeCall\", \"arguments\": {\"endpointValue\": \"148\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"delete_calendar_event\", \"arguments\": {\"event_id\": \"dc36bdce\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"makeCall\", \"arguments\": {\"endpointValue\": \"148\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0546-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"complete_task\", \"arguments\": {\"task_id\": \"234ed197\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"6\", \"messageBody\": \"The package has been mailed. However, the train is delayed.\", \"imageUris\": []}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"complete_task\", \"arguments\": {\"task_id\": \"234ed197\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"6\", \"messageBody\": \"The package has been mailed. However, the train is delayed. Please be informed.\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0556-1",
+        "pc_correct": false,
+        "device_correct": false,
+        "pc_error": "mismatch",
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"complete_task\", \"arguments\": {\"task_id\": \"45aff4b8\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Inform Hana Smith\", \"datetime\": \"2025-07-09T09:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"complete_task\", \"arguments\": {\"task_id\": \"45aff4b8\"}}\n</tool_call>"
+      },
+      {
+        "id": "demo-0583-0",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Lunch and Learn\", \"datetime\": \"2025-08-23T14:30:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Pay rent\", \"due_date\": \"2025-08-25\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Lunch and Learn\", \"datetime\": \"2025-08-23T14:30:02\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"create_task\", \"arguments\": {\"title\": \"Pay rent\", \"due_date\": \"2025-08-25\"}}\n</tool_call>"
+      }
+    ]
+  }
+}

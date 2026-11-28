@@ -1,0 +1,319 @@
+{
+  "variant": "tuned-base-int4-p1024-c2048-device-gpu",
+  "eval_set": "demo_test",
+  "n": 102,
+  "correct": 99,
+  "accuracy": 0.9705882352941176,
+  "per_function": {
+    "(no call)": {
+      "n": 15,
+      "correct": 15,
+      "accuracy": 1.0
+    },
+    "complete_task": {
+      "n": 11,
+      "correct": 11,
+      "accuracy": 1.0
+    },
+    "create_calendar_event": {
+      "n": 20,
+      "correct": 19,
+      "accuracy": 0.95
+    },
+    "create_task": {
+      "n": 14,
+      "correct": 14,
+      "accuracy": 1.0
+    },
+    "delete_calendar_event": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0
+    },
+    "delete_task": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "makeCall": {
+      "n": 8,
+      "correct": 8,
+      "accuracy": 1.0
+    },
+    "searchContacts": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "sendMessage": {
+      "n": 18,
+      "correct": 17,
+      "accuracy": 0.9444444444444444
+    },
+    "update_calendar_event": {
+      "n": 13,
+      "correct": 12,
+      "accuracy": 0.9230769230769231
+    },
+    "update_task": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    }
+  },
+  "per_num_calls": {
+    "0": {
+      "n": 15,
+      "correct": 15,
+      "accuracy": 1.0
+    },
+    "1": {
+      "n": 65,
+      "correct": 63,
+      "accuracy": 0.9692307692307692
+    },
+    "2": {
+      "n": 22,
+      "correct": 21,
+      "accuracy": 0.9545454545454546
+    }
+  },
+  "per_kind": {
+    "boundary_explicit": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "boundary_time": {
+      "n": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    "complete_task": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    },
+    "create_calendar_event": {
+      "n": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    "create_task": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "cross_cancel_and_call": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "cross_complete_and_message": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "cross_event_and_task": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "cross_message_and_task": {
+      "n": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    "cross_reschedule_and_message": {
+      "n": 6,
+      "correct": 5,
+      "accuracy": 0.8333333333333334
+    },
+    "cross_task_to_event": {
+      "n": 6,
+      "correct": 5,
+      "accuracy": 0.8333333333333334
+    },
+    "delete_calendar_event": {
+      "n": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    "delete_task": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "list_calendar_events": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "list_tasks": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "make_call": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "search_contact": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0
+    },
+    "send_message": {
+      "n": 9,
+      "correct": 9,
+      "accuracy": 1.0
+    },
+    "update_calendar_event": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    },
+    "update_task": {
+      "n": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    }
+  },
+  "per_category": {
+    "cross_app": {
+      "n": 28,
+      "correct": 26,
+      "accuracy": 0.9285714285714286
+    },
+    "multi_turn": {
+      "n": 45,
+      "correct": 44,
+      "accuracy": 0.9777777777777777
+    },
+    "single": {
+      "n": 29,
+      "correct": 29,
+      "accuracy": 1.0
+    }
+  },
+  "data_sha256": "f1bd49af98a342cf246c2e71d6c1d8d2b95ce3e1b82c6c1c5456b90988baf3fc",
+  "model": "/home/cha/models/term-project/export-tuned-base-int4-p1024-c2048/model.litertlm",
+  "model_sha256": "00529f31447c08a0af2785bf06a33af0ac6fb1fab0eb9db2db1f097a2f15fd98",
+  "stride": 10,
+  "limit": null,
+  "generation": {
+    "greedy": true,
+    "backend": "litert-lm kotlin (agent app path, DeviceEvalTest)",
+    "device": "gpu",
+    "max_num_tokens": 2048,
+    "streamed": true
+  },
+  "device": {
+    "serial": "127.0.0.1:38721",
+    "run": "tuned-base-int4-p1024-c2048-device-gpu-f1bd49af-s10-9cdb89b1",
+    "cool_down": {
+      "battery_c": 32.9,
+      "thermal_status": "Thermal Status: 0",
+      "waited_min": 10.1,
+      "reached": true
+    },
+    "before": {
+      "time": "2026-11-28T11:15:19",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery_temp_c": 32.9,
+      "thermal_status": "Thermal Status: 0"
+    },
+    "after": {
+      "time": "2026-11-28T11:37:03",
+      "model": "SM-S928N",
+      "soc": "SM8650",
+      "build": "CP2A.260605.016.S928NKSS6EZJ1",
+      "battery_temp_c": 39.7,
+      "thermal_status": "Thermal Status: 3"
+    },
+    "engine_load_s": 14.692,
+    "rss_after_load_mb": 1367.828125,
+    "failures": {}
+  },
+  "perf": {
+    "n": 102,
+    "median": {
+      "latency_s": 11.91,
+      "cold_latency_s": 26.602,
+      "throughput_tok_s": 142.32,
+      "ttft_s": 8.518,
+      "prefill_tok_s": 198.275,
+      "decode_tok_s": 11.44,
+      "prefill_tokens": 1698.0,
+      "decode_tokens": 38.5,
+      "rss_mb": 1661.35,
+      "peak_rss_mb": 1665.9,
+      "battery_c": 39.9
+    },
+    "p90": {
+      "latency_s": 14.799,
+      "cold_latency_s": 29.491,
+      "throughput_tok_s": 169.103,
+      "ttft_s": 9.693,
+      "prefill_tok_s": 219.317,
+      "decode_tok_s": 11.849,
+      "prefill_tokens": 1794.6,
+      "decode_tokens": 61.8,
+      "rss_mb": 1663.29,
+      "peak_rss_mb": 1665.9,
+      "battery_c": 40.7
+    },
+    "max": {
+      "latency_s": 16.795,
+      "cold_latency_s": 31.487,
+      "throughput_tok_s": 184.15,
+      "ttft_s": 11.008,
+      "prefill_tok_s": 254.66,
+      "decode_tok_s": 13.56,
+      "prefill_tokens": 1879,
+      "decode_tokens": 90,
+      "rss_mb": 1664.6,
+      "peak_rss_mb": 1665.9,
+      "battery_c": 40.7
+    }
+  },
+  "runtime_sec": 1301.7,
+  "timestamp": "2026-11-28T02:37:04+00:00",
+  "pc_comparison": {
+    "pc_variant": "tuned-base",
+    "n": 102,
+    "pc_correct": 100,
+    "pc_accuracy": 0.9803921568627451,
+    "device_correct": 99,
+    "device_accuracy": 0.9705882352941176,
+    "accuracy_diff_device_minus_pc": -0.00980392156862745,
+    "identical_outputs": 100,
+    "only_pc_correct": [
+      "demo-0516-1"
+    ],
+    "only_device_correct": [],
+    "different_outputs": [
+      {
+        "id": "demo-0388-2",
+        "pc_correct": true,
+        "device_correct": true,
+        "pc_error": null,
+        "device_error": null,
+        "pc_output": "Message sent to Study Group.",
+        "device_output": "Done. Your message was sent to Study Group."
+      },
+      {
+        "id": "demo-0516-1",
+        "pc_correct": true,
+        "device_correct": false,
+        "pc_error": null,
+        "device_error": "mismatch",
+        "pc_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"ee038c4b\", \"datetime\": \"2026-07-12T09:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"57\", \"messageBody\": \"I'm almost home\"}}\n</tool_call>",
+        "device_output": "<tool_call>\n{\"name\": \"update_calendar_event\", \"arguments\": {\"event_id\": \"ee038c4b\", \"datetime\": \"2026-07-12T09:00:00\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"sendMessage\", \"arguments\": {\"endpointValue\": \"57\", \"messageBody\": \"I'm almost home and I'd like brunch with Dad tomorrow\"}}\n</tool_call>"
+      }
+    ]
+  }
+}
