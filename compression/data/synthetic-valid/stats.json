@@ -1,0 +1,62 @@
+{
+ "source": "data/synthetic/train.jsonl",
+ "source_sha256": "fd50f4a967989d755bdcb894d4bdfe06219b146f90ca97b2dd43107279cc9687",
+ "fraction": 0.05,
+ "seed": 0,
+ "train": {
+  "file": "train.jsonl",
+  "sha256": "0f7b5115cd1a2315f8c634d4be730fa6c615d7f4148c90aaaeeca7e78e5e8b85",
+  "rows": 9645,
+  "scenarios": 5587,
+  "rows_per_kind": {
+   "boundary_explicit": 332,
+   "boundary_time": 399,
+   "complete_task": 664,
+   "create_calendar_event": 399,
+   "create_task": 399,
+   "cross_cancel_and_call": 400,
+   "cross_complete_and_message": 400,
+   "cross_event_and_task": 266,
+   "cross_message_and_task": 532,
+   "cross_reschedule_and_message": 532,
+   "cross_task_to_event": 532,
+   "delete_calendar_event": 532,
+   "delete_task": 532,
+   "list_calendar_events": 400,
+   "list_tasks": 400,
+   "make_call": 400,
+   "search_contact": 400,
+   "send_message": 798,
+   "update_calendar_event": 664,
+   "update_task": 664
+  }
+ },
+ "valid": {
+  "file": "valid.jsonl",
+  "sha256": "b1552fca4d172554f3dd1e4032065b01858f81308e9a8f1bdbded9133ec0ad6e",
+  "rows": 505,
+  "scenarios": 293,
+  "rows_per_kind": {
+   "boundary_explicit": 18,
+   "boundary_time": 21,
+   "complete_task": 36,
+   "create_calendar_event": 21,
+   "create_task": 21,
+   "cross_cancel_and_call": 20,
+   "cross_complete_and_message": 20,
+   "cross_event_and_task": 14,
+   "cross_message_and_task": 28,
+   "cross_reschedule_and_message": 28,
+   "cross_task_to_event": 28,
+   "delete_calendar_event": 28,
+   "delete_task": 28,
+   "list_calendar_events": 20,
+   "list_tasks": 20,
+   "make_call": 20,
+   "search_contact": 20,
+   "send_message": 42,
+   "update_calendar_event": 36,
+   "update_task": 36
+  }
+ }
+}
