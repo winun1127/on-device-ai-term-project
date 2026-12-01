@@ -263,6 +263,7 @@ class AgentOrchestrator
             data class PendingIntentAction(
                 val pendingIntentId: String,
                 val pendingIntent: PendingIntent,
+                val demoMockReply: String? = null,
             ) : ExecuteToolCallsResult()
 
             object Error : ExecuteToolCallsResult()
@@ -321,6 +322,15 @@ class AgentOrchestrator
                             }
 
                             is ExecuteToolCallsResult.PendingIntentAction -> {
+                                if (toolResult.demoMockReply != null) {
+                                    sendMessageUseCase(
+                                        threadId = message.threadId,
+                                        role = MessageRole.ASSISTANT,
+                                        textContent = toolResult.demoMockReply,
+                                        processingStatus = MessageProcessingStatus.PROCESSED,
+                                    )
+                                    return HandleResult.Stop
+                                }
                                 savePendingIntentUseCase(
                                     toolResult.pendingIntentId,
                                     toolResult.pendingIntent,
@@ -496,6 +506,12 @@ class AgentOrchestrator
                         return ExecuteToolCallsResult.PendingIntentAction(
                             pendingIntentId = UUID.randomUUID().toString(),
                             pendingIntent = executionResult.pendingIntent,
+                            demoMockReply =
+                                if (DemoMockReply.enabled()) {
+                                    DemoMockReply.replyFor(toolCall.functionId, inputs)
+                                } else {
+                                    null
+                                },
                         )
                     }
 
