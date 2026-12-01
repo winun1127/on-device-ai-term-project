@@ -214,6 +214,31 @@ def lr_lambda(total_steps: int, warmup_steps: int) -> Callable[[int], float]:
 LossFn = Callable[[torch.nn.Module, Batch], tuple[torch.Tensor, dict[str, torch.Tensor]]]
 
 
+def evaluate(model, examples: list[tuple[list[int], int]], loss_fn: LossFn, ctx: Dist, micro: int, pad_id: int) -> dict:
+    """Per-response-token loss (and loss_fn's extra metrics) over `examples`, without gradients.
+
+    Micro-batches go round-robin over ranks. FSDP needs every rank in every forward, so a rank that is
+    short of a micro-batch runs the first one again and gives it zero weight.
+    """
+    chunks = [examples[i : i + micro] for i in range(0, len(examples), micro)]
+    mine = chunks[ctx.rank :: ctx.world_size]
+    sums: dict[str, float] = {"loss": 0.0}
+    tokens = 0
+    model.eval()
+    with torch.no_grad():
+        for j in range(math.ceil(len(chunks) / ctx.world_size)):
+            real = j < len(mine)
+            b = collate(mine[j] if real else chunks[0], pad_id).to(ctx.device)
+            with autocast(ctx):
+                loss_sum, metrics = loss_fn(model, b)
+            tokens += int((b.targets != IGNORE).sum()) * real
+            for k, v in {"loss": loss_sum, **metrics}.items():
+                sums[k] = sums.get(k, 0.0) + float(v) * real
+    model.train()
+    total = ctx.all_sum(tokens)
+    return {k: ctx.all_sum(v) / total for k, v in sums.items()} | {"tokens": int(total)}
+
+
 def train(
     *,
     stage: str,
@@ -226,11 +251,16 @@ def train(
     device: str | None = None,
     extra_record: dict | None = None,
     prepare_model: Callable[[torch.nn.Module], None] | None = None,
+    valid_path: Path | None = None,
+    eval_every: int = 0,
 ) -> dict:
     """Train `model_path` on `data_path` with `loss_fn`, save to `out`, return (and write) the run record.
 
     The loss is normalised by the number of response tokens in the whole global batch (all ranks and
     micro-batches), so the logged loss is the per-token mean.
+
+    With `valid_path`, the same `loss_fn` is taken over those rows (no gradients) before the first step,
+    every `eval_every` steps (0 = only before and after) and after the last step, into `valid_log`.
     """
     ctx = Dist(device)
     t0 = time.time()
@@ -241,6 +271,8 @@ def train(
     tokenizer = AutoTokenizer.from_pretrained(model_path, revision=revision)
     rows = load_rows(data_path)
     examples = tokenize_rows(rows, tokenizer, cfg.max_seq_len)
+    # Sorted by length so the valid micro-batches carry little padding.
+    valid_examples = sorted(tokenize_rows(load_rows(valid_path), tokenizer, cfg.max_seq_len), key=lambda e: len(e[0])) if valid_path else []
     model = load_model(model_path, revision, ctx, cfg.gradient_checkpointing, prepare_model)
 
     if cfg.batch_size % ctx.world_size:
@@ -255,6 +287,21 @@ def train(
     warmup_steps = max(1, int(total_steps * cfg.warmup_ratio)) if cfg.warmup_ratio > 0 else 0
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay, fused=ctx.device.type == "cuda")
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda(total_steps, warmup_steps))
+
+    valid_log = []
+    valid_time = 0.0
+
+    def run_valid(step: int, epoch: float) -> None:
+        nonlocal valid_time
+        t = time.time()
+        entry = {"step": step, "epoch": round(epoch, 4)} | evaluate(model, valid_examples, loss_fn, ctx, micro, tokenizer.pad_token_id)
+        valid_time += time.time() - t
+        valid_log.append(entry)
+        if ctx.is_main:
+            print(json.dumps({"valid": entry}), flush=True)
+
+    if valid_examples:
+        run_valid(0, 0.0)
 
     log = []
     step = 0
@@ -302,6 +349,8 @@ def train(
             if ctx.is_main and (step % 10 == 0 or step + 1 == total_steps):
                 print(json.dumps(entry), flush=True)
             step += 1
+            if valid_examples and ((eval_every and step % eval_every == 0) or step == total_steps):
+                run_valid(step, entry["epoch"])
         epoch += 1
 
     train_time = time.time() - t0
@@ -332,7 +381,20 @@ def train(
         "versions": {"torch": torch.__version__, "transformers": transformers.__version__},
         "final_loss": log[-1]["loss"] if log else None,
         "log": log,
-    } | (extra_record or {})
+    } | (
+        {
+            "valid": {
+                "data": str(valid_path),
+                "data_sha256": hashlib.sha256(Path(valid_path).read_bytes()).hexdigest(),
+                "num_rows": len(valid_examples),
+                "eval_every": eval_every,
+                "time_sec": round(valid_time, 1),
+            },
+            "valid_log": valid_log,
+        }
+        if valid_path
+        else {}
+    ) | (extra_record or {})
     if ctx.is_main:
         (out / "train_record.json").write_text(json.dumps(record, indent=1) + "\n")
     ctx.close()

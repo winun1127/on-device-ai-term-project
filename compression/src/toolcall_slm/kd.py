@@ -77,6 +77,8 @@ def main(argv: list[str] | None = None) -> None:
                              "ce_weight": args.ce_weight, "temperature": args.temperature,
                              "teacher_dtype": "bf16 on GPU, fp32 on CPU"}} | qat,
         prepare_model=(lambda model: enable_qat(model, args.qat)) if args.qat else None,
+        valid_path=args.valid_data,
+        eval_every=args.eval_every,
     )
 
 

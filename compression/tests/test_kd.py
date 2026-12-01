@@ -116,3 +116,21 @@ def test_qat_kd_saves_latent_floating_point_weights(qat_run):
     assert not torch.equal(w, quantize_dequantize(w, "dynamic_wi4b32_afp32"))  # not pre-rounded
     model = AutoModelForCausalLM.from_pretrained(qat_out)
     assert torch.isfinite(model(torch.tensor([[1, 2, 3]])).logits).all()
+
+
+def test_kd_valid_log_has_the_kl_and_ce_terms(kd_run, tmp_path):
+    out, student = kd_run
+    root = out.parent
+    valid_out = tmp_path / "out"
+    main([
+        "--model", str(student), "--teacher", str(root / "teacher"), "--data", str(root / "train.jsonl"),
+        "--valid-data", str(root / "train.jsonl"), "--eval-every", "8",
+        "--out", str(valid_out), "--epochs", "8", "--batch-size", "2", "--lr", "3e-3", "--warmup-ratio", "0",
+        "--seed", "0", "--device", "cpu",
+    ])
+    record = json.loads((valid_out / "train_record.json").read_text())
+    valid = record["valid_log"]
+    assert [v["step"] for v in valid] == [0, 8, 16]
+    for v in valid:
+        assert v["loss"] == pytest.approx(0.5 * v["kl"] + 0.5 * v["ce"], rel=1e-5)
+    assert valid[-1]["kl"] < valid[0]["kl"]

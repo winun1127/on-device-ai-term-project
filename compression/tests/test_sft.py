@@ -110,3 +110,41 @@ def test_sft_records_its_hyperparameters(sft_run):
     assert record["hyperparams"]["lr"] == 3e-3
     assert record["num_train_rows"] == 4
     assert record["wall_time_sec"] > 0
+
+
+@pytest.fixture(scope="module")
+def sft_valid_run(tiny_model, train_data, tmp_path_factory):
+    out = tmp_path_factory.mktemp("sft-valid-out") / "tuned"
+    main(
+        [
+            "--model", str(tiny_model),
+            "--data", str(train_data),
+            "--valid-data", str(train_data),
+            "--eval-every", "6",
+            "--out", str(out),
+            "--epochs", "8",
+            "--batch-size", "2",
+            "--lr", "3e-3",
+            "--warmup-ratio", "0",
+            "--seed", "0",
+            "--device", "cpu",
+        ]
+    )  # fmt: skip
+    return out
+
+
+def test_sft_without_valid_data_records_no_valid_log(sft_run):
+    record = json.loads((sft_run / "train_record.json").read_text())
+    assert "valid_log" not in record
+
+
+def test_sft_records_valid_loss_before_training_every_n_steps_and_at_the_end(sft_valid_run):
+    record = json.loads((sft_valid_run / "train_record.json").read_text())
+    valid = record["valid_log"]
+    assert [v["step"] for v in valid] == [0, 6, 12, 16]
+    assert all(v["tokens"] > 0 for v in valid)
+    # The valid rows are the training rows here, so the valid loss falls like the train loss.
+    assert valid[-1]["loss"] < 0.85 * valid[0]["loss"]
+    assert record["valid"]["num_rows"] == 4
+    assert record["valid"]["eval_every"] == 6
+    assert record["hyperparams"]["epochs"] == 8

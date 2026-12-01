@@ -22,6 +22,8 @@ def add_train_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--model", required=True, help="input HF checkpoint dir (or hub id with --revision)")
     p.add_argument("--revision", default=None)
     p.add_argument("--data", required=True, type=Path, help="jsonl rows with prompt/completion")
+    p.add_argument("--valid-data", type=Path, default=None, help="jsonl rows for the valid loss (not trained on)")
+    p.add_argument("--eval-every", type=int, default=0, help="valid loss every N steps (always before and after)")
     p.add_argument("--out", required=True, type=Path, help="output HF checkpoint dir")
     p.add_argument("--epochs", type=float, default=d.epochs)
     p.add_argument("--batch-size", type=int, default=d.batch_size, help="rows per optimizer step over all ranks")
@@ -64,6 +66,8 @@ def main(argv: list[str] | None = None) -> dict:
         cfg=config_from_args(args),
         loss_fn=sft_loss,
         device=args.device,
+        valid_path=args.valid_data,
+        eval_every=args.eval_every,
     )
 
 
