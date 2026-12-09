@@ -15,10 +15,19 @@ Qwen3-4B를 **pruning, knowledge distillation, INT4 양자화**로 직접 경량
 
 ## 데모
 
-| ChatApp | CalendarApp | TodoApp |
-|---|---|---|
-| ![ChatApp](docs/assets/demo/chat-agent.gif) | ![CalendarApp](docs/assets/demo/calendar-agent.gif) | ![TodoApp](docs/assets/demo/todo-agent.gif) |
-| 연락처 검색 → 메시지 전송 | 일정 조회 → 시간 변경 | 할 일 조회 → 완료 처리 |
+왼쪽은 에이전트 화면, 오른쪽은 같은 순간의 앱 화면입니다.
+
+**ChatApp**: "Text Alice Smith 'I am running late'" → 연락처 검색 → 메시지 전송
+
+![ChatApp](docs/assets/demo/chat.gif)
+
+**CalendarApp**: "Push back the dentist tomorrow to 7 PM" → 일정 조회 → 시간 변경
+
+![CalendarApp](docs/assets/demo/calendar.gif)
+
+**TodoApp**: "I bought the milk, check it off" → 할 일 조회 → 완료 처리
+
+![TodoApp](docs/assets/demo/todo.gif)
 
 에이전트는 함수 12개를 다룹니다. 공식 샘플 ChatApp의 3개와, 직접 만든 CalendarApp 4개, TodoApp 5개입니다.
 
